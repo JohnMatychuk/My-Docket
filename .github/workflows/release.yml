@@ -1,0 +1,23 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match src/version.json
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('src/version.json'))['version'])")
+          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match src/version.json ($V)"; exit 1; }
+      - name: Build payload
+        run: |
+          (cd src && zip -qr ../payload.zip .)
+          sha256sum payload.zip > payload.sha256
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" payload.zip payload.sha256 --title "$GITHUB_REF_NAME" --generate-notes

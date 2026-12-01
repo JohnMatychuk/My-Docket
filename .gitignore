@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.zip
+payload.sha256
+build/

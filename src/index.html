@@ -1,0 +1,1839 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob: docketmedia:; frame-src docketmedia:; connect-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>My Docket</title>
+<style>
+/* Layout: sidebar of views and projects, one calm column of tasks grouped by due date. Round checkboxes colored by Health, instant complete with undo. */
+:root{
+  --bg:#ffffff; --side:#f7f7f5; --ink:#1f1f1e; --ink2:#5f5e5b; --ink3:#9b9a97; --line:#ebebea; --hover:#f4f4f2;
+  --acc-base:#2383e2; --accent:var(--acc-base); --accent-ink:#ffffff; --sel:color-mix(in srgb,var(--accent) 11%,var(--bg));
+  --late:#d1453b; --today:#058527; --tom:#b86200; --week:#1f6fb5; --later:#6f6e6b;
+  --h-red:#d1453b; --h-yel:#e08a0b; --h-grn:#2f9e5b; --h-none:#a6a5a1;
+  --toast:#1f1f1e; --toast-ink:#ffffff; --warn-bg:#fff4e0; --warn-ink:#7a4b00;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#191919; --side:#202020; --ink:#ececeb; --ink2:#a3a2a0; --ink3:#6f6e6b; --line:#2d2d2d; --hover:#242424;
+  --accent:color-mix(in srgb,var(--acc-base) 72%,white); --accent-ink:#101014;
+  --late:#f2776d; --today:#4cc26b; --tom:#f0a23c; --week:#6cb2f0; --later:#9b9a97;
+  --h-red:#f2776d; --h-yel:#f0a23c; --h-grn:#4cc26b; --h-none:#6f6e6b;
+  --toast:#ececeb; --toast-ink:#191919; --warn-bg:#3a2d12; --warn-ink:#f0be5a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#191919; --side:#202020; --ink:#ececeb; --ink2:#a3a2a0; --ink3:#6f6e6b; --line:#2d2d2d; --hover:#242424;
+  --accent:color-mix(in srgb,var(--acc-base) 72%,white); --accent-ink:#101014;
+  --late:#f2776d; --today:#4cc26b; --tom:#f0a23c; --week:#6cb2f0; --later:#9b9a97;
+  --h-red:#f2776d; --h-yel:#f0a23c; --h-grn:#4cc26b; --h-none:#6f6e6b;
+  --toast:#ececeb; --toast-ink:#191919; --warn-bg:#3a2d12; --warn-ink:#f0be5a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.side{width:264px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px;font-weight:600;font-size:14px}
+.brand svg{width:22px;height:22px;color:var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;background:none;border-radius:6px;text-align:left;cursor:pointer;color:var(--ink);font-size:14px}
+.nav:hover{background:var(--hover)}
+.nav[aria-current="true"]{background:var(--sel);font-weight:600}
+.nav svg{width:18px;height:18px;flex:none;color:var(--ink2)}
+.nav[aria-current="true"] svg{color:var(--accent)}
+.nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .n{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.nav .dot{width:9px;height:9px;border-radius:50%;flex:none;margin:0 4.5px}
+.sec{font-size:12px;font-weight:600;color:var(--ink3);padding:16px 8px 4px}
+.grow{flex:1}
+.foot{display:flex;flex-direction:column;gap:8px;padding:12px 8px 4px;border-top:1px solid var(--line);margin-top:12px;font-size:12px;color:var(--ink3)}
+.stat{display:flex;align-items:center;gap:7px}
+.stat i{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:none}
+.stat.ok i{background:var(--h-grn)} .stat.warn i{background:var(--h-yel)}
+.stat .sp{flex:1}
+.icon{border:0;background:none;padding:4px;border-radius:5px;cursor:pointer;color:var(--ink2);display:inline-flex}
+.icon:hover{background:var(--hover);color:var(--ink)}
+.icon svg{width:16px;height:16px}
+.sw{display:flex;align-items:center;gap:7px}
+.sw span{flex:1}
+.sw button{width:16px;height:16px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed="true"]{border-color:var(--bg);box-shadow:0 0 0 2px var(--c)}
+.sw button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.foot a{color:var(--ink2);text-decoration:none} .foot a:hover{color:var(--ink);text-decoration:underline}
+.keys{line-height:1.9}
+kbd{font-family:var(--font);font-size:11px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--bg);color:var(--ink2)}
+.main{flex:1;min-width:0;padding-block:36px 96px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.col{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+.subtitle{color:var(--ink3);font-size:13px;margin-top:4px}
+.find{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:0 10px;height:32px;min-width:190px;background:var(--bg)}
+.find:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.find svg{width:15px;height:15px;color:var(--ink3);flex:none}
+.find input{border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%}
+.find input::placeholder{color:var(--ink3)}
+.notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-ink);border-radius:7px;padding:9px 12px;margin-bottom:16px;font-size:13px}
+.notice button{border:1px solid currentColor;background:none;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12.5px}
+.grp{display:flex;align-items:baseline;gap:8px;padding:18px 8px 6px;margin:0 -8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.grp:first-child{padding-top:4px}
+.grp .c{font-size:12px;font-weight:400;color:var(--ink3)}
+.grp.late{color:var(--late)} .grp.late .c{color:var(--late);opacity:.7}
+.task{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:9px 8px;margin:0 -8px;border-bottom:1px solid var(--line);border-radius:0;position:relative;transition:opacity .35s ease,background .12s}
+.task:hover{background:var(--hover)}
+.task.sel{background:var(--sel);box-shadow:inset 2px 0 0 var(--accent)}
+.task.child{margin-left:22px;padding-block:6px;border-bottom:0}
+.task.completing{opacity:.35}
+.task.completing .title{text-decoration:line-through;color:var(--ink3)}
+.ring{width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.6px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);cursor:pointer;padding:0;display:grid;place-items:center;color:var(--c);flex:none}
+.ring svg{width:12px;height:12px;opacity:0;transition:opacity .12s}
+.ring:hover svg{opacity:.75}
+.ring:focus-visible,.nav:focus-visible,.icon:focus-visible,.multi:focus-visible,.notice button:focus-visible,.toast button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.task.completing .ring{background:var(--c);color:#fff}
+.task.completing .ring svg{opacity:1}
+.ring.locked{border-style:dashed;background:none;cursor:help}
+.body{min-width:0}
+.title{font-size:14.5px;font-weight:450;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.multi{border:0;background:var(--hover);border-radius:999px;padding:0 8px;font-size:12px;color:var(--ink2);cursor:pointer;line-height:20px;font-variant-numeric:tabular-nums}
+.multi:hover{color:var(--ink);background:var(--line)}
+.meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:2px;font-size:12.5px;color:var(--ink3)}
+.due{display:inline-flex;align-items:center;gap:5px}
+.due svg{width:13px;height:13px}
+.due.late{color:var(--late)} .due.today{color:var(--today)} .due.tom{color:var(--tom)} .due.week{color:var(--week)} .due.later{color:var(--later)}
+.proj{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);padding-top:3px;max-width:200px;white-space:nowrap}
+.proj span{overflow:hidden;text-overflow:ellipsis}
+.proj i{width:8px;height:8px;border-radius:50%;flex:none}
+.empty{text-align:center;padding:72px 16px;color:var(--ink3)}
+.empty .big{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;border:1.6px solid var(--h-grn);color:var(--h-grn);display:grid;place-items:center;background:color-mix(in srgb,var(--h-grn) 9%,transparent)}
+.empty .big svg{width:26px;height:26px}
+.empty b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
+.skel{height:44px;margin:10px 0;border-radius:6px;background:linear-gradient(90deg,var(--hover),var(--line),var(--hover));background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:16px;max-width:min(560px,calc(100vw - 32px));background:var(--toast);color:var(--toast-ink);padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:2px 4px;flex:none}
+[hidden]{display:none!important}
+#ctok{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:6px 0}
+#ctok:focus{outline:2px solid var(--accent);outline-offset:1px}
+#cerr{color:var(--late);font-size:13px;min-height:18px;margin-bottom:8px}
+.pv{width:min(1180px,100%)!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 32px)}
+.pv .pvh{display:flex;align-items:center;gap:10px 14px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pv .pvh h2{margin:0;font-size:17px;font-weight:600;flex:1;min-width:180px;overflow-wrap:anywhere}
+.pv .pvh .sub{font-size:12.5px;color:var(--ink3);width:100%;margin-top:-6px}
+.pv .pvb{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);flex:1;min-height:0;overflow:hidden}
+.pv .media{background:var(--side);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;align-items:center}
+.pv .media img,.pv .media video{max-width:100%;max-height:64vh;border-radius:8px;background:#000;object-fit:contain}
+.pv .media .nofile{margin:auto;text-align:center;color:var(--ink3);font-size:13.5px;max-width:320px}
+.pv .files{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pv .side2{border-left:1px solid var(--line);padding:16px 18px;overflow-y:auto;min-height:0}
+.pv .inv{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:var(--bg)}
+.pv .inv label{display:block;font-size:12.5px;color:var(--ink3);margin:8px 0 3px}
+.pv .inv input[type=text],.pv .inv textarea{width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.pv .inv .row2{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.pv .cm{border-top:0;padding-top:0;margin-top:0}
+.pv .ver{font-size:11px;font-weight:600;color:var(--ink3);margin-left:6px}
+.pv .chip{font:inherit;font-size:12px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none}
+.pv .chip:hover{background:var(--hover)}
+.cpsrc{margin:12px 0 4px}.cpsrc .lbl{font-size:12.5px;color:var(--ink3);margin-bottom:6px}
+.cpsrc .rowf{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;cursor:pointer;font-size:13.5px}
+.cpsrc .rowf:hover{background:var(--hover)}.cpsrc .rowf.dis{opacity:.5;cursor:not-allowed}
+.cpsrc .rowf span{flex:1;min-width:0;overflow-wrap:anywhere}.cpsrc .rowf small{color:var(--ink3);font-size:12px}
+.cpsrc .chip{font:inherit;font-size:12px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.pv .pvt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.pv .pvt .chip{font-size:12.5px;padding:4px 11px}
+.pv .pvt .sp{flex:1}
+.pv .pvt details{position:relative}
+.pv .pvt summary{list-style:none;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer}
+.pv .pvt summary::-webkit-details-marker{display:none}
+.pv .pvt .menu{position:absolute;right:0;top:32px;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;min-width:210px}
+.pv .pvt .menu button{font:inherit;font-size:13px;text-align:left;background:transparent;border:0;color:var(--ink);padding:7px 10px;border-radius:7px;cursor:pointer}
+.pv .pvt .menu button:hover{background:var(--hover)}
+.pv .pvt .menu button.danger{color:#d9534f}
+.pv .pill{font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;border:1px solid var(--line);color:var(--ink3)}
+.pv .pill.done{color:#2e9d55;border-color:#2e9d55}
+.pv .rvs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pv .rv{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink2)}
+.pv .rv.APPROVED{color:#2e9d55;border-color:#2e9d55}.pv .rv.REJECTED{color:#d9534f;border-color:#d9534f}.pv .rv.PENDING{color:#c98a1b;border-color:#c98a1b}
+.pv .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.pv .cmp>div{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.pv .cmp .cap{font-size:12px;font-weight:600;color:var(--ink3)}
+.pv .cmp img,.pv .cmp video{max-height:56vh}
+.pv iframe.pdf{width:100%;height:64vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pv .catts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pv .catt{max-width:150px;max-height:110px;border-radius:6px;border:1px solid var(--line);display:block}
+
+.pv .chip[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--ink3)}
+.cpf{display:flex;gap:10px;align-items:center;margin:8px 0 12px;font-size:13.5px;color:var(--ink2)}
+@media (max-width:900px){.pv .pvb{grid-template-columns:1fr;overflow:auto}.pv .side2{border-left:0;border-top:1px solid var(--line)}}
+.dlg ol{margin:8px 0 12px;padding-left:20px;color:var(--ink2);font-size:13.5px;line-height:1.7}
+.col.wide{max-width:1080px}
+.hello{margin:0 0 20px}
+.hello h1{font-size:28px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile:hover{background:var(--hover)}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile .k{font-size:12.5px;color:var(--ink3)}
+.tile .v{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .v.late{color:var(--late)} .tile .v.today{color:var(--today)}
+.tile .v.zero{color:var(--ink3)}
+.dgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:16px 18px 6px;min-width:0}
+.card.pad{padding-bottom:16px}
+.card h3{font-size:13px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h3 .c{font-weight:400;color:var(--ink3)}
+.card h3 .more{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--ink3);border:0;background:none;cursor:pointer;padding:0}
+.card h3 .more:hover{color:var(--ink);text-decoration:underline}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}
+.card .task{margin:0 -18px;padding-left:18px;padding-right:18px}
+.card .task:last-child{border-bottom:0}
+.chart{display:flex;flex-direction:column}
+.chart .bars{flex:1;min-height:170px}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:170px;align-items:stretch}
+.bar{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink3);min-width:0}
+.bar .n{height:14px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.bar .st{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar .st i{display:block;width:100%;max-width:26px;background:var(--accent);border-radius:3px 3px 0 0}
+.bar.late .st i{background:var(--late)}
+.bar.we{opacity:.4}
+.bar.now .dn{color:var(--accent);font-weight:600}
+.bar .dn{font-size:11.5px;color:var(--ink2)}
+.bar .dl{height:12px}
+.sep{width:1px;background:var(--line);align-self:stretch;margin:0 3px}
+.hbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:2px 0 8px}
+.hbar i{display:block;min-width:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-bottom:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.pr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;margin:0 -18px;padding-left:18px;padding-right:18px;width:calc(100% + 36px)}
+.pr:hover{background:var(--hover)}
+a.pr{text-decoration:none;color:inherit}
+a.pr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pr:first-of-type{border-top:0}
+.pr .t{font-size:14px;font-weight:450;overflow-wrap:anywhere}
+.pr .m{font-size:12.5px;color:var(--ink3)}
+.pr .r{font-size:12.5px;text-align:right;white-space:nowrap;color:var(--ink3)}
+.pr .r.late{color:var(--late)}
+.prj{display:grid;grid-template-columns:10px minmax(0,1fr) 110px 24px;gap:10px;align-items:center;width:calc(100% + 36px);margin:0 -18px;padding:7px 18px;border:0;background:none;text-align:left;cursor:pointer;font-size:13.5px}
+.prj:hover{background:var(--hover)}
+.prj i.d{width:8px;height:8px;border-radius:50%}
+.prj .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prj .tr{height:5px;background:var(--hover);border-radius:3px;overflow:hidden}
+.prj .tr b{display:block;height:100%;background:var(--accent);opacity:.75}
+.prj .cn{text-align:right;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12.5px}
+.links{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px}
+.lk{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.lk:hover{background:var(--hover)}
+.lk svg{width:16px;height:16px;color:var(--ink3);flex:none}
+.lk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk small{color:var(--ink3);font-size:12px}
+.muted{color:var(--ink3);font-size:13px;padding:6px 0 12px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.s7,.s5,.s6{grid-column:span 12}}
+@media (max-width:760px){.hello h1{font-size:24px}.prj{grid-template-columns:10px minmax(0,1fr) 24px}.prj .tr{display:none}}
+.task{cursor:pointer}
+.as.dropping{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--hover)}
+.kscrim{align-items:flex-start;padding-top:12vh}.kp{width:min(620px,94vw);padding:0;max-height:70vh;display:flex;flex-direction:column;overflow:hidden}
+.kp input{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:14px 16px;outline:none;width:100%;box-sizing:border-box}
+.kp #kl{overflow:auto;padding:6px}.kit{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.kit[aria-selected=true]{background:var(--sel)}.kit .kt{font-size:11px;color:var(--ink3);min-width:52px;text-transform:uppercase;letter-spacing:.04em}
+.kit .kn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kit .ks{color:var(--ink3);font-size:12px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp .kempty{padding:18px;color:var(--ink3);font-size:13.5px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.3);padding:22px 24px 20px}
+.dlg .hd{display:flex;align-items:flex-start;gap:12px}
+.dlg h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0;flex:1;line-height:1.3;overflow-wrap:anywhere}
+.dlg .x{margin:-4px -6px 0 0}
+.dlg .pj{display:flex;align-items:center;gap:7px;margin:6px 0 16px;font-size:13px;color:var(--ink2)}
+.dlg .pj i{width:8px;height:8px;border-radius:50%}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:9px 12px;font-size:13.5px;padding:14px 0;border-top:1px solid var(--line)}
+.kv dt{color:var(--ink3);margin:0} .kv dd{margin:0;overflow-wrap:anywhere}
+.hpill{display:inline-flex;align-items:center;gap:6px}
+.hpill i{width:9px;height:9px;border-radius:50%}
+
+.cm{margin:4px 0 16px;border-top:1px solid var(--line);padding-top:14px}
+.cm h3{font-size:13px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.cm h3 span{font-weight:500;color:var(--ink3)}
+.cm .empty,.cm .msg,.ib .empty,.cm .msg{font-size:13px;color:var(--ink3);margin:0 0 10px}
+.cm .thr,.ib .thr{border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin-bottom:10px}
+.cm .c,.ib .c{display:flex;gap:10px;padding:9px 0}
+.cm .c+.c,.ib .c+.c{border-top:1px solid var(--line)}
+.cm .av,.ib .av{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.cm .cb,.ib .cb{min-width:0;flex:1}
+.cm .who,.ib .who{font-size:12.5px;font-weight:600}
+.cm .who span,.ib .who span{font-weight:400;color:var(--ink3);margin-left:6px}
+.cm .tx,.ib .tx{font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.cm .tx a,.ib .tx a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.cm .tx .at,.ib .tx .at{color:var(--accent);font-weight:500}
+.cm .box,.ib .box{display:flex;gap:8px;align-items:flex-end}
+.cm textarea,.ib textarea{flex:1;min-height:36px;max-height:160px;resize:vertical;font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+.cm textarea:focus,.ib textarea:focus{border-color:var(--accent)}
+.cm .btn,.ib .btn{height:36px}
+.cm .chips,.ib .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.cm .chip,.ib .chip{font:inherit;font-size:12px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer}
+.cm .chip:hover,.ib .chip:hover{background:var(--hover)}
+.cm .lock,.ib .lock{font-size:12px;color:var(--ink3);margin-top:6px}
+.cm .newbox,.ib .newbox{margin-top:4px}
+.cm .sk,.ib .sk{height:44px;border-radius:8px;background:var(--line);opacity:.5;margin-bottom:8px}
+
+.ibtabs{display:flex;gap:6px;margin:0 0 14px}
+.ibtabs button{font:inherit;font-size:13px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ibtabs button[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--ink3)}
+.ib{position:relative;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg)}
+.ib .ibh{all:unset;box-sizing:border-box;display:flex;gap:12px;width:100%;padding:12px 96px 12px 14px;cursor:pointer;align-items:flex-start}
+.ib .ibh:hover{background:var(--hover);border-radius:12px}
+.ib .ibh:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+.ib .ibm{min-width:0;flex:1}
+.ib .ibt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ib .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--hover);color:var(--ink2)}
+.ib .tag.n{background:var(--accent);color:var(--accent-ink,#fff)}
+.ib .ibs{font-size:12px;color:var(--ink3);margin-top:2px}
+.ib .ibp{font-size:13px;color:var(--ink2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ib .ibd{position:absolute;top:10px;right:10px;font:inherit;font-size:12px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;opacity:0;transition:opacity .12s}
+.ib:hover .ibd,.ib:focus-within .ibd{opacity:1}
+@media (hover:none){.ib .ibd{opacity:1}}
+.ib .ibd:hover{background:var(--hover);color:var(--ink)}
+.ib .ibx{padding:0 14px 12px 50px}
+.ib .ibx .ibact{display:flex;justify-content:flex-end;margin-top:8px}
+
+.as{border-bottom:1px solid var(--line)}
+.as .ash{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:center;width:100%;padding:11px 8px;cursor:pointer}
+.as .ash:hover{background:var(--hover)}
+.as .ash:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.as .st{flex:none;width:150px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.as .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--h-none);flex:none}
+.as .st.prod::before{background:var(--accent)}.as .st.review::before{background:var(--h-yel)}.as .st.changes::before{background:var(--h-red)}.as .st.done::before{background:var(--h-grn)}
+.as .at{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.as .at b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as .am{font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as .ad{flex:none;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.as .ad.late{color:var(--h-red);font-weight:600}
+.as .tag{margin-left:8px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--accent);color:var(--accent-ink,#fff)}
+.as .asx{padding:2px 8px 14px 172px}
+.as .asx dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0 0 10px;font-size:13px}
+.as .asx dt{color:var(--ink3)}.as .asx dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.as .asx select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+.as .asx select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.as .asx a{color:var(--accent)}
+.dash-as .as .ash{padding:8px 4px}
+@media (max-width:700px){.as .st{width:auto}.as .ash{flex-wrap:wrap}.as .asx{padding-left:8px}}
+.dlg .note{font-size:12.5px;color:var(--ink3);margin:0 0 14px}
+.dlg .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px 14px;cursor:pointer;font-size:13.5px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;position:static;height:auto;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;gap:4px;align-items:center}
+  .brand,.sec,.foot,.grow{display:none}
+  #views,#projects{display:flex;gap:4px;flex:none}
+  .nav{width:auto;flex:none;white-space:nowrap}
+  .main{padding-block:20px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .proj{display:none}
+  .task{grid-template-columns:22px 1fr}
+  h1{font-size:22px}
+  .find{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="Views">
+    <div class="brand">
+      <svg viewBox="0 0 216 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Milan Laser"><path fill="currentColor" d="M108,5.4C51.33,5.4,5.4,51.33,5.4,108s45.93,102.6,102.6,102.6,102.6-45.93,102.6-102.6S164.67,5.4,108,5.4Zm54.65,150.48h-9.69c-1.34,0-2.53-1.04-2.83-2.09l-11.02-66.6h-.45l-26.82,68.54c-.3,.89-1.19,1.64-2.54,1.64h-2.68c-1.19,0-2.24-.74-2.54-1.64l-26.97-68.54h-.59l-10.73,66.6c-.15,1.04-1.49,2.09-2.68,2.09h-9.69c-2.09,0-3.13-1.34-2.83-3.43l18.48-100.12c.29-1.19,1.49-2.24,2.68-2.24h2.38c.9,0,2.24,.74,2.54,1.64l31.14,76.13h.6l30.99-76.13c.3-.89,1.49-1.64,2.53-1.64h2.39c1.19,0,2.38,1.04,2.68,2.24l18.33,100.12c.44,2.08-.6,3.43-2.68,3.43Z"/></svg>
+      My Docket
+    </div>
+    <div id="views"></div>
+    <div class="sec" id="projHead">Projects</div>
+    <div id="projects"></div>
+    <div class="grow"></div>
+    <div class="foot">
+      <div class="stat" id="stat"><i></i><span id="statTxt">Connecting to Smartsheet</span><span class="sp"></span>
+        <button class="icon" id="refresh" type="button" title="Refresh from Smartsheet" aria-label="Refresh from Smartsheet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+      <a id="repLink" href="#" target="_blank" rel="noopener" hidden>Open report in Smartsheet</a>
+      <div id="who" class="stat" hidden></div>
+      <a id="discLink" href="#" hidden>Disconnect Smartsheet</a>
+      <a id="updLink" href="#" hidden><span id="verTxt">Check for updates</span></a>
+      <div class="sw" id="sw"><span>Accent</span></div>
+      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> details<br><kbd>/</kbd> filter &nbsp; <kbd>1</kbd>–<kbd>6</kbd> views<br><kbd>⌘</kbd><kbd>K</kbd> search everything</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="col" id="col">
+      <div class="top" id="top">
+        <div><h1 id="title">Today</h1><div class="subtitle" id="sub"></div></div>
+        <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Filter" aria-label="Filter" autocomplete="off"></label>
+      </div>
+      <div id="notice"></div>
+      <div id="list" role="list"></div>
+    </div>
+  </main>
+</div>
+<div class="scrim" id="scrim" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
+<div class="scrim" id="connect" hidden><div class="dlg" style="max-width:500px" role="dialog" aria-modal="true" aria-labelledby="cT">
+  <h2 id="cT">Connect Smartsheet</h2>
+  <p class="note" style="margin-top:8px">One-time setup. Your token stays on this Mac, in the Keychain, and is only ever sent to Smartsheet.</p>
+  <ol><li>In Smartsheet, open Account, then Personal Settings, then API Access.</li><li>Click Generate new access token and copy it.</li><li>Paste it here.</li></ol>
+  <input id="ctok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Smartsheet access token" aria-label="Smartsheet access token">
+  <div id="cerr" role="alert"></div>
+  <div class="act"><button class="btn pri" type="button" id="cgo">Connect</button></div>
+</div></div>
+<div class="scrim kscrim" id="kps" hidden><div class="dlg kp" id="kp" role="dialog" aria-modal="true" aria-label="Quick search"><input id="kq" type="text" placeholder="Search tasks, assets and proofs, or jump to a view" autocomplete="off" spellcheck="false" aria-label="Search"><div id="kl" role="listbox"></div></div></div>
+<div class="scrim" id="pvs" hidden><div class="dlg pv" id="pv" role="dialog" aria-modal="true" aria-label="Proof"></div></div>
+<div class="scrim" id="cps" hidden><div class="dlg" id="cp" style="max-width:520px" role="dialog" aria-modal="true" aria-label="Create proof"></div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastBtn" type="button" hidden></button></div>
+
+<script src="shim.js"></script>
+<script>
+const SERVER = 'Smartsheet', TOOL = 'execute_reports_read', WRITE = 'update_rows';
+let INPUT = null, REPORT_URL = '';
+const ME = { name: '', first: '', email: '' };
+const isMeName = x => !!ME.name && sameName(x, ME.name);
+let proofsMissing = { wait: false, review: false };
+const DAY = 86400000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const ICONS = {
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="8" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.8"/></svg>',
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>',
+  upcoming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>',
+  asset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8 4.2v8.6l-8 4.2-8-4.2V7.7z"/><path d="M4.5 7.9L12 12l7.5-4.1M12 12v8.2"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>'
+};
+const PALETTE = ['#3e63dd','#12a594','#30a46c','#c27803','#e5484d','#0091ff','#8a6d3b','#d9480f'];
+const colorFor = name => { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+const shortName = n => n.replace(/\s+/g, ' ').replace(/^([A-Za-z]{3})[A-Za-z]*\s'\d{2}\s/, '$1 ').replace(' - Marketing Tasks', '');
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+let today = startOfDay(new Date());
+const dd = d => Math.round((d - today) / DAY);
+const fmtShort = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const fmtLong = d => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const clock = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const healthColor = h => h === 'Red' ? 'var(--h-red)' : h === 'Yellow' ? 'var(--h-yel)' : h === 'Green' ? 'var(--h-grn)' : 'var(--h-none)';
+
+// ---- accent setting ----
+const ACCENTS = { Blue: '#2383e2', Teal: '#0f9d8a', Green: '#2f9e5b', Orange: '#d9730d', Red: '#d9483b', Graphite: '#5f5e5b' };
+function applyAccent(name) {
+  if (!ACCENTS[name]) name = 'Blue';
+  document.documentElement.style.setProperty('--acc-base', ACCENTS[name]);
+  $('sw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === name)));
+  try { localStorage.setItem('docket-accent', name); } catch (e) {}
+}
+$('sw').insertAdjacentHTML('beforeend', Object.entries(ACCENTS).map(([n, c]) => `<button type="button" data-a="${n}" style="--c:${c}" title="${n}" aria-label="${n} accent" aria-pressed="false"></button>`).join(''));
+$('sw').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) applyAccent(b.dataset.a); });
+let savedAccent = 'Blue'; try { savedAccent = localStorage.getItem('docket-accent') || 'Blue'; } catch (e) {}
+applyAccent(savedAccent);
+
+// ---- state ----
+let tasks = [], view = 'dash', query = '', sel = null;
+let proofsWait = null, proofsReview = null, proofErr = false;
+let loaded = false, gotLive = false, mcpNS = null, lastError = null;
+const completed = new Set(), completing = new Set(), expanded = new Set();
+let lastUndo = null, toastTimer = null, visibleIds = [];
+
+// ---- data ----
+const pick = (o, a, b) => o == null ? undefined : (o[a] !== undefined ? o[a] : o[b]);
+function shapeOf(result) {
+  const p = result && result.payload;
+  if (typeof p === 'string') return 'text: ' + p.slice(0, 60).replace(/\s+/g, ' ');
+  if (p && typeof p === 'object') return 'keys: ' + Object.keys(p).slice(0, 8).join(', ');
+  return 'no payload';
+}
+function parseReport(result) {
+  let p = result && result.payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  if (!p || typeof p !== 'object') {
+    const blk = result && result.content && result.content.find(b => b.type === 'text');
+    try { p = JSON.parse(blk.text); } catch (e) { p = null; }
+  }
+  const rep = p && (p.rows ? p : p.data && p.data.rows ? p.data : p.result && p.result.rows ? p.result : p.structuredContent && p.structuredContent.rows ? p.structuredContent : null);
+  if (!rep || !rep.columns) return null;
+  const col = {};
+  rep.columns.forEach(c => { col[c.title] = pick(c, 'virtualId', 'virtual_id'); });
+  const out = [];
+  rep.rows.forEach(r => {
+    const cells = r.cells || [];
+    const cell = t => cells.find(x => pick(x, 'virtualColumnId', 'virtual_column_id') === col[t]);
+    const val = t => { const c = cell(t); if (!c) return null; const v = c.value; if (v != null) return v; const dv = pick(c, 'displayValue', 'display_value'); return dv != null ? dv : null; };
+    const title = val('Task Name'); if (!title) return;
+    const s = String(val('Start Date') || val('End Date') || ''), e = String(val('End Date') || val('Start Date') || '');
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s) || !/^\d{4}-\d{2}-\d{2}/.test(e)) return;
+    const pc = cell('% Complete');
+    if (pc) {
+      const raw = String(pc.value != null ? pc.value : ''); let n = parseFloat(raw);
+      if (!isNaN(n)) { if (raw.includes('%')) n /= 100; if (n >= 1) return; }
+    }
+    const da = parseD(s.slice(0, 10)), db = parseD(e.slice(0, 10));
+    const who = String(pick(cell('Assigned To') || {}, 'displayValue', 'display_value') || val('Assigned To') || '');
+    const others = who.split(',').map(x => x.trim()).filter(x => x && !isMeName(x))
+      .map(x => x.includes('@') ? x.split('@')[0].split('.').map(w => w[0].toUpperCase() + w.slice(1)).join(' ') : x);
+    const rid = r.id, sid = pick(r, 'sheetId', 'sheet_id'), cid = pc ? pick(pc, 'columnId', 'column_id') : null;
+    out.push({
+      key: String(rid || (sid + '#' + (pick(r, 'rowNumber', 'row_number') || title))),
+      rid, sid, cid, prev: pc && pc.value != null ? pc.value : null,
+      locked: !!(pc && pc.formula) || !(rid && sid && cid),
+      sheet: String(val('Sheet Name') || 'Unknown sheet'), title: String(title), health: val('Health'),
+      who: who.split(',').map(x => x.trim()).filter(Boolean), dur: val('Duration'), hours: val('Allocated Hours'), pm: val('Project Manager'), pctShown: pc ? (pc.value != null ? pc.value : null) : null,
+      others, rowNumber: pick(r, 'rowNumber', 'row_number'),
+      start: da < db ? da : db, due: da < db ? db : da, rawStart: s.slice(0, 10), rawEnd: e.slice(0, 10), whoRaw: who
+    });
+  });
+  return out;
+}
+
+function unwrap(result) {
+  let p = result && result.payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  if (!p || typeof p !== 'object') { const blk = result && result.content && result.content.find(b => b.type === 'text'); try { p = JSON.parse(blk.text); } catch (e) { p = null; } }
+  const rep = p && (p.rows ? p : p.data && p.data.rows ? p.data : p.result && p.result.rows ? p.result : p.structuredContent && p.structuredContent.rows ? p.structuredContent : null);
+  return rep && rep.columns ? rep : null;
+}
+// Opens the sheet at the proof's row with the Proofs panel (all versions), like clicking the proof icon on the row.
+function proofLink(pr) {
+  pr = pr || {};
+  const req = pick(pr, 'proofRequestUrl', 'proof_request_url');
+  if (typeof req !== 'string') return '';
+  const m = /^https:\/\/app\.smartsheet\.com\/b\/proofs\/sheets\/([A-Za-z0-9]+)\/proofs\//.exec(req);
+  const pid = String(pr.id || '');
+  if (m && /^\d+$/.test(pid)) return 'https://app.smartsheet.com/sheets/' + m[1] + '?view=grid&proofId=' + pid;
+  return safeUrl(req);
+}
+const safeUrl = u => (typeof u === 'string' && /^https:\/\/app\.smartsheet\.com\//.test(u)) ? u : '';
+function parseProofs(result) {
+  const rep = unwrap(result); if (!rep) return null;
+  const col = {}; rep.columns.forEach(c => { col[c.title] = pick(c, 'virtualId', 'virtual_id'); });
+  const who = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean).map(nice);
+  return rep.rows.map(r => {
+    const cells = r.cells || [];
+    const get = t => { const c = cells.find(x => pick(x, 'virtualColumnId', 'virtual_column_id') === col[t]); if (!c) return ''; const dv = pick(c, 'displayValue', 'display_value'); return c.value != null && c.value !== '' ? c.value : (dv != null ? dv : ''); };
+    const d = t => { const v = String(get(t)); return /^\d{4}-\d{2}-\d{2}/.test(v) ? parseD(v.slice(0, 10)) : null; };
+    return { id: String(r.id), sid: pick(r, 'sheetId', 'sheet_id'), proof: r.proof || null, name: String(get('Primary') || 'Untitled proof'), sheet: String(get('Sheet Name') || ''), pending: who(get('Pending Approval From')), by: who(get('Created By')), created: d('Date Created'), live: d('Live/Send Date'), url: safeUrl(pick(r.proof || {}, 'proofRequestUrl', 'proof_request_url')), done: (() => { const c = pick(r.proof || {}, 'isCompleted', 'is_completed'); return c === true || (c == null && !!d('Date Completed')); })(), ver: (r.proof || {}).version || null, upd: (() => { const v = String(pick(r.proof || {}, 'lastUpdatedAt', 'last_updated_at') || ''); return /^\d{4}-\d{2}-\d{2}/.test(v) ? parseD(v.slice(0, 10)) : null; })() };
+  }).filter(p => p.name && !p.done);
+}
+
+// ---- grouping and views ----
+function groupTasks(list) {
+  const m = new Map();
+  list.forEach(t => {
+    const k = [t.sheet, t.title, +t.start, +t.due, t.health || ''].join('|');
+    if (!m.has(k)) m.set(k, { id: k, items: [], sheet: t.sheet, title: t.title, health: t.health, start: t.start, due: t.due, others: t.others });
+    m.get(k).items.push(t);
+  });
+  return [...m.values()];
+}
+const openTasks = () => tasks.filter(t => !completed.has(t.key));
+function inView(t) {
+  if (view === 'today') return dd(t.due) <= 0;
+  if (view === 'upcoming') return dd(t.due) > 0;
+  if (view.startsWith('p:')) return t.sheet === view.slice(2);
+  return true;
+}
+function dueMeta(g) {
+  const d = dd(g.due);
+  let label, cls;
+  if (d < 0) { label = fmtShort(g.due); cls = 'late'; }
+  else if (d === 0) { label = 'Today'; cls = 'today'; }
+  else if (d === 1) { label = 'Tomorrow'; cls = 'tom'; }
+  else if (d < 7) { label = g.due.toLocaleDateString('en-US', { weekday: 'long' }); cls = 'week'; }
+  else { label = fmtShort(g.due); cls = 'later'; }
+  if (+g.start !== +g.due) label = (d < 0 || d >= 7 ? fmtShort(g.start) + ' to ' + fmtShort(g.due) : fmtShort(g.start) + ' to ' + label);
+  return { label, cls };
+}
+function headFor(due) {
+  const d = dd(due);
+  if (d < 0) return { key: 'late', label: 'Overdue', cls: 'late' };
+  if (d === 0) return { key: +due, label: 'Today · ' + due.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), cls: '' };
+  if (d === 1) return { key: +due, label: 'Tomorrow · ' + due.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), cls: '' };
+  return { key: +due, label: due.toLocaleDateString('en-US', { weekday: 'long' }) + ' · ' + fmtShort(due), cls: '' };
+}
+
+// ---- render ----
+function renderSide() {
+  const open = openTasks();
+  const nToday = open.filter(t => dd(t.due) <= 0).length, nUp = open.filter(t => dd(t.due) > 0).length;
+  const nav = (id, label, n, icon) => `<button class="nav" type="button" data-view="${id}" aria-current="${view === id}">${icon}<span class="lbl">${label}</span><span class="n">${n || ''}</span></button>`;
+  $('views').innerHTML = nav('dash', 'Dashboard', '', ICONS.dash) + nav('today', 'Today', nToday, ICONS.today) + nav('upcoming', 'Upcoming', nUp, ICONS.upcoming) + nav('all', 'All tasks', open.length, ICONS.all) + nav('assets', 'Assets', assets.state === 'ok' ? assetList().filter(a => a.open).length : '', ICONS.asset) + nav('comments', 'Comments', inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : '', ICONS.chat);
+  const counts = new Map(); open.forEach(t => counts.set(t.sheet, (counts.get(t.sheet) || 0) + 1));
+  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+  $('projHead').hidden = $('projects').hidden = !names.length;
+  $('projects').innerHTML = names.map(n => `<button class="nav" type="button" data-view="p:${esc(n)}" aria-current="${view === 'p:' + n}" title="${esc(n)}"><i class="dot" style="background:${colorFor(n)}"></i><span class="lbl">${esc(shortName(n))}</span><span class="n">${counts.get(n)}</span></button>`).join('');
+}
+function renderMain() {
+  $('col').classList.toggle('wide', view === 'dash'); $('top').hidden = view === 'dash';
+  if (view === 'dash') { renderDash(); return; }
+  if (view === 'comments') { renderInbox(); return; }
+  if (view === 'assets') { renderAssets(); return; }
+  const open = openTasks();
+  const q = query.trim().toLowerCase();
+  const pool = open.filter(t => inView(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
+  const groups = groupTasks(pool).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
+  visibleIds = groups.map(g => g.id);
+  if (!visibleIds.includes(sel)) sel = visibleIds[0] || null;
+
+  const late = open.filter(t => dd(t.due) < 0).length, dueToday = open.filter(t => dd(t.due) === 0).length;
+  $('title').textContent = view === 'dash' ? 'Dashboard' : view === 'today' ? 'Today' : view === 'upcoming' ? 'Upcoming' : view === 'all' ? 'All tasks' : shortName(view.slice(2));
+  const n = pool.length;
+  $('sub').textContent = view === 'today' ? fmtLong(today) + (late || dueToday ? ' · ' + (late ? late + ' overdue' : '') + (late && dueToday ? ', ' : '') + (dueToday ? dueToday + ' due today' : '') : '')
+    : n + (n === 1 ? ' task' : ' tasks') + (groups.length < n ? ' · ' + groups.length + ' unique, repeats grouped' : '');
+
+  if (!loaded && !tasks.length) { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  if (!groups.length) {
+    $('list').innerHTML = q ? `<div class="empty"><b>No matches</b>Nothing here matches “${esc(query)}”.</div>`
+      : `<div class="empty"><div class="big">${CHECK}</div><b>${view === 'today' ? 'You are all caught up' : 'Nothing here'}</b>${view === 'today' ? 'Nothing is overdue or due today.' : 'No open tasks in this view.'}</div>`;
+    return;
+  }
+  let html = '', lastKey = null;
+  const headCount = new Map();
+  groups.forEach(g => { const h = headFor(g.due); headCount.set(h.key, (headCount.get(h.key) || 0) + g.items.length); });
+  groups.forEach(g => {
+    const h = headFor(g.due);
+    if (h.key !== lastKey) { html += `<div class="grp ${h.cls}" role="presentation">${esc(h.label)} <span class="c">${headCount.get(h.key)}</span></div>`; lastKey = h.key; }
+    html += taskRow(g);
+    if (expanded.has(g.id)) g.items.forEach(it => { html += childRow(g, it); });
+  });
+  $('list').innerHTML = html;
+  const el = $('list').querySelector('.task.sel'); if (el && document.activeElement === document.body) el.scrollIntoView({ block: 'nearest' });
+}
+function ringHtml(g, item) {
+  const locked = item ? item.locked : g.items.every(i => i.locked);
+  const label = (item ? 'Complete row: ' : 'Complete: ') + g.title;
+  return `<button class="ring${locked ? ' locked' : ''}" type="button" style="--c:${healthColor(g.health)}" data-act="complete" ${item ? `data-item="${esc(item.key)}"` : ''} aria-label="${esc(label)}"${locked ? ' title="Summary row: completes when its subtasks do"' : ''}>${CHECK}</button>`;
+}
+function taskRow(g) {
+  const m = dueMeta(g), n = g.items.length;
+  const done = g.items.every(i => completing.has(i.key));
+  const multi = n > 1 ? `<button class="multi" type="button" data-act="expand" aria-expanded="${expanded.has(g.id)}" title="${expanded.has(g.id) ? 'Hide' : 'Show'} the ${n} matching rows">×${n} rows</button>` : '';
+  return `<div class="task${g.id === sel ? ' sel' : ''}${done ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
+    ${ringHtml(g, null)}
+    <div class="body"><div class="title"><span>${esc(g.title)}</span>${multi}</div>
+      <div class="meta"><span class="due ${m.cls}">${CAL}${esc(m.label)}</span>${g.others.length ? `<span>with ${esc(g.others.join(', '))}</span>` : ''}</div></div>
+    <div class="proj" title="${esc(g.sheet)}"><span>${esc(shortName(g.sheet))}</span><i style="background:${colorFor(g.sheet)}"></i></div></div>`;
+}
+function childRow(g, it) {
+  return `<div class="task child${completing.has(it.key) ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
+    ${ringHtml(g, it)}<div class="body"><div class="title"><span>${esc(g.title)}</span></div><div class="meta"><span>Row ${esc(it.rowNumber || '')} in ${esc(shortName(g.sheet))}</span></div></div><div></div></div>`;
+}
+const QUICK = [
+  { label: 'Milan 2026 OMNI Channel Figma', sub: 'Figma', url: 'https://www.figma.com/board/MCddNTzpcx9CEGBbmO6cuA/Milan-2026-Omni-Channel?node-id=0-1&p=f&t=hQTSIH9exiXRFvCR-0' },
+  { label: 'Faces of the Funnel: Marketing Team', sub: 'Google Sheets', url: 'https://docs.google.com/spreadsheets/d/1_4QHCSgu9Kq9icyOqfK6wihhL6t4JPCwhh43FIefyVU/edit?gid=2064594219#gid=2064594219' },
+  { label: 'Creative Team Misc Tasks', sub: 'Smartsheet sheet', url: 'https://app.smartsheet.com/sheets/4xrp5mmvfpV4cG4VPjXq356wJVVXwcrgvRWg2jJ1' }
+];
+const LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>';
+function proofCard(id, title, list, mode) {
+  let body;
+  if (proofsMissing[mode]) body = '<div class="muted">No proof report shared with you.</div>';
+  else if (list == null) body = proofErr ? '<div class="muted">Could not load proofs right now.</div>' : '<div class="skel"></div><div class="skel"></div>';
+  else if (!list.length) body = '<div class="muted">Nothing here. You are clear.</div>';
+  else body = list.map(p => {
+    const meta = [p.ver ? 'v' + p.ver : '', p.upd ? 'updated ' + fmtShort(p.upd) : ''].filter(Boolean).join(' · ');
+    const sub = mode === 'wait' ? 'Waiting on ' + (p.pending.join(', ') || 'no one') + (meta ? ' · ' + meta : '') : 'Awaiting your review' + (meta ? ' · ' + meta : '');
+    let right = '', cls = '';
+    if (p.live) { const d = dd(p.live); cls = d < 0 ? 'late' : ''; right = 'Live ' + fmtShort(p.live); }
+    const inner = `<div><div class="t">${esc(p.name)}</div><div class="m">${esc(shortName(p.sheet))} · ${esc(sub)}</div></div><div class="r ${cls}">${esc(right)}</div>`;
+    return `<div class="pr" role="listitem" tabindex="0" data-pv="${mode}|${list.indexOf(p)}" style="cursor:pointer" title="Open proof">${inner}</div>`;
+  }).join('');
+  return `<section class="card s6" id="${id}"><h3>${esc(title)} <span class="c">${list ? list.length : ''}</span></h3><div role="list">${body}</div></section>`;
+}
+function renderDash() {
+  const open = openTasks();
+  const h = new Date().getHours();
+  $('title').textContent = 'Dashboard';
+  $('sub').textContent = '';
+  const late = open.filter(t => dd(t.due) < 0).length, tod = open.filter(t => dd(t.due) === 0).length, wk = open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length;
+  const tile = (k, v, cls, view_, jump) => `<button class="tile" type="button" ${view_ ? `data-view="${view_}"` : `data-jump="${jump}"`}><span class="k">${k}</span><span class="v ${v ? cls : 'zero'}">${v == null ? '–' : v}</span></button>`;
+  const hello = `<div class="hello"><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${ME.first ? ', ' + esc(ME.first) : ''}</h1><div class="subtitle">${esc(fmtLong(today))}${late ? ' · ' + late + ' overdue' : ''}</div></div>`;
+  if (!loaded && !tasks.length) { $('list').innerHTML = hello + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  const tiles = `<div class="tiles">${tile('Overdue', late, 'late', 'today')}${tile('Due today', tod, 'today', 'today')}${tile('Next 7 days', wk, '', 'upcoming')}${tile('Proofs waiting on others', proofsWait ? proofsWait.length : null, '', null, 'proofsWait')}${tile('Proofs for me to review', proofsReview ? proofsReview.length : null, '', null, 'proofsReview')}</div>`;
+
+  // next up
+  const groups = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title)).slice(0, 6);
+  const nextUp = `<section class="card s7"><h3>Next up <span class="c">oldest due first</span><button class="more" type="button" data-view="all">All tasks</button></h3>${groups.length ? '<div role="list">' + groups.map(taskRow).join('') + '</div>' : '<div class="muted">No open tasks. Nice.</div>'}</section>`;
+
+  // workload by due date
+  const counts = []; for (let i = 0; i < 14; i++) counts.push(open.filter(t => dd(t.due) === i).length);
+  const max = Math.max(1, late, ...counts);
+  const bar = (n, cls, top, bottom, tip) => `<div class="bar ${cls}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="n">${n || ''}</span><div class="st"><i style="height:${n ? Math.max(4, n / max * 100) : 0}%"></i></div><span class="dn">${top}</span><span class="dl">${bottom}</span></div>`;
+  let bars = bar(late, 'late', 'Late', '', late + ' overdue');
+  bars += '<div class="sep"></div>';
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(today.getTime() + i * DAY), wd = d.getDay();
+    bars += bar(counts[i], (wd === 0 || wd === 6 ? 'we ' : '') + (i === 0 ? 'now' : ''), d.getDate(), d.toLocaleDateString('en-US', { weekday: 'narrow' }), counts[i] + ' due ' + fmtShort(d));
+  }
+  const chart = `<section class="card s5 pad chart"><h3>Workload <span class="c">tasks by due date, next 14 days</span></h3><div class="bars" style="grid-template-columns:minmax(0,1fr) auto repeat(14,minmax(0,1fr))">${bars}</div></section>`;
+
+  // proofs
+  const pw = proofCard('proofsWait', 'Proofs waiting on others', proofsWait, 'wait');
+  const pr = proofCard('proofsReview', 'Proofs for me to review', proofsReview, 'review');
+
+  // projects + health
+  const by = new Map(); open.forEach(t => by.set(t.sheet, (by.get(t.sheet) || 0) + 1));
+  const names = [...by.keys()].sort((a, b) => by.get(b) - by.get(a) || a.localeCompare(b));
+  const top = names.length ? by.get(names[0]) : 1;
+  const hc = { Red: 0, Yellow: 0, Green: 0, None: 0 }; open.forEach(t => { hc[t.health in hc ? t.health : 'None']++; });
+  const hcol = { Red: 'var(--h-red)', Yellow: 'var(--h-yel)', Green: 'var(--h-grn)', None: 'var(--h-none)' };
+  const hbar = Object.keys(hc).filter(k => hc[k]).map(k => `<i style="flex:${hc[k]};background:${hcol[k]}" title="${k}: ${hc[k]}"></i>`).join('');
+  const legend = Object.keys(hc).filter(k => hc[k]).map(k => `<span><i style="background:${hcol[k]}"></i>${k === 'None' ? 'No status' : k} ${hc[k]}</span>`).join('');
+  const projs = names.map(n => `<button class="prj" type="button" data-view="p:${esc(n)}"><i class="d" style="background:${colorFor(n)}"></i><span class="nm" title="${esc(n)}">${esc(shortName(n))}</span><span class="tr"><b style="width:${by.get(n) / top * 100}%"></b></span><span class="cn">${by.get(n)}</span></button>`).join('');
+  const projCard = `<section class="card s7"><h3>Open work by project <span class="c">${open.length} tasks</span></h3><div class="hbar" role="img" aria-label="Health mix">${hbar}</div><div class="legend">${legend}</div>${projs || '<div class="muted">Nothing open.</div>'}</section>`;
+
+  const links = `<section class="card s5 pad"><h3>Quick links</h3><div class="links">${(REPORT_URL ? [{ label: 'My tasks report', sub: 'Smartsheet report', url: REPORT_URL }] : []).concat(QUICK).map(l => `<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${LINK}<span>${esc(l.label)}</span><small>${esc(l.sub)}</small></a>`).join('')}</div></section>`;
+
+  const assetsCard = assetsDashCard();
+  $('list').innerHTML = hello + tiles + `<div class="dgrid">${nextUp}${chart}${assetsCard}${pw}${pr}${projCard}${links}</div>`;
+}
+function render() { renderSide(); renderMain(); }
+
+function setStatus(kind, msg) { $('stat').className = 'stat ' + kind; $('statTxt').textContent = msg; }
+function setNotice(msg, btnLabel, fn) {
+  if (!msg) { $('notice').innerHTML = ''; return; }
+  $('notice').innerHTML = `<div class="notice"><span>${esc(msg)}</span>${btnLabel ? `<button type="button" id="noticeBtn">${esc(btnLabel)}</button>` : ''}</div>`;
+  if (btnLabel) $('noticeBtn').addEventListener('click', fn);
+}
+function toast(msg, btnLabel, fn, ms) {
+  $('toastMsg').textContent = msg;
+  const b = $('toastBtn'); b.hidden = !btnLabel; b.textContent = btnLabel || ''; b.onclick = fn || null;
+  $('toast').hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; if (btnLabel === 'Undo') lastUndo = null; }, ms || (btnLabel ? 15000 : 6000));
+}
+
+// ---- writing back to Smartsheet ----
+function writeError(err) {
+  const c = err && err.code;
+  if (c === 'needs_reauth') return 'Smartsheet rejected your token. Use Disconnect and paste a new one.';
+  if (c === 'rate_limited') return 'Smartsheet is limiting requests. Wait a minute and try again.';
+  if (c === 'server_unavailable') return 'Smartsheet did not answer, so the change may not have saved. Refresh to check.';
+  if (c === 'forbidden') return 'You do not have edit access to this sheet.';
+  return 'Smartsheet rejected the change' + (err && err.message && err.message !== 'rejected' ? ': ' + err.message : '. Check that you can edit this row.') + '.';
+}
+async function writeItems(items, toDone) {
+  const bySheet = new Map();
+  items.forEach(it => { if (!bySheet.has(it.sid)) bySheet.set(it.sid, []); bySheet.get(it.sid).push(it); });
+  for (const [sid, list] of bySheet) {
+    const rows = list.map(it => ({ id: it.rid, cells: [{ columnId: it.cid, value: toDone ? 1 : (it.prev != null ? it.prev : '') }] }));
+    const res = await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(sid), rows } }, { cache: false });
+    const p = res && res.payload;
+    const failed = p && typeof p === 'object' && (p.failed_items || p.failedItems);
+    if (Array.isArray(failed) && failed.length) throw { code: 'tool_error', message: 'rejected' };
+  }
+}
+async function complete(items, title) {
+  const writable = items.filter(i => !i.locked);
+  if (!writable.length) { toast('This is a summary row. It completes when its subtasks are done.', null, null, 5000); return; }
+  if (!mcpNS || !gotLive) { writable.forEach(i => completed.add(i.key)); render(); toast('Hidden here only. Smartsheet is not connected.', null, null, 5000); return; }
+  writable.forEach(i => completing.add(i.key)); renderMain();
+  const job = writeItems(writable, true);
+  setTimeout(() => { writable.forEach(i => { completing.delete(i.key); completed.add(i.key); }); render(); }, 450);
+  try {
+    await job;
+    lastUndo = writable;
+    toast((writable.length > 1 ? `Completed ${writable.length} tasks` : 'Completed: ' + title) + ' · ' + shortName(writable[0].sheet), 'Undo', undoLast);
+    mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
+  } catch (err) {
+    writable.forEach(i => { completing.delete(i.key); completed.delete(i.key); });
+    render(); toast(writeError(err), null, null, 8000);
+  }
+}
+async function undoLast() {
+  const items = lastUndo; if (!items || !mcpNS) return; lastUndo = null;
+  try {
+    await writeItems(items, false);
+    items.forEach(i => completed.delete(i.key)); render();
+    toast('Restored', null, null, 4000);
+    mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
+  } catch (err) { toast(writeError(err) + ' The task is still marked complete.', null, null, 8000); }
+}
+
+// ---- detail dialog ----
+let detailId = null;
+const nice = n => n.includes('@') ? n.split('@')[0].split('.').map(w => w[0].toUpperCase() + w.slice(1)).join(' ') : n;
+function openDetail(gid) { detailId = gid; renderDetail(); }
+function closeDetail() { detailId = null; cmt.key = ''; $('scrim').hidden = true; }
+function renderDetail() {
+  const g = groupTasks(openTasks()).find(x => x.id === detailId);
+  if (!g) { closeDetail(); return; }
+  const t = g.items[0], m = dueMeta(g), n = g.items.length;
+  const locked = g.items.every(i => i.locked);
+  const pct = t.pctShown == null || t.pctShown === '' ? '0%' : (typeof t.pctShown === 'number' ? Math.round(t.pctShown * 100) + '%' : esc(t.pctShown));
+  const row = (k, v) => `<dt>${k}</dt><dd>${v == null || v === '' ? '<span style="color:var(--ink3)">None</span>' : v}</dd>`;
+  const range = +g.start === +g.due ? fmtLong(g.due) : fmtLong(g.start) + ' to ' + fmtLong(g.due);
+  const dstr = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  $('dlg').innerHTML = `<div class="hd"><button class="ring${locked ? ' locked' : ''}" type="button" style="--c:${healthColor(g.health)};margin-top:3px" data-d="complete" aria-label="Complete this task">${CHECK}</button>
+    <h2 id="dlgT">${esc(g.title)}</h2>
+    <button class="icon x" type="button" data-d="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pj"><i style="background:${colorFor(g.sheet)}"></i>${esc(g.sheet)}</div>
+    <dl class="kv">
+      ${row('Due', `<span class="due ${m.cls}">${CAL}${esc(range)}</span>`)}
+      ${row('Start date', esc(dstr(g.start)))}
+      ${row('End date', esc(dstr(g.due)))}
+      ${row('Health', t.health ? `<span class="hpill"><i style="background:${healthColor(t.health)}"></i>${esc(t.health)}</span>` : '')}
+      ${row('% Complete', pct)}
+      ${row('Assigned to', t.who.length ? esc(t.who.map(nice).join(', ')) : '')}
+      ${row('Duration', t.dur != null ? esc(t.dur) : '')}
+      ${row('Allocated hours', t.hours != null ? esc(t.hours) : '')}
+      ${row('Project manager', t.pm ? esc(nice(String(t.pm))) : '')}
+      ${row('Sheet', esc(g.sheet))}
+      ${row('Report row', t.rowNumber ? esc(t.rowNumber) + (n > 1 ? ' and ' + (n - 1) + ' identical row' + (n > 2 ? 's' : '') : '') : '')}
+    </dl>
+    <section class="cm" id="cm"></section>
+    ${locked ? '<p class="note">Summary row. Smartsheet calculates its % Complete from the subtasks, so it can’t be completed here.</p>' : ''}
+    <div class="act">${REPORT_URL ? `<a class="btn" href="${esc(REPORT_URL)}" target="_blank" rel="noopener">Open report</a>` : ''}
+      <button class="btn" type="button" data-d="close">Close</button>
+      <button class="btn pri" type="button" data-d="complete"${locked ? ' disabled' : ''}>${n > 1 ? 'Complete all ' + n : 'Mark complete'}</button></div>`;
+  $('scrim').hidden = false;
+  const b = $('dlg').querySelector('.btn.pri'); if (b && !b.disabled) b.focus();
+  if (t.sid && t.rid) { const key = t.sid + ':' + t.rid; if (cmt.key !== key) loadComments(t); else renderCmt(); }
+}
+
+// ---- comments (Smartsheet discussions on the task's row) ----
+const DISC_R = 'execute_discussions_read', DISC_W = 'execute_discussions_write';
+let cmt = { key: '', state: 'idle', threads: [], err: '', drafts: {}, busy: false };
+function discPayload(result) {
+  let p = result && result.payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  if (!p) { const b = result && result.content && result.content.find(x => x.type === 'text'); try { p = JSON.parse(b.text); } catch (e) { p = null; } }
+  if (p && p.structuredContent) p = p.structuredContent;
+  return p;
+}
+function normThreads(p) {
+  const arr = p && (Array.isArray(p.data) ? p.data : Array.isArray(p.result) ? p.result : null);
+  if (!arr) return null;
+  return arr.map(d => ({
+    id: d.id, ro: !!(d.read_only != null ? d.read_only : d.readOnly),
+    parentType: d.parent_type || d.parentType || '', parentId: d.parent_id || d.parentId || '', title: d.title || '',
+    comments: (d.comments || []).slice().sort((x, y) => (Date.parse(x.created_at || x.createdAt) || 0) - (Date.parse(y.created_at || y.createdAt) || 0)).map(c => {
+      const by = c.created_by || c.createdBy || {};
+      return { id: c.id, text: c.text || '', at: c.created_at || c.createdAt || '', name: by.name || nice(by.email || 'Someone'), email: by.email || '', atts: (c.attachments || []).map(a => ({ id: a.id, name: a.name || 'File', mime: a.mimeType || a.mime_type || '', url: a.url || null })) };
+    })
+  })).filter(d => d.id);
+}
+function relTime(iso) {
+  const t = Date.parse(iso); if (!t) return '';
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60); if (h < 24) return h + 'h ago';
+  const d = Math.round(h / 24); if (d < 7) return d + 'd ago';
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d > 300 ? 'numeric' : undefined });
+}
+function fmtText(s) {
+  return esc(s)
+    .replace(/https?:\/\/[^\s<]+/g, u => { const clean = u.replace(/[.,;:!?)]+$/, ''), tail = u.slice(clean.length); return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer">' + (clean.length > 60 ? clean.slice(0, 57) + '…' : clean) + '</a>' + tail; })
+    .replace(/(^|\s)(@[\w.+-]+@[\w.-]+|@[A-Za-z][\w.-]*)/g, '$1<span class="at">$2</span>');
+}
+function renderCmt() {
+  const el = $('cm'); if (!el) return;
+  const keep = {}; el.querySelectorAll('textarea').forEach(a => { keep[a.dataset.did || 'new'] = a.value; });
+  Object.assign(cmt.drafts, keep);
+  const n = cmt.threads.reduce((a, d) => a + d.comments.length, 0);
+  let h = `<h3>Comments${cmt.state === 'ok' && n ? ' <span>' + n + '</span>' : ''}</h3>`;
+  if (cmt.state === 'loading') h += '<div class="sk"></div><div class="sk" style="width:70%"></div>';
+  else if (cmt.state === 'err') h += `<p class="msg">${esc(cmt.err)} <button class="chip" type="button" data-c="retry">Try again</button></p>`;
+  else {
+    const people = new Map();
+    cmt.threads.forEach(d => d.comments.forEach(c => { if (c.email && !isMeName(c.name)) people.set(c.email, c.name); }));
+    const chips = ph => [...people].slice(0, 5).map(([em, nm]) => `<button class="chip" type="button" data-c="mention" data-at="${esc(em)}" data-for="${ph}">@${esc(nm.split(' ')[0])}</button>`).join('');
+    cmt.threads.forEach(d => {
+      h += '<div class="thr">' + d.comments.map(c => `<div class="c"><div class="av" style="background:${colorFor(c.name)}">${esc(c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div class="cb"><div class="who">${esc(c.name)}<span>${esc(relTime(c.at))}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('');
+      h += d.ro ? '<div class="lock">This thread is locked.</div>'
+        : `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${d.id}" placeholder="Reply…" aria-label="Reply">${esc(cmt.drafts[d.id] || '')}</textarea><button class="btn" type="button" data-c="send" data-did="${d.id}">Reply</button></div>${people.size ? '<div class="chips">' + chips(d.id) + '</div>' : ''}`;
+      h += '</div>';
+    });
+    if (!cmt.threads.length) h += '<p class="empty">No comments yet.</p>';
+    h += `<div class="newbox"><div class="box"><textarea rows="2" data-did="" placeholder="${cmt.threads.length ? 'Start a new thread…' : 'Add a comment…'}" aria-label="New comment">${esc(cmt.drafts.new || '')}</textarea><button class="btn pri" type="button" data-c="send" data-did="">Comment</button></div>${people.size ? '<div class="chips">' + chips('') + '</div>' : ''}</div>`;
+  }
+  el.innerHTML = h;
+}
+async function loadComments(t) {
+  const key = t.sid + ':' + t.rid;
+  if (!mcpNS) return;
+  cmt = { key, state: 'loading', threads: [], err: '', drafts: {}, busy: false }; renderCmt();
+  try {
+    const res = await mcpNS.callTool(SERVER, DISC_R, { tool_name: 'list_discussions', arguments: { sheet_id: Number(t.sid), target_type: 'ROW', row_id: Number(t.rid), include_comments: true } }, { cache: false });
+    if (cmt.key !== key) return;
+    const th = normThreads(discPayload(res)); if (!th) throw new Error('Couldn’t read the comments for this task.');
+    cmt.threads = th; cmt.state = 'ok';
+  } catch (e) {
+    if (cmt.key !== key) return;
+    cmt.state = 'err'; cmt.err = /permission|access|forbid|denied/i.test(String(e && e.message)) ? 'You don’t have access to comments on this sheet.' : (e && e.message && /Couldn/.test(e.message) ? e.message : 'Couldn’t load comments.');
+  }
+  renderCmt();
+}
+async function sendComment(did, btn) {
+  const g = groupTasks(openTasks()).find(x => x.id === detailId); if (!g || cmt.busy) return;
+  const t = g.items[0], ta = $('cm').querySelector('textarea[data-did="' + did + '"]');
+  const text = ta ? ta.value.trim() : ''; if (!text) { if (ta) ta.focus(); return; }
+  cmt.busy = true; if (btn) { btn.disabled = true; btn.textContent = 'Posting…'; }
+  const key = cmt.key;
+  try {
+    const args = did
+      ? { tool_name: 'add_comment', arguments: { sheet_id: Number(t.sid), discussion_id: Number(did), comment: { text } } }
+      : { tool_name: 'create_discussion', arguments: { sheet_id: Number(t.sid), target_type: 'ROW', row_id: Number(t.rid), discussion: { comment: { text } } } };
+    await mcpNS.callTool(SERVER, DISC_W, args, { cache: false });
+    delete cmt.drafts[did || 'new']; if (ta) ta.value = '';
+    cmt.busy = false; toast('Comment posted'); if (inbox.state === 'ok') loadInbox(true);
+    if (cmt.key === key) { const keepDrafts = cmt.drafts; await loadComments(t); cmt.drafts = keepDrafts; renderCmt(); }
+  } catch (e) {
+    cmt.busy = false; renderCmt();
+    toast('Couldn’t post the comment. ' + (/permission|access|forbid|denied|locked|closed/i.test(String(e && e.message)) ? 'You may not have permission here, or the thread is locked.' : 'Your text is still in the box.'), null, null, 6000);
+  }
+}
+$('dlg').addEventListener('click', e => {
+  const a = e.target.closest('[data-c]'); if (!a) return;
+  const k = a.dataset.c;
+  if (k === 'send') sendComment(a.dataset.did, a);
+  else if (k === 'retry') { const g = groupTasks(openTasks()).find(x => x.id === detailId); if (g) loadComments(g.items[0]); }
+  else if (k === 'mention') { const ta = $('cm').querySelector('textarea[data-did="' + a.dataset.for + '"]'); if (ta) { ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + '@' + a.dataset.at + ' '; ta.focus(); } }
+});
+$('dlg').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches && e.target.matches('.cm textarea')) { e.preventDefault(); const b = e.target.closest('.newbox,.thr').querySelector('[data-c="send"]'); sendComment(e.target.dataset.did, b); }
+});
+
+// ---- comments inbox: threads you are involved in, across your sheets ----
+const DKEY = () => 'docket-done:' + (ME.email || ME.name || '');
+let dismissed = null;
+const dmap = () => { if (!dismissed) { try { dismissed = JSON.parse(localStorage.getItem(DKEY()) || '{}') || {}; } catch (e) { dismissed = {}; } } return dismissed; };
+const dsave = () => { try { localStorage.setItem(DKEY(), JSON.stringify(dismissed)); } catch (e) {} };
+function setDone(x, on) {
+  const m = dmap(); if (on) m[x.d.id] = String(x.last.id); else delete m[x.d.id];
+  dsave(); renderSide(); renderInbox(); syncAlerts();
+}
+let inbox = { state: 'idle', by: new Map(), at: 0, fails: 0, tok: 0, proofs: [], scan: null, ptok: 0 }, ibTab = 'need', ibOpen = new Set(), ibDrafts = {}, ibBusy = false;
+const mySheets = () => { const m = new Map(); tasks.forEach(t => { if (t.sid) m.set(String(t.sid), t.sheet); }); return m; };
+async function fetchSheetThreads(sid) {
+  const out = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = await mcpNS.callTool(SERVER, DISC_R, { tool_name: 'list_discussions', arguments: { sheet_id: Number(sid), target_type: 'SHEET', include_comments: true, page, page_size: 100 } }, { cache: false });
+    const p = discPayload(res), th = normThreads(p); if (!th) throw new Error('unreadable');
+    out.push(...th); if (page >= (p.total_pages || p.totalPages || 1)) break;
+  }
+  return out;
+}
+let ptimer = null;
+function scheduleProofThreads(now) { clearTimeout(ptimer); ptimer = setTimeout(loadProofThreads, now ? 0 : 800); }
+async function loadProofThreads() {
+  if (!mcpNS || proofsWait == null || proofsReview == null) return;
+  const seen = new Set(), list = [];
+  proofsReview.concat(proofsWait).forEach(p => { if (!p.sid || !p.proof) return; const k = p.sid + '|' + p.name; if (seen.has(k)) return; seen.add(k); list.push(p); });
+  const tok = ++inbox.ptok, out = []; let errs = 0, ids = 0, first = '', i = 0;
+  await Promise.all(Array.from({ length: 3 }, async () => { while (i < list.length) {
+    const p = list[i++];
+    try {
+      const r = await mcpNS.proofThreads(p.sid, p.proof); ids += r.ids.length; errs += r.errors.length; if (r.errors.length && !first) first = r.errors[0];
+      r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (!th || !th.length) return; const d = th[0], rawId = d.id; d.id = 'p' + t.proofId + '-' + rawId; out.push({ sid: p.sid, pid: t.proofId, did: rawId, ver: t.ver || '', name: p.name, url: p.url, sheet: p.sheet, proof: p.proof, d }); });
+    } catch (e) { errs++; if (!first) first = e.message; }
+  } }));
+  if (tok !== inbox.ptok) return;
+  inbox.proofs = out; inbox.scan = { proofs: list.length, ids, errs, first, at: Date.now() };
+  renderSide(); if (view === 'comments') renderInbox(); syncAlerts();
+}
+async function loadInbox(silent) {
+  if (!mcpNS) return;
+  const ids = [...mySheets().keys()]; if (!ids.length) return;
+  const tok = ++inbox.tok;
+  if (!silent || inbox.state !== 'ok') { inbox.state = 'loading'; if (view === 'comments') renderInbox(); }
+  const by = new Map(); let fails = 0, i = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (i < ids.length) { const sid = ids[i++]; try { by.set(sid, await fetchSheetThreads(sid)); } catch (e) { fails++; } } }));
+  if (tok !== inbox.tok) return;
+  inbox.by = by; inbox.fails = fails; inbox.at = Date.now(); inbox.state = by.size ? 'ok' : 'err';
+  renderSide(); if (view === 'comments') renderInbox(); syncAlerts();
+}
+function inboxThreads() {
+  const mineRows = new Map(); groupTasks(openTasks()).forEach(g => g.items.forEach(it => mineRows.set(String(it.rid), g)));
+  const em = (ME.email || '').toLowerCase(), sheets = mySheets(), cutoff = Date.now() - 60 * DAY, out = [];
+  const mine = c => (em && c.email.toLowerCase() === em) || isMeName(c.name);
+  inbox.by.forEach((th, sid) => th.forEach(d => {
+    if (!d.comments.length) return;
+    const mention = !!em && d.comments.some(c => c.text.toLowerCase().includes('@' + em));
+    const authored = d.comments.some(mine);
+    const g = d.parentType === 'ROW' ? mineRows.get(String(d.parentId)) : null;
+    if (!(mention || authored || g)) return;
+    const last = d.comments[d.comments.length - 1], at = Date.parse(last.at) || 0;
+    if (!g && at < cutoff) return;
+    const isDone = !mine(last) && dmap()[d.id] === String(last.id);
+    out.push({ d, sid, g, mention, last, at, done: isDone, needs: !mine(last) && !isDone, title: g ? g.title : (d.title || 'Thread').replace(/@\S+/g, '').trim() || 'Thread', sheet: g ? g.sheet : (sheets.get(sid) || '') });
+  }));
+  const groups = new Map();
+  (inbox.proofs || []).forEach(pt => { const k = pt.sid + '|' + pt.name.toLowerCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(pt); });
+  groups.forEach((pts, k) => {
+    const comments = []; pts.forEach(pt => pt.d.comments.forEach(c => comments.push(Object.assign({}, c, { ver: pt.ver, pt }))));
+    if (!comments.length) return;
+    comments.sort((x, y) => (Date.parse(x.at) || 0) - (Date.parse(y.at) || 0));
+    const last = comments[comments.length - 1], at = Date.parse(last.at) || 0; if (at < cutoff) return;
+    const gid = 'pg:' + k, d = { id: gid, ro: false, comments, title: pts[0].name, parentType: 'PROOF' };
+    const mention = !!em && comments.some(c => c.text.toLowerCase().includes('@' + em));
+    const isDone = !mine(last) && dmap()[gid] === String(last.id);
+    out.push({ d, sid: pts[0].sid, g: null, proof: Object.assign({}, pts[0], { pid: last.pt.pid, did: last.pt.did }), mention, last, at, done: isDone, needs: !mine(last) && !isDone, title: pts[0].name, sheet: pts[0].sheet });
+  });
+  return out.sort((a, b) => b.at - a.at);
+}
+// ---- dock badge and notifications for new comments ----
+const SEENK = 'docket-seen'; let seen = null;
+function seenSet() { if (!seen) { try { const a = JSON.parse(localStorage.getItem(SEENK) || 'null'); seen = Array.isArray(a) ? new Set(a) : null; } catch (e) { seen = null; } } return seen; }
+function syncAlerts() {
+  if (inbox.state !== 'ok' || !inbox.scan) return;
+  const need = inboxThreads().filter(x => x.needs);
+  try { if (window.ss.badge) window.ss.badge(need.length); } catch (e) {}
+  const keyOf = x => String(x.d.id) + '|' + x.last.id;
+  let st = seenSet(); const first = !st; if (!st) seen = st = new Set();
+  const fresh = need.filter(x => !st.has(keyOf(x)));
+  if (!fresh.length && !first) return;
+  need.forEach(x => st.add(keyOf(x)));
+  try { localStorage.setItem(SEENK, JSON.stringify([...st].slice(-600))); } catch (e) {}
+  if (first || !window.ss.notify) return;
+  const recent = fresh.filter(x => Date.now() - x.at < 3 * DAY).sort((a, b) => b.at - a.at); if (!recent.length) return;
+  try {
+    if (recent.length === 1) { const x = recent[0]; window.ss.notify('New comment on ' + x.title, ((x.last.name || 'Someone') + ': ' + String(x.last.text || '').replace(/\s+/g, ' ')).slice(0, 200)); }
+    else window.ss.notify(recent.length + ' new comments', recent.slice(0, 3).map(x => x.title).join(', ') + (recent.length > 3 ? ' and more' : ''));
+  } catch (e) {}
+}
+if (window.ss && window.ss.onNotifyClick) window.ss.onNotifyClick(() => { closePV(); closeCP(); closeDetail(); view = 'comments'; sel = null; render(); });
+function renderInbox() {
+  $('col').classList.remove('wide'); $('top').hidden = false; visibleIds = []; sel = null;
+  $('title').textContent = 'Comments';
+  if (inbox.state === 'idle' || inbox.state === 'loading') {
+    $('sub').textContent = 'Loading threads…';
+    $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (inbox.state === 'idle') loadInbox(); return;
+  }
+  if (inbox.state === 'err') { $('sub').textContent = ''; $('list').innerHTML = '<div class="empty"><b>Couldn’t load comments</b>Smartsheet didn’t answer for your sheets. <button class="chip" type="button" data-i="reload">Try again</button></div>'; return; }
+  const q = query.trim().toLowerCase();
+  const all = inboxThreads().filter(x => !q || (x.title + ' ' + x.sheet + ' ' + x.d.comments.map(c => c.text + ' ' + c.name).join(' ')).toLowerCase().includes(q));
+  const need = all.filter(x => x.needs), list = ibTab === 'need' ? need : all;
+  $('sub').textContent = need.length + ' need a reply · ' + all.length + ' thread' + (all.length === 1 ? '' : 's') + (inbox.fails ? ' · ' + inbox.fails + ' sheet' + (inbox.fails > 1 ? 's' : '') + ' unavailable' : '');
+  let h = `<div class="ibtabs"><button type="button" data-i="tab" data-tab="need" aria-pressed="${ibTab === 'need'}">Needs reply ${need.length}</button><button type="button" data-i="tab" data-tab="all" aria-pressed="${ibTab === 'all'}">All threads ${all.length}</button></div>`;
+  if (inbox.scan && inbox.scan.proofs && !(inbox.proofs || []).length) h += `<div class="notice"><span>Checked ${inbox.scan.proofs} proof${inbox.scan.proofs > 1 ? 's' : ''}. Smartsheet returned no proof comments${inbox.scan.errs ? ' (' + inbox.scan.errs + ' lookups failed: ' + esc(inbox.scan.first) + ')' : ''}.</span></div>`;
+  if (!list.length) h += `<div class="empty"><div class="big">${CHECK}</div><b>${ibTab === 'need' ? 'Nothing waiting on you' : 'No threads'}</b>${ibTab === 'need' ? 'Every thread you’re in has your reply or someone else’s last.' : 'No active threads involve you.'}</div>`;
+  list.forEach(x => {
+    const d = x.d, open = ibOpen.has(String(d.id)), n = d.comments.length;
+    const av = c => `<div class="av" style="background:${colorFor(c.name)}">${esc(c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div>`;
+    h += `<article class="ib"><button class="ibh" type="button" data-i="toggle" data-did="${d.id}" aria-expanded="${open}">${av(x.last)}<div class="ibm"><div class="ibt">${esc(x.title)}${x.proof ? '<span class="tag">Proof</span>' : ''}${x.needs ? '<span class="tag n">Needs reply</span>' : x.done ? '<span class="tag">Dismissed</span>' : ''}${x.mention ? '<span class="tag">Mentions you</span>' : ''}</div><div class="ibs">${esc(shortName(x.sheet))}${x.sheet ? ' · ' : ''}${n} comment${n > 1 ? 's' : ''} · ${esc(relTime(x.last.at))}</div>${open ? '' : `<div class="ibp"><b>${esc(x.last.name.split(' ')[0])}:</b> ${esc(x.last.text)}</div>`}</div></button>${x.needs ? `<button class="ibd" type="button" data-i="done" data-did="${d.id}" title="Conversation is over. Moves it to All threads.">Dismiss</button>` : x.done ? `<button class="ibd" type="button" data-i="undone" data-did="${d.id}">Reopen</button>` : ''}`;
+    if (open) {
+      h += '<div class="ibx">' + d.comments.map(c => `<div class="c">${av(c)}<div class="cb"><div class="who">${esc(c.name)}<span>${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('');
+      h += d.ro ? '<div class="lock">This thread is locked.</div>' : `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${d.id}" placeholder="Reply…" aria-label="Reply">${esc(ibDrafts[d.id] || '')}</textarea><button class="btn pri" type="button" data-i="send" data-did="${d.id}">Reply</button></div>`;
+      if (x.g) h += `<div class="ibact"><button class="btn" type="button" data-i="task" data-g="${esc(x.g.id)}">Open task</button></div>`;
+      if (x.proof) h += `<div class="ibact"><button class="btn" type="button" data-i="proof" data-did="${esc(String(d.id))}">View proof</button></div>`;
+      h += '</div>';
+    }
+    h += '</article>';
+  });
+  $('list').innerHTML = h;
+}
+async function sendInboxReply(did, btn) {
+  if (ibBusy) return;
+  const x = inboxThreads().find(y => String(y.d.id) === String(did)); if (!x) return;
+  const ta = $('list').querySelector('textarea[data-did="' + did + '"]'), text = ta ? ta.value.trim() : '';
+  if (!text) { if (ta) ta.focus(); return; }
+  ibBusy = true; if (btn) { btn.disabled = true; btn.textContent = 'Posting…'; }
+  try {
+    if (x.proof) { await mcpNS.proofReply(x.sid, x.proof.pid, x.proof.did, text); delete ibDrafts[did]; toast('Comment posted'); await loadProofThreads(); }
+    else {
+      await mcpNS.callTool(SERVER, DISC_W, { tool_name: 'add_comment', arguments: { sheet_id: Number(x.sid), discussion_id: Number(did), comment: { text } } }, { cache: false });
+      delete ibDrafts[did]; toast('Comment posted');
+      inbox.by.set(x.sid, await fetchSheetThreads(x.sid));
+    }
+  } catch (e) { toast('Couldn’t post the comment. Your text is still in the box.' + (x.proof ? ' Open the proof to reply there.' : ''), null, null, 7000); }
+  ibBusy = false; renderSide(); renderInbox();
+}
+$('list').addEventListener('click', e => {
+  const a = e.target.closest('[data-i]'); if (!a) return; const k = a.dataset.i;
+  if (k === 'toggle') { const id = a.dataset.did; ibOpen.has(id) ? ibOpen.delete(id) : ibOpen.add(id); renderInbox(); }
+  else if (k === 'tab') { ibTab = a.dataset.tab; renderInbox(); }
+  else if (k === 'send') sendInboxReply(a.dataset.did, a);
+  else if (k === 'done' || k === 'undone') {
+    const x = inboxThreads().find(y => String(y.d.id) === String(a.dataset.did)); if (!x) return;
+    setDone(x, k === 'done');
+    if (k === 'done') toast('Dismissed. It’s in All threads.', 'Undo', () => { $('toast').hidden = true; const y = inboxThreads().find(z => String(z.d.id) === String(x.d.id)); if (y) setDone(y, false); }, 5000);
+  }
+  else if (k === 'reload') loadInbox();
+  else if (k === 'task') openDetail(a.dataset.g);
+  else if (k === 'proof') { const x = inboxThreads().find(y => String(y.d.id) === String(a.dataset.did)); if (x && x.proof) openProofViewer({ sid: x.sid, proof: x.proof.proof, name: x.proof.name, sheet: x.proof.sheet, url: x.proof.url }); }
+});
+$('list').addEventListener('input', e => { if (e.target.matches && e.target.matches('.ib textarea')) ibDrafts[e.target.dataset.did] = e.target.value; });
+$('list').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches && e.target.matches('.ib textarea')) { e.preventDefault(); sendInboxReply(e.target.dataset.did, e.target.closest('.ibx').querySelector('[data-i="send"]')); } });
+
+// ---- media plan assets assigned to me ----
+const MEDIA_FOLDER = 7797056812148612;
+const A_COLS = ['Asset', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Hot change', 'Copy/Design'];
+const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
+const STATUSES = ['Not started/incomplete', 'Media Confirmed', 'Creative production in progress', 'Creative complete - Pending review', 'Changes required', 'Approved - Ready for trafficking', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
+const statusCols = new Map();
+async function statusColId(sid) {
+  if (statusCols.has(sid)) return statusCols.get(sid);
+  const p = discPayload(await mcpNS.callTool(SERVER, 'execute_sheets_read', { tool_name: 'get_columns', arguments: { sheet_id: Number(sid) } }, { cache: true }));
+  const arr = (p && (Array.isArray(p.data) ? p.data : Array.isArray(p.columns) ? p.columns : Array.isArray(p) ? p : null)) || [];
+  const c = arr.find(x => x.title === 'Production Status'); if (!c || !c.id) throw new Error('no column');
+  statusCols.set(sid, String(c.id)); return String(c.id);
+}
+async function setStatus_(a, next, quiet) {
+  const prev = a.status; if (prev === next) return;
+  a.status = next; a.stage = stageOf(next); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
+  renderSide(); view === 'assets' ? renderAssets() : renderMain();
+  try {
+    const cid = await statusColId(a.sid);
+    await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
+    if (!quiet) toast(a.title + ' → ' + next, 'Undo', () => { $('toast').hidden = true; setStatus_(a, prev, true); }, 8000);
+  } catch (e) {
+    a.status = prev; a.stage = stageOf(prev); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
+    renderSide(); view === 'assets' ? renderAssets() : renderMain();
+    toast('Couldn’t change the status. ' + (e && e.code ? writeError(e) : 'You may not have edit access to this sheet.'), null, null, 7000);
+  }
+}
+let assets = { state: 'idle', list: [], at: 0, fails: 0, sampled: false, tok: 0, sheets: [] }, aTab = 'open', assetOpen = new Set();
+const stageOf = s => /^Creative production/.test(s) ? 'prod' : /Pending review/.test(s) ? 'review' : s === 'Changes required' ? 'changes'
+  : /^(Approved|Trafficking complete|Ad scheduled|Ad live|Ad paused)/.test(s) ? 'done' : /^(On hold|Carryover)/.test(s) ? 'hold' : 'todo';
+const parseISO = v => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+function sheetMonth(name) { const m = /^([A-Za-z]+)\s+'(\d\d)/.exec(name); if (!m) return null; const d = new Date(m[1] + ' 1, 20' + m[2]); return isNaN(d) ? null : d; }
+async function findMediaSheets() {
+  const pay = r => discPayload(r);
+  let list = [];
+  try {
+    const r = await mcpNS.callTool(SERVER, 'execute_workspaces_read', { tool_name: 'browse_folder', arguments: { folder_id: MEDIA_FOLDER, asset_types: ['sheets'] } }, { cache: false });
+    const p = pay(r), arr = (p && (Array.isArray(p.data) ? p.data : p.result)) || [];
+    list = arr.map(x => ({ id: x.id, name: x.name || '', url: x.permalink || '' }));
+  } catch (e) {}
+  if (!list.length) {
+    const r = await mcpNS.callTool(SERVER, 'execute_workspaces_read', { tool_name: 'search', arguments: { query: 'Media Plan', scopes: ['sheetNames'] } }, { cache: false });
+    const p = pay(r), arr = (p && (p.results || p.result)) || [];
+    list = arr.filter(x => (x.asset_type || x.assetType) === 'sheet').map(x => ({ id: x.asset_id || x.assetId, name: x.match_excerpt || x.matchExcerpt || '', url: '' }));
+  }
+  const from = new Date(today.getFullYear(), today.getMonth(), 1), seen = new Set();
+  return list.filter(x => /media plan/i.test(x.name) && x.id && !seen.has(x.id) && seen.add(x.id)).map(x => ({ ...x, month: sheetMonth(x.name) }))
+    .filter(x => x.month && x.month >= from).sort((a, b) => a.month - b.month);
+}
+function sheetRows(res) {
+  const p = discPayload(res); if (!p) return null;
+  const cols = p.available_columns || p.availableColumns, rows = p.rows; if (!cols || !rows) return null;
+  const idx = {}; cols.forEach(c => { idx[c.title] = c.index; });
+  const md = p.metadata || {};
+  return { idx, sampled: !!(md.is_sampled != null ? md.is_sampled : md.isSampled), permalink: p.permalink || '', rows: rows.map(r => {
+    const cells = {}; (r.cells || []).forEach(c => { cells[c.column_index != null ? c.column_index : c.columnIndex] = c.value; });
+    return { id: String(r.row_id || r.rowId), n: r.row_number || r.rowNumber, cells };
+  }) };
+}
+async function loadAssets(silent) {
+  if (!mcpNS || (!ME.email && !ME.name)) return;
+  const tok = ++assets.tok;
+  if (!silent || assets.state !== 'ok') { assets.state = 'loading'; if (view === 'assets') renderAssets(); }
+  const em = (ME.email || '').toLowerCase();
+  let sheets;
+  try { sheets = await findMediaSheets(); } catch (e) { if (tok === assets.tok) { assets.state = 'err'; renderSide(); if (view === 'assets') renderAssets(); } return; }
+  const out = []; let fails = 0, sampled = false; const diag = { found: sheets.map(x => x.name), sheets: [] };
+  await Promise.all(sheets.map(async sh => {
+    try {
+      // 1) read only the Assigned To column to learn which people combinations include me (cheap, fits very large sheets)
+      const S1 = sheetRows(await mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sh.id), columns: ['Assigned To'] }, { cache: false }));
+      if (!S1) throw new Error('unreadable');
+      if (S1.sampled) sampled = true;
+      // "Assigned To" can arrive as "Name <email>" (contact column) or as plain names (text / dropdown column)
+      const parsePeople = who => {
+        const s = String(who || ''), ps = [];
+        s.replace(/([^<,;]+?)\s*<([^>]+)>/g, (_, n, e) => { ps.push({ name: n.trim(), email: e.trim().toLowerCase() }); return ''; });
+        if (!ps.length && s.trim()) s.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).forEach(n => ps.push({ name: n, email: /^[^@\s]+@[^@\s]+$/.test(n) ? n.toLowerCase() : '' }));
+        return ps;
+      };
+      const isMe = ps => ps.some(p => (em && p.email === em) || isMeName(p.name));
+      const comboKey = (raw, ps) => /<[^>]+>/.test(String(raw)) ? ps.map(p => p.name).join(', ') : String(raw).trim();
+      const combos = new Set();
+      S1.rows.forEach(r => { const raw = r.cells[S1.idx['Assigned To']], ps = parsePeople(raw); if (ps.length && isMe(ps)) combos.add(comboKey(raw, ps)); });
+      diag.sheets.push({ name: sh.name, rows: S1.rows.length, combos: combos.size, sample: S1.rows.slice(0, 2).map(r => String(r.cells[S1.idx['Assigned To']] || '').slice(0, 70)) });
+      if (!combos.size) return;
+      // 2) fetch full details only for rows assigned to those combinations
+      const A = sheetRows(await mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sh.id), columns: A_COLS.concat(A_DET), filters: [...combos].map(v => ({ columnName: 'Assigned To', columnValue: v, operator: 'EQUAL' })), filter_join_operator: 'OR' }, { cache: false }));
+      if (!A) throw new Error('unreadable');
+      if (A.sampled) sampled = true;
+      const ci = t => A.idx[t];
+      A.rows.forEach(r => {
+        const who = String(r.cells[ci('Assigned To')] || ''); if (!who) return;
+        const people = parsePeople(who);
+        if (!isMe(people)) return;
+        const g = t => { const v = r.cells[ci(t)]; return v == null ? '' : String(v); };
+        const status = g('Production Status'), gd = g;
+        const stage = stageOf(status);
+        const channel = g('Channel'), type = g('Asset Type'), raw = g('Asset'), first = raw.split('\n')[0].trim();
+        out.push({
+          key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+Media Plan.*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
+          title: !first || /^\d{1,2}\/\d{1,2}/.test(first) ? [channel, type].filter(Boolean).join(' ') || 'Asset' : first,
+          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Live/Send Date')),
+          hot: /^(true|1|yes)$/i.test(g('Hot change')), who: people.filter(p => !((em && p.email === em) || isMeName(p.name))).map(p => p.name),
+          det: [['Asset', raw.length > 90 || raw.includes('\n') ? raw : ''], ['Copy / design', g('Copy/Design')], ['Offer / promos', gd('Offer/Promos')], ['Audience', gd('Audience')], ['Asset sizes', gd('Asset Size(s)')], ['Modules', gd('Modules Needed')], ['Creative notes', gd('Creative/ Messaging Notes')], ['Changes needed', gd('Changes Needed')]].filter(x => x[1])
+        });
+      });
+    } catch (e) { fails++; diag.sheets.push({ name: sh.name, err: String(e && e.message || e).slice(0, 120) }); }
+  }));
+  if (tok !== assets.tok) return;
+  assets.diag = diag;
+  assets.list = out; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
+  assets.state = out.length || !fails ? 'ok' : 'err';
+  renderSide(); if (view === 'assets') renderAssets(); else if (view === 'dash') renderMain(); cacheSave();
+}
+const assetList = () => assets.list.slice().sort((a, b) => ((a.live || 0) - (b.live || 0)) || a.title.localeCompare(b.title));
+const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
+function assetRow(a) {
+  const open = assetOpen.has(a.key), late = a.open && a.live && dd(a.live) < 0;
+  const meta = [a.channel, a.type, a.campaign].filter(Boolean).join(' · ') + (a.who.length ? ' · with ' + a.who.join(', ') : '');
+  let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="toggle" data-k="${esc(a.key)}" aria-expanded="${open}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
+  if (open) h += `<div class="asx"><dl><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
+  return h + '</div>';
+}
+function renderAssets() {
+  $('col').classList.remove('wide'); $('top').hidden = false; visibleIds = []; sel = null;
+  $('title').textContent = 'Assets';
+  if (assets.state === 'idle' || assets.state === 'loading') { $('sub').textContent = 'Loading media plans…'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
+  if (assets.state === 'err') { $('sub').textContent = ''; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
+  const q = query.trim().toLowerCase();
+  const all = assetList().filter(a => !q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q));
+  const nOpen = all.filter(a => a.open).length, nDone = all.filter(a => a.stage === 'done').length;
+  const pool = aTab === 'open' ? all.filter(a => a.open) : aTab === 'done' ? all.filter(a => a.stage === 'done') : all;
+  $('sub').textContent = nOpen + ' open · ' + all.length + ' assigned to you across ' + assets.sheets.map(s => s.name.split(' ')[0]).join(', ') + (assets.fails ? ' · ' + assets.fails + ' sheet' + (assets.fails > 1 ? 's' : '') + ' unavailable' : '');
+  let h = `<div class="ibtabs"><button type="button" data-a="tab" data-tab="open" aria-pressed="${aTab === 'open'}">Open ${nOpen}</button><button type="button" data-a="tab" data-tab="done" aria-pressed="${aTab === 'done'}">Approved or live ${nDone}</button><button type="button" data-a="tab" data-tab="all" aria-pressed="${aTab === 'all'}">All ${all.length}</button></div>`;
+  if (assets.sampled) h += '<div class="notice"><span>One of the media plans is too big to load fully, so some rows may be missing.</span></div>';
+  if (!pool.length) h += `<div class="empty"><div class="big">${CHECK}</div><b>${aTab === 'open' ? 'No open assets' : 'Nothing here'}</b>${aTab === 'open' ? 'Every asset assigned to you is approved or live.' : 'No assets in this view.'}</div>`;
+  if (!pool.length && assets.diag) { const d = assets.diag; h += `<div class="muted" style="margin-top:12px">Checked ${d.found.length} media plan sheet${d.found.length === 1 ? '' : 's'}${d.found.length ? ': ' + esc(d.found.join(', ')) : ''}. ${d.sheets.map(x => x.err ? esc(x.name) + ' failed (' + esc(x.err) + ')' : esc(x.name) + ': ' + x.rows + ' assigned rows, ' + x.combos + ' with you' + (x.sample.length && !x.combos ? ' (e.g. ' + esc(x.sample.join(' / ')) + ')' : '')).join('. ')}</div>`; }
+  let last = null;
+  pool.forEach(a => {
+    if (a.sheet !== last) { h += `<div class="grp">${esc(a.sheet)} <span class="c">${pool.filter(x => x.sheet === a.sheet).length}</span></div>`; last = a.sheet; }
+    h += assetRow(a);
+  });
+  $('list').innerHTML = h;
+}
+function assetsDashCard() {
+  if (assets.state !== 'ok') return `<section class="card s12 pad" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">from the media plans</span></h3><div class="muted">${assets.state === 'err' ? 'Couldn’t load the media plans.' : 'Loading…'}</div></section>`;
+  const open = assetList().filter(a => a.open), top = open.slice(0, 6);
+  const c = st => open.filter(a => a.stage === st).length;
+  const chips = [['todo', 'To do'], ['prod', 'In production'], ['review', 'In review'], ['changes', 'Changes required']].map(([k, l]) => `<span class="as" style="border:0"><span class="st ${k}" style="width:auto;margin-right:14px">${l} ${c(k)}</span></span>`).join('');
+  return `<section class="card s12 dash-as" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">${open.length} open from the media plans</span><button class="more" type="button" data-view="assets">All assets</button></h3><div style="display:flex;flex-wrap:wrap;padding:0 4px 6px">${chips}</div>${top.length ? '<div role="list">' + top.map(assetRow).join('') + '</div>' : '<div class="muted">No open assets.</div>'}</section>`;
+}
+$('list').addEventListener('change', e => { const sel_ = e.target.closest && e.target.closest('select[data-a="status"]'); if (!sel_) return; const a = assets.list.find(x => x.key === sel_.dataset.k); if (a) setStatus_(a, sel_.value); });
+$('list').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
+  if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); view === 'assets' ? renderAssets() : renderMain(); }
+  else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
+  else if (k === 'reload') loadAssets();
+  else if (k === 'mkproof') openCreateProof(assets.list.find(x => x.key === a.dataset.k));
+});
+$('scrim').addEventListener('click', e => {
+  if (e.target === $('scrim')) { closeDetail(); return; }
+  const a = e.target.closest('[data-d]'); if (!a) return;
+  if (a.dataset.d === 'close') { closeDetail(); return; }
+  if (a.dataset.d === 'complete') {
+    const g = groupTasks(openTasks()).find(x => x.id === detailId); if (!g) return;
+    if (g.items.every(i => i.locked)) { toast('This is a summary row. It completes when its subtasks are done.', null, null, 5000); return; }
+    closeDetail(); complete(g.items, g.title);
+  }
+});
+
+// ---- events ----
+document.addEventListener('click', e => {
+  const pvEl = e.target.closest('[data-pv]');
+  if (pvEl) { const [m, i] = pvEl.dataset.pv.split('|'); const p = (m === 'wait' ? proofsWait : proofsReview || [])[Number(i)]; if (p) { if (p.proof) openProofViewer({ sid: p.sid, proof: p.proof, name: p.name, sheet: p.sheet, url: p.url }); else if (p.url) window.open(p.url, '_blank'); } return; }
+  const jp = e.target.closest('[data-jump]'); if (jp) { const el = $(jp.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const nv = e.target.closest('[data-view]'); if (nv) { view = nv.dataset.view; sel = null; render(); window.scrollTo(0, 0); return; }
+  const row = e.target.closest('.task'); if (!row) return;
+  const gid = row.dataset.g, g = groupTasks(openTasks()).find(x => x.id === gid) || null;
+  if (gid) sel = gid;
+  const act = e.target.closest('[data-act]');
+  if (!g) { renderMain(); return; }
+  if (act && act.dataset.act === 'expand') { expanded.has(gid) ? expanded.delete(gid) : expanded.add(gid); renderMain(); return; }
+  if (act && act.dataset.act === 'complete') {
+    const it = act.dataset.item ? g.items.filter(i => i.key === act.dataset.item) : g.items;
+    complete(it, g.title); return;
+  }
+  renderMain(); openDetail(gid);
+});
+$('q').addEventListener('input', e => { query = e.target.value; renderMain(); });
+$('refresh').addEventListener('click', () => { if (!mcpNS) return; loadInbox(true); loadAssets(true); scheduleProofThreads(true); setStatus('', 'Refreshing'); if (INPUT) mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {}); PROOFS.forEach(p => { if (p.input) mcpNS.invalidate(SERVER, TOOL, p.input).catch(() => {}); }); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (pv || cp) { if (e.key === 'Escape') { if (cp) closeCP(); else closePV(); } return; }
+  if (detailId) { if (e.key === 'Escape') closeDetail(); return; }
+  const typing = e.target.closest && e.target.closest('input,textarea');
+  if (typing) { if (e.key === 'Escape') { e.target.blur(); if (query) { query = ''; e.target.value = ''; renderMain(); } } return; }
+  const i = visibleIds.indexOf(sel);
+  if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); sel = visibleIds[Math.min(i + 1, visibleIds.length - 1)] || sel; renderMain(); }
+  else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); sel = visibleIds[Math.max(i - 1, 0)] || sel; renderMain(); }
+  else if (e.key === 'x' || e.key === ' ') { const g = groupTasks(openTasks()).find(x => x.id === sel); if (g) { e.preventDefault(); complete(g.items, g.title); } }
+  else if (e.key === 'Enter') { if (sel) { e.preventDefault(); openDetail(sel); } }
+  else if (e.key === 'e') { if (sel) { e.preventDefault(); expanded.has(sel) ? expanded.delete(sel) : expanded.add(sel); renderMain(); } }
+  else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+  else if (e.key === '1') { view = 'dash'; sel = null; render(); }
+  else if (e.key === '2') { view = 'today'; sel = null; render(); }
+  else if (e.key === '3') { view = 'upcoming'; sel = null; render(); }
+  else if (e.key === '4') { view = 'all'; sel = null; render(); }
+  else if (e.key === '5') { view = 'assets'; sel = null; render(); }
+  else if (e.key === '6') { view = 'comments'; sel = null; render(); }
+});
+
+// ---- live data from Smartsheet (the viewer's connector) ----
+function onEvent(ev) {
+  if (ev.type === 'data') {
+    const rows = parseReport(ev.result);
+    if (!rows) { lastError = 'unreadable'; setStatus('warn', 'Unreadable response');
+      setNotice('Smartsheet answered in a format this page could not read (' + shapeOf(ev.result) + ').'); loaded = true; render(); return; }
+    lastError = null; tasks = rows; loaded = gotLive = true;
+    completed.forEach(k => { if (!tasks.some(t => t.key === k)) completed.delete(k); });
+    setNotice(''); setStatus('ok', 'Live · ' + clock(ev.result && ev.result.cache ? ev.result.cache.storedAt : Date.now()));
+    $('refresh').hidden = false; render(); cacheSave();
+    if (inbox.state === 'idle' || Date.now() - inbox.at > 240000) loadInbox(true);
+    if (assets.state === 'idle' || Date.now() - assets.at > 240000) loadAssets(true);
+    return;
+  }
+  loaded = true;
+  const c = ev.error && ev.error.code;
+  const keep = gotLive ? 'Showing the last loaded tasks.' : '';
+  $('refresh').hidden = !mcpNS;
+  if (c === 'needs_reauth') { setStatus('warn', 'Reconnect needed'); setNotice('Smartsheet rejected your token. ' + keep, 'Reconnect', () => showConnect('Paste a new token.')); }
+  else if (c === 'rate_limited') { setStatus('warn', 'Rate limited'); setNotice('Smartsheet is limiting requests. It will retry on the next refresh. ' + keep); }
+  else { setStatus('warn', 'Could not reach Smartsheet'); setNotice('Smartsheet said: ' + ((ev.error && ev.error.message) || 'no answer') + '. ' + keep); }
+  render();
+}
+async function connectNow() {
+  if (!INPUT) return;
+  try { const result = await mcpNS.callTool(SERVER, TOOL, INPUT, { cache: false }); onEvent({ type: 'data', result }); }
+  catch (error) { onEvent({ type: 'error', error }); }
+}
+const PROOFS = [
+  { kind: 'wait', input: null, set: v => { proofsWait = v; }, get: () => proofsWait },
+  { kind: 'review', input: null, set: v => { proofsReview = v; }, get: () => proofsReview }
+];
+
+// ---- who is viewing: find their own reports by name ----
+const words = n => String(n || '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(Boolean);
+function sameName(a, b) {
+  const x = words(a), y = words(b); if (x.length < 2 || y.length < 2) return false;
+  if (x[x.length - 1] !== y[y.length - 1]) return false;
+  const f = x[0], g = y[0];
+  return f === g || (Math.min(f.length, g.length) >= 3 && (f.startsWith(g) || g.startsWith(f)));
+}
+const titleCase = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+function listFrom(result) {
+  let p = result && result.payload;
+  const textBlock = result && result.content && result.content.find && result.content.find(b => b.type === 'text');
+  if (typeof p === 'string' || p == null) { const t = typeof p === 'string' ? p : (textBlock && textBlock.text); try { p = JSON.parse(t); } catch (e) {
+    const out = []; String(t || '').replace(/^\s+(\d+)\t(.+?)\t([A-Z_]+)\t"?(https?:\/\/[^"\t\s]+)"?\s*$/gm, (m, id, name, acc, url) => { out.push({ id: Number(id), name, url }); return m; });
+    return out; } }
+  const arr = Array.isArray(p) ? p : (p && (p.data || p.reports || (p.structuredContent && p.structuredContent.data))) || [];
+  return arr.map(r => ({ id: r.id, name: r.name, url: r.permalink })).filter(r => r.id && r.name);
+}
+function groupPeople(reports) {
+  const people = new Map();
+  reports.forEach(r => {
+    const m = /^(.*\S)\s+(Tasks|Proof Report|Proofing Report)$/i.exec(r.name); if (!m) return;
+    const kind = /^tasks$/i.test(m[2]) ? 'tasks' : /^proofing/i.test(m[2]) ? 'review' : 'wait';
+    const key = words(m[1]).join(' ');
+    let hit = [...people.values()].find(p => sameName(p.name, m[1]));
+    if (!hit) { hit = { name: m[1], tasks: null, wait: null, review: null }; people.set(key, hit); }
+    if (!hit[kind]) hit[kind] = r;
+    if (kind === 'tasks') hit.name = m[1];
+  });
+  return [...people.values()];
+}
+async function identify() {
+  const u = await window.mcpShim.me();
+  ME.email = u.email || '';
+  ME.name = u.name || (ME.email ? titleCase(ME.email.split('@')[0].replace(/[._]/g, ' ')) : '');
+}
+function start(person, manual) {
+  ME.first = (ME.name ? words(ME.name)[0] : words(person.name)[0]) || '';
+  ME.first = titleCase(ME.first);
+  if (!ME.name) ME.name = person.name;
+  const link = $('repLink');
+  if (manual) { $('who').hidden = false; $('who').innerHTML = '<span>Viewing ' + esc(person.name) + '</span><span class="sp"></span><button class="icon" type="button" id="switchBtn" title="Change person" aria-label="Change person" style="font-size:12px;width:auto;padding:2px 6px">Change</button>'; $('switchBtn').addEventListener('click', () => { try { localStorage.removeItem('docket-person'); } catch (e) {} location.reload(); }); }
+  proofsMissing = { wait: !person.wait, review: !person.review };
+  if (proofsMissing.wait) proofsWait = []; if (proofsMissing.review) proofsReview = [];
+  if (person.tasks) {
+    INPUT = { tool_name: 'get_report', arguments: { report_id: person.tasks.id, page_size: 500 } };
+    REPORT_URL = person.tasks.url || ''; if (REPORT_URL) { link.href = REPORT_URL; link.hidden = false; }
+    mcpNS.watchTool(SERVER, TOOL, INPUT, onEvent, { refetchInterval: 300000 });
+  } else {
+    loaded = true; gotLive = false; setStatus('warn', 'No tasks report');
+    setNotice('No Tasks report is shared with ' + person.name + ' in Smartsheet, so there are no tasks to show. Ask for a "' + person.name + ' Tasks" report to be shared with you.');
+  }
+  PROOFS.forEach(p => {
+    const rep = person[p.kind]; if (!rep) return;
+    p.input = { tool_name: 'get_report', arguments: { report_id: rep.id, page_size: 100, include: ['proofs'] } };
+    mcpNS.watchTool(SERVER, TOOL, p.input, ev => {
+      if (ev.type === 'data') { const rows = parseProofs(ev.result); if (rows) { p.set(rows); proofErr = false; } else proofErr = true; }
+      else { proofErr = true; p.set(p.get() || []); }
+      if (view === 'dash') renderMain(); cacheSave();
+      scheduleProofThreads();
+    }, { refetchInterval: 300000 });
+  });
+  render();
+}
+function showPicker(people) {
+  const opts = people.filter(p => p.tasks).sort((a, b) => a.name.localeCompare(b.name));
+  setStatus('warn', 'Pick who you are');
+  $('notice').innerHTML = '<div class="notice"><span>I could not tell who you are. Pick your name:</span><select id="pickSel" aria-label="Your name" style="font:inherit;padding:3px 6px;border-radius:6px">' + opts.map((p, i) => '<option value="' + i + '">' + esc(p.name) + '</option>').join('') + '</select><button type="button" id="pickGo">Continue</button></div>';
+  $('pickGo').addEventListener('click', () => {
+    const p = opts[Number($('pickSel').value)]; if (!p) return;
+    try { localStorage.setItem('docket-person', p.name); } catch (e) {}
+    setNotice(''); start(p, true);
+  });
+  render();
+}
+// ---- in-app proof viewer ----
+let pv = null, cp = null;
+const isImg = a => /^image\//i.test(a.mimeType || '') || /^(png|jpe?g|gif|webp|bmp|svg)$/i.test(a.mimeType || '') || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(a.name || '');
+const isVid = a => /^video\//i.test(a.mimeType || '') || /^(mp4|mov|m4v|webm)$/i.test(a.mimeType || '') || /\.(mp4|mov|m4v|webm)$/i.test(a.name || '');
+const parseEmails = v => String(v || '').split(/[\s,;]+/).filter(Boolean);
+const okEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+const apiMsg = e => (e && (e.api && e.api.message || e.message) || 'Smartsheet did not accept that') + (e && e.detail ? ' [' + e.detail + ']' : '');
+function closePV() { pv = null; $('pvs').hidden = true; }
+const isPdf = a => /pdf/i.test(a.mimeType || '') || /\.pdf$/i.test(a.name || '');
+async function openProofViewer(ref) {
+  if (!mcpNS) return;
+  if (!ref.proof) { if (ref.url) window.open(ref.url, '_blank'); return; }
+  const my = pv = { sid: ref.sid, proof: ref.proof, ref, name: ref.name, sheet: ref.sheet, url: ref.url, versions: [], cur: null, atts: {}, th: {}, attIdx: 0, state: 'loading', err: '', drafts: {}, inv: false, busy: false, original: null, media: {}, info: null, actions: null, cmp: false };
+  $('pvs').hidden = false; renderPV();
+  try {
+    const info = await mcpNS.proofVersions(my.sid, my.proof);
+    if (pv !== my) return;
+    my.versions = info.versions.length ? info.versions : [{ id: my.proof.id, version: my.proof.version }];
+    my.original = info.original || my.proof.original_id || my.proof.id;
+    my.cur = my.versions[my.versions.length - 1].id;
+    Promise.all([mcpNS.proofGet(my.sid, my.original).then(r => r && (r.result || r), () => null), mcpNS.proofActions(my.sid, my.original).catch(() => null)])
+      .then(([i, a]) => { if (pv === my) { my.info = i; my.actions = a; renderPV(); } });
+    await loadPVVersion(my, my.cur);
+    my.state = 'ok';
+  } catch (e) { my.state = 'err'; my.err = apiMsg(e); }
+  if (pv === my) renderPV();
+}
+async function loadPVVersion(my, id, force) {
+  if (!force && my.atts[id] && my.th[id]) return;
+  const [at, th] = await Promise.all([
+    mcpNS.proofAttachments(my.sid, id).then(list => ({ list }), e => ({ list: [], error: apiMsg(e) })),
+    mcpNS.proofDiscussions(my.sid, id).then(raw => ({ list: normThreads({ data: raw }) || [] }), e => ({ list: [], error: apiMsg(e) }))
+  ]);
+  my.atts[id] = at; my.th[id] = th;
+  // comment attachments (screenshots etc.): resolve their download links
+  const jobs = [];
+  th.list.forEach(d => d.comments.forEach(c => (c.atts || []).forEach(a => { if (!a.url) jobs.push(mcpNS.attachmentUrl(my.sid, a.id).then(u => { a.url = u; }, () => {})); })));
+  if (jobs.length) { await Promise.all(jobs); }
+}
+function mediaFor(my, ver, idx) {
+  const at = my.atts[ver], files = (at && at.list) || [];
+  const prev = files.filter(f => isImg(f) || isVid(f) || isPdf(f));
+  const pick = prev[Math.min(idx || 0, prev.length - 1)] || null;
+  let html = '', vkey = null;
+  if (!at) html = '<div class="nofile"><b>Loading…</b></div>';
+  else if (pick && pick.url) {
+    if (isVid(pick) || isPdf(pick)) {
+      const pdf = !isVid(pick);
+      vkey = ver + ':' + (pick.id || pick.name);
+      const m = my.media[vkey] || { st: 'loading' }, k = esc(vkey);
+      if (m.st === 'ready') html = pdf ? `<iframe class="pdf" data-mk="${k}" src="${esc(m.src)}" title="${esc(pick.name || 'PDF')}"></iframe>` : `<video controls playsinline preload="auto" data-mk="${k}" src="${esc(m.src)}"></video>`;
+      else if (m.st === 'converting') html = `<div class="nofile"><b>Converting for playback</b><br><span data-mprog="${k}">${m.pct != null ? m.pct + '%' : 'Starting…'}</span><br>This video${m.why ? ' (' + esc(m.why) + ')' : ''} can’t play directly, so the app is making a preview copy. Your original isn’t touched.</div>`;
+      else if (m.st === 'failed') html = `<div class="nofile"><b>This ${pdf ? 'file' : 'video'} won’t show in the app.</b><br>${esc(m.err || '')}<br><br>${m.id ? `<button class="btn" type="button" data-pv2="sysopen" data-mk="${k}">Open with Mac app</button> ` : ''}${my.url ? `<a class="btn" href="${esc(my.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</div>`;
+      else html = `<div class="nofile"><b>Loading ${pdf ? 'file' : 'video'}</b><br><span data-mprog="${k}">${m.pct != null ? m.pct + '%' : ''}</span></div>`;
+    } else html = `<img alt="${esc(pick.name || 'Proof')}" src="${esc(pick.url)}">`;
+  } else html = `<div class="nofile">${pick && !pick.url ? 'Smartsheet did not give the app a download link for this file' + (pick.urlError ? ' (' + esc(pick.urlError) + ')' : '') + '. Try Open in Smartsheet.' : files.length ? 'This file type can’t be previewed here. Use the file button below to open it.' : (at.error ? 'Couldn’t load the file: ' + esc(at.error) : 'No file on this version.')}</div>`;
+  return { html, vkey, pick, files, prev };
+}
+const ACT_LABEL = { APPROVED: 'Approved', REJECTED: 'Changes requested', PENDING: 'Pending' };
+function pendingReviewers(my) {
+  const seenU = new Set(), out = [];
+  (my.actions || []).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seenU.has(key)) return; seenU.add(key); if (a.actionStatus === 'PENDING' && u.email) out.push(u); });
+  return out;
+}
+function renderPV() {
+  const my = pv; if (!my) { $('pvs').hidden = true; return; }
+  const keep = {}; $('pv').querySelectorAll('textarea,input[type=text]').forEach(a => { if (a.id || a.dataset.did != null) keep[a.id || 'd' + a.dataset.did] = a.value; }); Object.assign(my.drafts, keep);
+  const cur = my.cur, vi = my.versions.findIndex(x => String(x.id) === String(cur)), v = my.versions[vi];
+  const info = my.info || {}, multi = my.versions.length > 1;
+  const tabs = multi ? '<div class="ibtabs" style="margin:0">' + my.versions.map(x => `<button type="button" data-pv2="ver" data-id="${esc(x.id)}" aria-pressed="${String(x.id) === String(cur)}">${x.version ? 'v' + esc(x.version) : 'Version'}</button>`).join('') + '</div>' : '';
+  let h = `<div class="pvh"><h2>${esc(my.name)}${v && v.version ? '<span class="ver">v' + esc(v.version) + '</span>' : ''}${info.isCompleted ? '<span class="pill done">Completed</span>' : ''}</h2>${tabs}
+    <button class="btn" type="button" data-pv2="invite">Invite reviewers</button><button class="btn" type="button" data-pv2="newver"${my.busy ? ' disabled' : ''}>${my.busy ? 'Working…' : 'New version…'}</button>
+    ${my.url ? `<a class="btn" href="${esc(my.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}
+    <button class="icon" type="button" data-pv2="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sub">${esc(my.sheet || '')}</div></div>`;
+  if (my.state === 'ok') h += `<div class="pvt">
+      <button class="chip" type="button" data-pv2="complete">${info.isCompleted ? 'Reopen proof' : 'Mark complete'}</button>
+      <button class="chip" type="button" data-pv2="addfile">Add file…</button>
+      <button class="chip" type="button" data-pv2="dl">Download</button>
+      ${info.proofRequestUrl ? '<button class="chip" type="button" data-pv2="copylink">Copy review link</button>' : ''}
+      ${multi ? `<button class="chip" type="button" data-pv2="cmp" aria-pressed="${my.cmp}">Compare versions</button>` : ''}
+      <span class="sp"></span>
+      <details><summary>More</summary><div class="menu">
+        <button type="button" data-pv2="clearreq">Clear all review requests</button>
+        ${multi ? '<button type="button" class="danger" data-pv2="delver">Delete latest version</button>' : ''}
+        <button type="button" class="danger" data-pv2="delproof">Delete this proof</button></div></details></div>`;
+  const vk = [];
+  if (my.state === 'loading') h += '<div class="pvb"><div class="media"><div class="skel" style="width:80%;height:300px"></div></div><div class="side2"><div class="skel"></div><div class="skel"></div></div></div>';
+  else if (my.state === 'err') h += `<div class="pvb" style="display:block;padding:24px"><p class="muted">Couldn’t load this proof: ${esc(my.err)}</p></div>`;
+  else {
+    const R = mediaFor(my, cur, my.attIdx);
+    let media = '';
+    if (my.cmp && multi) {
+      const other = my.versions[vi > 0 ? vi - 1 : 1], L = mediaFor(my, other.id, 0), pair = vi > 0 ? [[other, L], [v, R]] : [[v, R], [other, L]];
+      media = '<div class="cmp">' + pair.map(([ver, M]) => `<div><div class="cap">${ver.version ? 'v' + esc(ver.version) : 'Version'}</div>${M.html}</div>`).join('') + '</div>';
+      vk.push(L, R);
+    } else { media = R.html; vk.push(R); }
+    media += '<div class="files">' + R.files.map(f => (isImg(f) || isVid(f) || isPdf(f)) ? `<button class="chip" type="button" data-pv2="att" data-i="${R.prev.indexOf(f)}" aria-pressed="${f === R.pick}">${esc(f.name || 'File')}</button>` : `<button class="chip" type="button" data-pv2="openfile" data-aid="${esc(f.id)}">${esc(f.name || 'File')} ↗</button>`).join('')
+      + (R.vkey && my.media[R.vkey] && my.media[R.vkey].id && my.media[R.vkey].st === 'ready' ? `<button class="chip" type="button" data-pv2="sysopen" data-mk="${esc(R.vkey)}">Open with Mac app</button>` : '') + '</div>';
+    const th = my.th[cur] || { list: [] };
+    const n = th.list.reduce((a, d) => a + d.comments.length, 0);
+    const acts = []; const seen = new Set();
+    (my.actions || []).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seen.has(key)) return; seen.add(key); acts.push(a); });
+    let c = ''; const pendN = pendingReviewers(my).length;
+    if (acts.length) c += '<h3 style="margin:0 0 8px">Reviewers</h3><div class="rvs">' + acts.reverse().map(a => `<span class="rv ${esc(a.actionStatus || '')}">${esc((a.user && (a.user.name || a.user.email)) || 'Someone')} · ${esc(ACT_LABEL[a.actionStatus] || a.actionStatus || '')}</span>`).join('') + '</div>' + (pendN ? '<div style="margin:-6px 0 14px"><button class="chip" type="button" data-pv2="nudge"' + (my.busy ? ' disabled' : '') + '>Nudge ' + pendN + ' pending</button></div>' : '');
+    else if (my.actions) c += '<h3 style="margin:0 0 8px">Reviewers</h3><p class="muted" style="margin:0 0 14px;font-size:13px">No one has been asked to review yet.</p>';
+    c += `<section class="cm"><h3>Comments${n ? ' <span>' + n + '</span>' : ''}</h3>`;
+    if (my.inv) c += `<div class="inv"><b style="font-size:13.5px">Invite reviewers</b>
+      <label for="iv-to">Email addresses (comma or space separated)</label><input id="iv-to" type="text" value="${esc(my.drafts['iv-to'] || '')}" placeholder="name@milanlaser.com, …">
+      <label for="iv-sub">Subject</label><input id="iv-sub" type="text" value="${esc(my.drafts['iv-sub'] != null ? my.drafts['iv-sub'] : 'Proof review: ' + my.name)}">
+      <label for="iv-msg">Message</label><textarea id="iv-msg" rows="3" placeholder="What should they look at?">${esc(my.drafts['iv-msg'] || '')}</textarea>
+      <div class="row2"><label style="margin:0;display:flex;gap:6px;align-items:center"><input id="iv-cc" type="checkbox"${my.drafts['iv-cc'] === false ? '' : ' checked'}> Send me a copy</label><span><button class="btn" type="button" data-pv2="invite">Cancel</button> <button class="btn pri" type="button" data-pv2="sendinv"${my.busy ? ' disabled' : ''}>${my.busy ? 'Sending…' : 'Send'}</button></span></div></div>`;
+    if (th.error) c += `<p class="msg">${esc(th.error)}</p>`;
+    th.list.forEach(d => {
+      c += '<div class="thr">' + d.comments.map(x => `<div class="c"><div class="av" style="background:${colorFor(x.name)}">${esc(x.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div class="cb"><div class="who">${esc(x.name)}<span>${esc(relTime(x.at))}</span></div><div class="tx">${fmtText(x.text)}</div>${(x.atts || []).length ? '<div class="catts">' + x.atts.map(a => a.url ? (/^image\//i.test(a.mime) || /\.(png|jpe?g|gif|webp)$/i.test(a.name) ? `<a href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.name)}"><img class="catt" alt="${esc(a.name)}" src="${esc(a.url)}"></a>` : `<a class="chip" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)} ↗</a>`) : `<span class="chip">${esc(a.name)}</span>`).join('') + '</div>' : ''}</div></div>`).join('');
+      c += `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${esc(d.id)}" placeholder="Reply…" aria-label="Reply">${esc(my.drafts['d' + d.id] || '')}</textarea><button class="btn" type="button" data-pv2="reply" data-did="${esc(d.id)}">Reply</button></div></div>`;
+    });
+    if (!th.list.length && !th.error) c += '<p class="empty">No comments on this version yet.</p>';
+    c += `<div class="newbox"><div class="box"><textarea rows="2" data-did="" placeholder="Add a comment…" aria-label="New comment">${esc(my.drafts['d'] || '')}</textarea><button class="btn pri" type="button" data-pv2="reply" data-did="">Comment</button></div></div></section>`;
+    h += `<div class="pvb"><div class="media">${media}</div><div class="side2">${c}</div></div>`;
+  }
+  const olds = {};
+  $('pv').querySelectorAll('video[data-mk],iframe[data-mk]').forEach(el => { olds[el.dataset.mk + '|' + el.getAttribute('src')] = { el, playing: el.tagName === 'VIDEO' && !el.paused }; });
+  const wasOpen = $('pv').querySelector('.pvt details[open]');
+  $('pv').innerHTML = h;
+  $('pv').querySelectorAll('video[data-mk],iframe[data-mk]').forEach(nv => { const o = olds[nv.dataset.mk + '|' + nv.getAttribute('src')]; if (o) { nv.replaceWith(o.el); if (o.playing) o.el.play().catch(() => {}); } });
+  if (wasOpen) { const d = $('pv').querySelector('.pvt details'); if (d) d.open = true; }
+  vk.forEach(x => { if (x.vkey && !my.media[x.vkey]) startMedia(my, x.vkey, x.pick); });
+}
+
+// ---- proof video: download once, play from a local source, convert when the picture can't be decoded ----
+const AUDIO_BAD = /^(sowt|twos|in24|in32|fl32|fl64|lpcm|ac-3|ec-3|alac|ulaw|alaw|raw )$/;
+const PRORES = /^ap(4h|ch|cn|cs|co|4x)$/;
+const AUDIO_OK = /^(mp4a|Opus|fLaC|sowt|twos|in24|in32|fl32|fl64|lpcm|ac-3|ec-3|alac|ulaw|alaw|raw )$/;
+const codecName = cs => { const v = (cs || []).filter(c => !AUDIO_OK.test(c))[0] || ''; return PRORES.test(v) ? 'ProRes' : /^(hvc1|hev1|dvh1|dvhe)$/.test(v) ? 'HEVC' : /^(avc1|avc3)$/.test(v) ? 'H.264' : v; };
+function startMedia(my, key, pick) {
+  if (my.media[key]) return;
+  const m = my.media[key] = { st: 'loading', pct: null };
+  const attempt = (url, retry) => mcpNS.media(url, pick.name || 'file', key).then(r => {
+    if (r && r.error && retry && pick.id && /403|410|expired|Forbidden/i.test(r.error)) return mcpNS.attachmentUrl(my.sid, pick.id, true).then(u => u ? attempt(u, false) : r, () => r);
+    return r;
+  });
+  attempt(pick.url, true).then(r => {
+    if (!r || r.error) { m.st = 'failed'; m.err = (r && r.error) || 'Could not download the file.'; if (pv === my) renderPV(); return; }
+    m.id = r.id; m.codecs = r.codecs || []; m.src = r.src; m.st = 'ready';
+    if (isVid(pick) && m.codecs.some(c => PRORES.test(c) || AUDIO_BAD.test(c))) { m.why = codecName(m.codecs); convertMedia(my, key); return; }
+    if (pv === my) renderPV();
+  }, e => { m.st = 'failed'; m.err = apiMsg(e); if (pv === my) renderPV(); });
+}
+function convertMedia(my, key) {
+  const m = my.media[key]; if (!m || m.converting || m.done) return;
+  m.converting = true; m.st = 'converting'; m.pct = null; m.why = m.why || codecName(m.codecs);
+  if (pv === my) renderPV();
+  mcpNS.mediaConvert(m.id, key).then(r => {
+    m.converting = false;
+    if (!r || r.error) { m.st = 'failed'; m.err = (r && r.error) || 'The conversion failed.'; }
+    else { m.src = r.src; m.st = 'ready'; m.done = true; }
+    if (pv === my) renderPV();
+  }, e => { m.converting = false; m.st = 'failed'; m.err = apiMsg(e); if (pv === my) renderPV(); });
+}
+function videoProblem(e) {
+  const v = e.target; if (!v || v.tagName !== 'VIDEO' || !pv) return;
+  const my = pv, key = v.dataset.mk, m = my.media[key]; if (!m || m.converting) return;
+  if (m.done) { if (e.type === 'error') { m.st = 'failed'; m.err = 'Even the converted copy would not play (' + ((v.error && v.error.message) || 'decode error') + ').'; renderPV(); } return; }
+  if (e.type === 'error' || v.videoWidth === 0) convertMedia(my, key);
+}
+$('pv').addEventListener('loadedmetadata', videoProblem, true);
+$('pv').addEventListener('error', videoProblem, true);
+if (window.ss && window.ss.onMediaProgress) window.ss.onMediaProgress(p => {
+  if (!pv) return; const m = pv.media[p.key]; if (!m) return; m.pct = p.pct;
+  document.querySelectorAll('[data-mprog]').forEach(el => { if (el.dataset.mprog === p.key) el.textContent = p.pct != null ? p.pct + '%' : ''; });
+});
+$('pvs').addEventListener('click', async e => {
+  if (e.target === $('pvs')) { closePV(); return; }
+  const a = e.target.closest('[data-pv2]'); const my = pv; if (!a || !my) return; const k = a.dataset.pv2;
+  { const dt = a.closest('details'); if (dt) dt.open = false; }
+  if (k === 'close') closePV();
+  else if (k === 'ver') { my.cur = a.dataset.id; my.attIdx = 0; renderPV(); if (!my.atts[my.cur]) { await loadPVVersion(my, my.cur); if (pv === my) renderPV(); } }
+  else if (k === 'sysopen') { const m = my.media[a.dataset.mk]; if (m && m.id) { const r = await mcpNS.mediaOpen(m.id); if (r) toast('Could not open the file: ' + r, null, null, 5000); } }
+  else if (k === 'att') { my.attIdx = Number(a.dataset.i) || 0; renderPV(); }
+  else if (k === 'openfile') {
+    const f = ((my.atts[my.cur] || {}).list || []).find(x => String(x.id) === a.dataset.aid); if (!f) return;
+    toast('Opening ' + (f.name || 'file') + '…');
+    try {
+      const url = f.url || await mcpNS.attachmentUrl(my.sid, f.id, true);
+      const r = await mcpNS.media(url, f.name || 'file', 'open:' + f.id);
+      if (r.error) throw new Error(r.error);
+      const err = await mcpNS.mediaOpen(r.id); if (err) throw new Error(err);
+    } catch (err) { toast('Couldn’t open the file: ' + apiMsg(err), null, null, 8000); }
+  }
+  else if (k === 'complete') {
+    const want = !(my.info && my.info.isCompleted);
+    try { const r = await mcpNS.proofComplete(my.sid, my.original, want); my.info = Object.assign({}, my.info || {}, (r && (r.result || r)) || {}, { isCompleted: want }); toast(want ? 'Proof marked complete' : 'Proof reopened'); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); }
+    catch (err) { toast('Couldn’t change the proof status: ' + apiMsg(err), null, null, 8000); }
+    if (pv === my) renderPV();
+  }
+  else if (k === 'addfile') {
+    const f = await window.ss.pickFile(); if (!f) return;
+    my.busy = true; renderPV();
+    try { await mcpNS.attachToProof(my.sid, my.original, f.path); toast('Added ' + f.name); await loadPVVersion(my, my.cur, true); }
+    catch (err) { toast('Couldn’t add the file: ' + apiMsg(err), null, null, 12000); }
+    my.busy = false; if (pv === my) renderPV();
+  }
+  else if (k === 'dl') {
+    const R = mediaFor(my, my.cur, my.attIdx), f = R.pick || (R.files || [])[0]; if (!f) { toast('No file to download on this version.'); return; }
+    try {
+      const url = await mcpNS.attachmentUrl(my.sid, f.id, true) || f.url;
+      const r = await mcpNS.saveFile(url, f.name || 'proof');
+      if (r && r.error) throw new Error(r.error); if (r && r.saved) toast('Saved to ' + r.saved, null, null, 6000);
+    } catch (err) { toast('Couldn’t save the file: ' + apiMsg(err), null, null, 8000); }
+  }
+  else if (k === 'copylink') {
+    const u = my.info && my.info.proofRequestUrl; if (!u) return;
+    try { await navigator.clipboard.writeText(u); toast('Review link copied'); } catch (err) { toast(u, null, null, 15000); }
+  }
+  else if (k === 'cmp') {
+    my.cmp = !my.cmp; renderPV();
+    if (my.cmp) { const vi = my.versions.findIndex(x => String(x.id) === String(my.cur)), o = my.versions[vi > 0 ? vi - 1 : 1]; if (o && !my.atts[o.id]) { await loadPVVersion(my, o.id); if (pv === my) renderPV(); } }
+  }
+  else if (k === 'clearreq') {
+    if (!confirm('Clear all review requests on this proof? Reviewers lose their review links. This cannot be undone.')) return;
+    try { await mcpNS.proofDeleteRequests(my.sid, my.original); my.actions = []; toast('Review requests cleared'); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); }
+    catch (err) { toast('Couldn’t clear the requests: ' + apiMsg(err), null, null, 8000); }
+    if (pv === my) renderPV();
+  }
+  else if (k === 'delver') {
+    const last = my.versions[my.versions.length - 1];
+    if (!confirm('Delete the latest version (v' + (last.version || '?') + ') of “' + my.name + '”? This cannot be undone.')) return;
+    try { await mcpNS.proofDeleteVersion(my.sid, last.id); toast('Version deleted'); closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); openProofViewer(my.ref); }
+    catch (err) { toast('Couldn’t delete the version: ' + apiMsg(err), null, null, 8000); }
+  }
+  else if (k === 'delproof') {
+    if (!confirm('Delete the proof “' + my.name + '” with all its versions and comments? This cannot be undone.')) return;
+    try { await mcpNS.proofDelete(my.sid, my.original); toast('Proof deleted'); closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); }
+    catch (err) { toast('Couldn’t delete the proof: ' + apiMsg(err), null, null, 8000); }
+  }
+  else if (k === 'invite') { my.inv = !my.inv; renderPV(); if (my.inv) setTimeout(() => { const t = $('iv-to'); if (t) t.focus(); }, 20); }
+  else if (k === 'sendinv') {
+    const to = parseEmails($('iv-to').value), bad = to.filter(x => !okEmail(x));
+    if (!to.length || bad.length) { toast(bad.length ? 'That does not look like an email: ' + bad[0] : 'Add at least one email address.', null, null, 5000); return; }
+    my.drafts['iv-to'] = $('iv-to').value; my.drafts['iv-sub'] = $('iv-sub').value; my.drafts['iv-msg'] = $('iv-msg').value; my.drafts['iv-cc'] = $('iv-cc').checked;
+    my.busy = true; renderPV();
+    try {
+      await mcpNS.proofRequest(my.sid, my.original, { emails: to, subject: $('iv-sub') ? my.drafts['iv-sub'] : '', message: my.drafts['iv-msg'], ccMe: my.drafts['iv-cc'] });
+      toast('Invited ' + to.length + (to.length > 1 ? ' reviewers' : ' reviewer'));
+      my.inv = false; ['iv-to', 'iv-sub', 'iv-msg', 'iv-cc'].forEach(x => delete my.drafts[x]);
+      mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {});
+    } catch (err) { toast('Couldn’t send the invite: ' + apiMsg(err), null, null, 9000); }
+    my.busy = false; if (pv === my) renderPV();
+  }
+  else if (k === 'nudge') {
+    const pend = pendingReviewers(my); if (!pend.length) return;
+    let last = 0; try { last = (JSON.parse(localStorage.getItem('docket-nudge') || '{}') || {})[my.original] || 0; } catch (x) {}
+    const ago = last && Date.now() - last < 6 * 3600e3 ? '\n\nYou already nudged this proof ' + Math.max(1, Math.round((Date.now() - last) / 60000)) + ' minutes ago.' : '';
+    if (!window.confirm('Send a reminder to ' + pend.map(u => (u.name ? u.name + ' <' + u.email + '>' : u.email)).join(', ') + '?' + ago)) return;
+    my.busy = true; renderPV();
+    try {
+      await mcpNS.proofRequest(my.sid, my.original, { emails: pend.map(u => u.email), subject: 'Reminder: please review ' + my.name, message: 'Quick reminder to review this proof when you get a chance. Thanks!', ccMe: false });
+      try { const mm = JSON.parse(localStorage.getItem('docket-nudge') || '{}') || {}; mm[my.original] = Date.now(); localStorage.setItem('docket-nudge', JSON.stringify(mm)); } catch (x) {}
+      toast('Reminder sent to ' + pend.length + (pend.length > 1 ? ' reviewers' : ' reviewer'));
+      mcpNS.proofActions(my.sid, my.original).then(a => { if (pv === my) { my.actions = a; renderPV(); } }, () => {});
+    } catch (err) { toast('Couldn’t send the reminder: ' + apiMsg(err), null, null, 9000); }
+    my.busy = false; if (pv === my) renderPV();
+  }
+  else if (k === 'newver') {
+    const f = await window.ss.pickFile(); if (!f) return;
+    my.busy = true; renderPV();
+    try {
+      await mcpNS.addVersion(my.sid, my.original, f.path);
+      toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
+      closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
+      openProofViewer(my.ref);
+    } catch (err) { my.busy = false; toast('Couldn’t upload the new version: ' + apiMsg(err), null, null, 12000); if (pv === my) renderPV(); }
+  }
+  else if (k === 'reply') {
+    const did = a.dataset.did, ta = $('pv').querySelector('textarea[data-did="' + did + '"]'), text = ta ? ta.value.trim() : '';
+    if (!text) { if (ta) ta.focus(); return; }
+    a.disabled = true; a.textContent = 'Posting…';
+    try {
+      if (did) await mcpNS.proofReply(my.sid, my.cur, did, text); else await mcpNS.proofNewDiscussion(my.sid, my.cur, text);
+      delete my.drafts['d' + did]; toast('Comment posted');
+      await loadPVVersion(my, my.cur, true); scheduleProofThreads(true);
+    } catch (err) { toast('Couldn’t post the comment: ' + apiMsg(err) + ' Your text is still in the box.', null, null, 9000); }
+    if (pv === my) renderPV();
+  }
+});
+$('pv').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches && e.target.matches('textarea[data-did]')) { e.preventDefault(); const b = e.target.closest('.box').querySelector('[data-pv2="reply"]'); if (b) b.click(); } });
+
+// ---- create a proof from an asset row ----
+function closeCP() { cp = null; $('cps').hidden = true; }
+function openCreateProof(a) {
+  if (!a) return; const my = cp = { a, file: null, busy: false, step: '', to: '', msg: '', row: undefined, sel: null };
+  renderCP(); $('cps').hidden = false;
+  mcpNS.rowAttachments(a.sid, a.rid).then(list => { my.row = list || []; }, () => { my.row = []; }).then(() => {
+    if (cp !== my) return;
+    if (my.row.length === 1 && !my.file && my.row[0].sizeInKb <= 30 * 1024) my.sel = { kind: 'row', id: my.row[0].id };
+    renderCP();
+  });
+}
+const kbText = kb => kb == null ? '' : kb >= 1024 ? (kb / 1024).toFixed(kb >= 10240 ? 0 : 1) + ' MB' : kb + ' KB';
+function cpReady() { return !!cp && ((cp.sel && cp.sel.kind === 'row') || (cp.sel && cp.sel.kind === 'local' && cp.file)); }
+function renderCP() {
+  if (!cp) return;
+  $('cp').innerHTML = `<div class="hd"><h2 style="font-size:18px">Create proof</h2><button class="icon x" type="button" data-cp="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="note" style="margin-top:6px">Adds a proof to “${esc(cp.a.title)}” in ${esc(cp.a.sheet)}. Smartsheet accepts files up to 30 MB.</p>
+    <div class="cpsrc">
+      <div class="lbl">Files attached to this row</div>
+      ${cp.row === undefined ? '<div class="muted" style="font-size:13px">Looking for files on the row…</div>' : cp.row.length ? cp.row.map(f => { const big = f.sizeInKb > 30 * 1024; return `<label class="rowf${big ? ' dis' : ''}"><input type="radio" name="cpsrc" value="row:${esc(f.id)}"${cp.sel && cp.sel.kind === 'row' && String(cp.sel.id) === String(f.id) ? ' checked' : ''}${big || cp.busy ? ' disabled' : ''}><span>${esc(f.name || 'File')}</span><small>${esc(kbText(f.sizeInKb))}${big ? ' · over Smartsheet’s 30 MB limit' : ''}</small></label>`; }).join('') : '<div class="muted" style="font-size:13px">No files are attached to this row in Smartsheet.</div>'}
+      <label class="rowf"><input type="radio" name="cpsrc" value="local"${cp.sel && cp.sel.kind === 'local' ? ' checked' : ''}${cp.busy ? ' disabled' : ''}><span>${cp.file ? esc(cp.file.name) : 'A file from your computer'}</span><small><button class="chip" type="button" data-cp="file"${cp.busy ? ' disabled' : ''}>${cp.file ? 'Change…' : 'Choose…'}</button></small></label>
+    </div>
+    <div class="inv" style="border:0;padding:0"><label for="cp-to" style="display:block;font-size:12.5px;color:var(--ink3);margin:6px 0 3px">Invite reviewers (optional, comma or space separated)</label><input id="cp-to" type="text" style="width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px" value="${esc(cp.to)}" placeholder="name@milanlaser.com, …">
+    <label for="cp-msg" style="display:block;font-size:12.5px;color:var(--ink3);margin:10px 0 3px">Message</label><textarea id="cp-msg" rows="3" style="width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px">${esc(cp.msg)}</textarea></div>
+    <div class="act" style="margin-top:14px"><button class="btn" type="button" data-cp="close">Cancel</button><button class="btn pri" type="button" data-cp="go"${cpReady() && !cp.busy ? '' : ' disabled'}>${cp.busy ? esc(cp.step || 'Creating…') : 'Create proof'}</button></div>`;
+}
+$('cps').addEventListener('click', async e => {
+  if (e.target === $('cps')) { closeCP(); return; }
+  const b = e.target.closest('[data-cp]'); if (!b || !cp) return; const k = b.dataset.cp, my = cp;
+  if (k === 'close') closeCP();
+  else if (k === 'file') { e.preventDefault(); my.to = $('cp-to').value; my.msg = $('cp-msg').value; const f = await window.ss.pickFile(); if (f) { my.file = f; my.sel = { kind: 'local' }; } renderCP(); }
+  else if (k === 'go') {
+    my.to = $('cp-to').value; my.msg = $('cp-msg').value;
+    const to = parseEmails(my.to), bad = to.filter(x => !okEmail(x));
+    if (bad.length) { toast('That does not look like an email: ' + bad[0], null, null, 5000); return; }
+    my.busy = true; my.step = 'Getting the file…'; renderCP();
+    let res, file = my.file;
+    try {
+      if (my.sel && my.sel.kind === 'row') file = await mcpNS.fetchForUpload(my.a.sid, my.row.find(x => String(x.id) === String(my.sel.id)));
+      my.step = 'Creating the proof…'; renderCP();
+      res = await mcpNS.createProof(my.a.sid, my.a.rid, file.path);
+    }
+    catch (err) { my.busy = false; renderCP(); toast('Couldn’t create the proof: ' + apiMsg(err), null, null, 14000); return; }
+    const orig = (res && (res.originalId || res.id)) || null;
+    let invited = '';
+    if (to.length && orig) { try { await mcpNS.proofRequest(my.a.sid, orig, { emails: to, subject: 'Proof review: ' + ((res && res.name) || my.a.title), message: my.msg, ccMe: true }); invited = ' and invited ' + to.length; } catch (err) { invited = '. The invite did not send: ' + apiMsg(err); } }
+    toast('Proof created' + invited, null, null, 9000);
+    closeCP(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
+    if (res && res.id) openProofViewer({ sid: my.a.sid, proof: { id: res.id, original_id: orig || res.id, all_ids: [res.id, orig].filter(Boolean), name: res.name || my.a.title, version: res.version || 1 }, name: res.name || my.a.title, sheet: my.a.sheet, url: res.proofRequestUrl || '' });
+  }
+});
+
+$('cps').addEventListener('change', e => {
+  if (!cp || !e.target.matches || !e.target.matches('input[name=cpsrc]')) return;
+  const v = e.target.value; cp.to = $('cp-to').value; cp.msg = $('cp-msg').value;
+  cp.sel = v === 'local' ? { kind: 'local' } : { kind: 'row', id: v.slice(4) };
+  if (v === 'local' && !cp.file) { window.ss.pickFile().then(f => { if (f) cp.file = f; else cp.sel = null; renderCP(); }); return; }
+  renderCP();
+});
+function showConnect(msg) { $('connect').hidden = false; $('cerr').textContent = msg || ''; $('ctok').value = ''; setTimeout(() => $('ctok').focus(), 30); }
+async function startApp() {
+  mcpNS = window.mcpShim; $('discLink').hidden = false;
+  if (!loaded) setStatus('', 'Finding your reports');
+  try { await identify(); }
+  catch (e) { if (e.code === 'needs_reauth') { showConnect('Smartsheet rejected the saved token. Paste a new one.'); return; } onEvent({ type: 'error', error: e }); return; }
+  let reports = [];
+  try { reports = listFrom(await mcpNS.callTool(SERVER, TOOL, { tool_name: 'list_reports', arguments: { page_size: 100 } })); }
+  catch (error) { onEvent({ type: 'error', error }); return; }
+  const people = groupPeople(reports);
+  if (!people.length) { loaded = true; setStatus('warn', 'No reports found'); setNotice('I could not find any Smartsheet reports shared with you.'); render(); return; }
+  let person = ME.name ? people.find(p => sameName(p.name, ME.name)) : null;
+  if (person) { start(person, false); return; }
+  let saved = ''; try { saved = localStorage.getItem('docket-person') || ''; } catch (e) {}
+  person = saved && people.find(p => p.name === saved && p.tasks);
+  if (person) { start(person, true); return; }
+  showPicker(people);
+}
+$('cgo').addEventListener('click', async () => {
+  const b = $('cgo'); b.disabled = true; b.textContent = 'Connecting…'; $('cerr').textContent = '';
+  const r = await window.ss.setToken($('ctok').value);
+  b.disabled = false; b.textContent = 'Connect';
+  if (!r.ok) { $('cerr').textContent = r.message; return; }
+  $('connect').hidden = true; $('ctok').value = ''; startApp();
+});
+$('ctok').addEventListener('keydown', e => { if (e.key === 'Enter') $('cgo').click(); });
+$('discLink').addEventListener('click', async e => { e.preventDefault(); await window.ss.clearToken(); try { localStorage.removeItem(CKEY); localStorage.removeItem(SEENK); } catch (x) {} location.reload(); });
+// ---- drag a file onto an asset row to start a proof ----
+['dragover', 'drop'].forEach(t => document.addEventListener(t, e => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); }));
+let dropEl = null;
+const dropClear = () => { if (dropEl) dropEl.classList.remove('dropping'); dropEl = null; };
+document.addEventListener('dragover', e => { if (view !== 'assets' || pv || cp) return; const el = e.target.closest && e.target.closest('.as'); if (el !== dropEl) { dropClear(); if (el) { dropEl = el; el.classList.add('dropping'); } } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) dropClear(); });
+document.addEventListener('drop', async e => {
+  const el = dropEl || (e.target.closest && e.target.closest('.as')); dropClear();
+  if (view !== 'assets' || pv || cp || !el || !el.dataset.ak || !(e.dataTransfer && e.dataTransfer.files.length)) return;
+  const a = assets.list.find(x => x.key === el.dataset.ak); if (!a || !window.ss.dropFile) return;
+  let info = null; try { info = await window.ss.dropFile(e.dataTransfer.files[0]); } catch (x) {}
+  if (!info || info.error) { toast((info && info.error) || 'Could not read that file.', null, null, 6000); return; }
+  if (info.size > 30 * 1024 * 1024) { toast('Smartsheet limits proof files to 30 MB.', null, null, 6000); return; }
+  openCreateProof(a); if (cp) { cp.file = info; cp.sel = { kind: 'local' }; renderCP(); }
+});
+
+// ---- quick search (Cmd-K) ----
+let kp = null;
+function kItems() {
+  const out = [];
+  [['dash', 'Dashboard'], ['today', 'Today'], ['upcoming', 'Upcoming'], ['all', 'All tasks'], ['assets', 'Assets'], ['comments', 'Comments']].forEach(([v, n]) => out.push({ t: 'Go to', n, sub: '', hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
+  groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { render(); openDetail(g.id); } }));
+  if (assets.state === 'ok') assetList().forEach(a => out.push({ t: 'Asset', n: a.title, sub: [a.channel, a.status].filter(Boolean).join(' · '), hay: [a.title, a.channel, a.type, a.campaign, a.status].join(' '),
+    run: () => { view = 'assets'; aTab = 'all'; assetOpen.add(a.key); sel = null; render(); setTimeout(() => { const el = document.querySelector('.as[data-ak="' + (window.CSS && CSS.escape ? CSS.escape(a.key) : a.key) + '"]'); if (el) el.scrollIntoView({ block: 'center' }); }, 30); } }));
+  const sp = new Set();
+  (proofsReview || []).concat(proofsWait || []).forEach(p => { const k = p.sid + '|' + p.name; if (sp.has(k)) return; sp.add(k); out.push({ t: 'Proof', n: p.name, sub: p.sheet, hay: p.name + ' ' + p.sheet, run: () => openProofViewer(p) }); });
+  return out;
+}
+function kFilter(q) {
+  const all = kItems(), toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!toks.length) return all.filter(x => x.t === 'Go to').concat(all.filter(x => x.t === 'Task').slice(0, 8));
+  return all.map(x => { const h = x.hay.toLowerCase(), n = x.n.toLowerCase(); if (!toks.every(t => h.includes(t))) return null; return { x, sc: (n.startsWith(toks[0]) ? 0 : n.includes(toks[0]) ? 1 : 2) * 10 + (x.t === 'Go to' ? 0 : x.t === 'Task' ? 1 : 2) }; })
+    .filter(Boolean).sort((a, b) => a.sc - b.sc).slice(0, 14).map(o => o.x);
+}
+function kRender() {
+  const l = $('kl'); if (!kp) return;
+  l.innerHTML = kp.items.length ? kp.items.map((x, i) => `<div class="kit" role="option" data-ki="${i}" aria-selected="${i === kp.i}"><span class="kt">${esc(x.t)}</span><span class="kn">${esc(x.n)}</span><span class="ks">${esc(x.sub || '')}</span></div>`).join('') : '<div class="kempty">Nothing matches.</div>';
+  const a = l.querySelector('[aria-selected=true]'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
+}
+function openK() { if (!$('connect').hidden) return; kp = { items: [], i: 0 }; $('kps').hidden = false; $('kq').value = ''; kp.items = kFilter(''); kRender(); setTimeout(() => $('kq').focus(), 10); }
+function closeK() { kp = null; $('kps').hidden = true; }
+function kRun(i) { const x = kp && kp.items[i]; if (!x) return; closeK(); closePV(); closeCP(); closeDetail(); x.run(); }
+$('kq').addEventListener('input', () => { if (!kp) return; kp.items = kFilter($('kq').value); kp.i = 0; kRender(); });
+$('kl').addEventListener('click', e => { const it = e.target.closest('.kit'); if (it) kRun(+it.dataset.ki); });
+$('kps').addEventListener('click', e => { if (e.target === $('kps')) closeK(); });
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); kp ? closeK() : openK(); return; }
+  if (!kp) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeK(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); kp.i = Math.min(kp.i + 1, kp.items.length - 1); kRender(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); kp.i = Math.max(kp.i - 1, 0); kRender(); }
+  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); kRun(kp.i); }
+  else e.stopPropagation();
+}, true);
+
+// ---- saved copy so the app opens instantly ----
+const CKEY = 'docket-cache-v1'; let ctimer = null;
+function cacheSave() {
+  clearTimeout(ctimer);
+  ctimer = setTimeout(() => { try { if (!gotLive) return; localStorage.setItem(CKEY, JSON.stringify({ at: Date.now(), me: ME, tasks, assets: assets.state === 'ok' ? { list: assets.list, sheets: assets.sheets, fails: assets.fails, sampled: assets.sampled } : null, pw: proofsWait, pr: proofsReview })); } catch (e) {} }, 1500);
+}
+function cacheLoad() {
+  try {
+    const raw = localStorage.getItem(CKEY); if (!raw) return false;
+    const c = JSON.parse(raw, (k, v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v) ? new Date(v) : v);
+    if (!c || !Array.isArray(c.tasks) || !c.at || Date.now() - c.at > 7 * DAY) return false;
+    Object.assign(ME, c.me || {}); tasks = c.tasks; proofsWait = c.pw || null; proofsReview = c.pr || null;
+    if (c.assets) Object.assign(assets, c.assets, { state: 'ok', at: 0 });
+    loaded = true; setStatus('warn', 'Saved copy from ' + clock(c.at) + ' · updating'); $('refresh').hidden = true; render(); return true;
+  } catch (e) { return false; }
+}
+// ---- in-place updates ----
+if (window.ss && window.ss.version) {
+  const updReady = v => toast('My Docket ' + v + ' is ready', 'Restart now', () => window.ss.restart(), 60000);
+  window.ss.version().then(v => { $('updLink').hidden = false; $('verTxt').textContent = 'Version ' + v + ' · check for updates'; }).catch(() => {});
+  if (window.ss.onUpdateReady) window.ss.onUpdateReady(updReady);
+  $('updLink').addEventListener('click', async e => {
+    e.preventDefault(); const t = $('verTxt'), old = t.textContent; t.textContent = 'Checking…';
+    try {
+      const r = await window.ss.checkUpdate();
+      if (r.state === 'ready') updReady(r.version);
+      else if (r.state === 'current') toast('You are on the latest version (' + r.version + ').');
+      else toast('Could not check for updates: ' + (r.message || 'unknown error'), null, null, 7000);
+    } catch (x) { toast('Could not check for updates.', null, null, 5000); }
+    t.textContent = old;
+  });
+}
+render();
+(async () => {
+  const st = await window.ss.status();
+  if (!st.hasToken) { loaded = true; setStatus('', 'Not connected'); render(); showConnect(''); return; }
+  cacheLoad();
+  startApp();
+})();
+</script>
+
+</body></html>
