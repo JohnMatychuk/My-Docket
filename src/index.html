@@ -499,13 +499,27 @@ body{font-size:13px;letter-spacing:-.003em}
 .pill.warn{color:#d9922b}
 .props{width:300px;flex:none;border-left:1px solid var(--line);padding:16px;overflow:auto}
 .pv2{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px}
-.pv2 span:first-child{color:var(--ink3);width:92px;flex:none}
+.pv2>span:first-child:not(.av2){color:var(--ink3);width:92px;flex:none}
 .pv2 b{font-weight:450}
 .pv2 select{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:12.5px}
 .lab{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
 .soon{font-size:10px;color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:auto}
 .keys2{margin-top:18px;font-size:12px;color:var(--ink3);line-height:2}
 .av2{flex:none}.pv2 select{min-width:0;width:100%}.props .pv2.sel2{padding-right:0}.pcard .acts{display:flex;gap:10px;align-items:center}
+
+.prow{background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;width:100%;border-radius:0;box-shadow:none}
+.phd,.prow{grid-template-columns:minmax(0,1fr) 110px 160px 90px 140px 80px}
+.prow .nm>span:last-child{display:flex;flex-direction:column;min-width:0}.prow .nm .s{font-weight:400;font-size:12px;color:var(--ink3)}
+.prow .nm .sq{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;flex:none}
+.prow .t3{font-size:12px;color:var(--ink2)}.prow .hl i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pv2>span:first-child:not(.av2){color:var(--ink3);width:92px;flex:none}
+.pv2 span.av2{width:20px;height:20px}
+.task.kc{display:flex;flex-direction:column;align-items:stretch;height:auto;padding:10px 12px;gap:6px;margin:0}
+.task.kc .t1{display:flex;align-items:center;gap:8px}.task.kc .ft{display:flex;align-items:center;gap:6px}
+.kc .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.kc.done{opacity:.6;cursor:default}.pad2{padding:8px 4px;font-size:12px;color:var(--ink3)}
+.lane[data-tstatus="done"].drop,.lane[data-tstatus].drop{background:var(--sel)}
+.pg .bar{display:block;position:relative}.pg .bar i{position:absolute;left:0;top:0;bottom:0;margin:0}
 </style>
 
 <div class="app">
@@ -752,8 +766,22 @@ function stIcon(s) {
 }
 const initials = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const avs = (names, max) => (names || []).slice(0, max || 3).map(n => `<span class="av2" style="background:${colorFor(String(n))}" title="${esc(n)}">${esc(initials(n))}</span>`).join('');
+const rowProofs = new Map();
+async function loadRowProof(a) {
+  rowProofs.set(a.key, { state: 'loading' });
+  try {
+    const info = await mcpNS.assetProofs(a.sid, a.title);
+    const rec = info ? { state: 'ok', proof: info.proof, versions: info.versions, url: info.url, sid: a.sid, name: a.title, sheet: a.sheet, actions: null, threads: null } : { state: 'ok', proof: null };
+    rowProofs.set(a.key, rec); if (ctxAsset() && ctxAsset().key === a.key) renderMain();
+    if (info) {
+      mcpNS.proofActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = x || []; }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
+      mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0] }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
+    }
+  } catch (e) { rowProofs.set(a.key, { state: 'ok', proof: null }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }
+}
 const meAv = () => `<span class="av2" style="background:var(--accent);color:var(--accent-ink)" title="${esc(ME.name || 'You')}">${esc(initials(ME.name || 'Me'))}</span>`;
-let tTab = 'open', pTab = 'open', aMode = 'board';
+let tTab = 'open', pTab = 'open', aMode = 'board', tMode = 'list';
+try { tMode = localStorage.getItem('docket-tmode') || 'list'; } catch (e) {}
 try { aMode = localStorage.getItem('docket-amode') || 'board'; } catch (e) {}
 const isAssetView = () => view === 'assets' || view.startsWith('mp:') || view.startsWith('asset:');
 const ctxAsset = () => view.startsWith('asset:') ? assets.list.find(x => x.key === view.slice(6)) || null : null;
@@ -794,6 +822,8 @@ function renderMain() {
       : `<div class="empty"><div class="big">${CHECK}</div><b>${tTab === 'late' ? 'Nothing overdue' : 'You are all caught up'}</b>${tTab === 'late' ? 'No overdue tasks.' : 'No open tasks in this view.'}</div>`;
     return;
   }
+  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${tMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${tMode === 'board'}">${I16.board}</button></div>`;
+  if (tMode === 'board') { renderTaskBoard(groups); return; }
   const bucket = due => { const d = dd(due); return d < 0 ? ['late', 'Overdue', 'late'] : d === 0 ? ['today', 'Today', ''] : d < 7 ? ['week', 'This week', ''] : ['later', 'Later', '']; };
   const cnt = new Map(); groups.forEach(g => { const b = bucket(g.due)[0]; cnt.set(b, (cnt.get(b) || 0) + g.items.length); });
   let html = '', last = null;
@@ -817,6 +847,18 @@ function ringHtml(g, item) {
   const label = (item ? 'Complete row: ' : 'Complete: ') + g.title;
   const p = pctOf(item || g.items[0]);
   return `<button class="ring${locked ? ' locked' : ''}${p > 0 ? ' part' : ''}" type="button" style="--c:var(--ink3);--pct:${Math.round(p * 100)}%" data-act="complete" ${item ? `data-item="${esc(item.key)}"` : ''} aria-label="${esc(label)}"${locked ? ' title="Summary row: completes when its subtasks do"' : ''}>${CHECK}</button>`;
+}
+function taskCard(g) {
+  const m = dueMeta(g), d = dd(g.due), dl = d < 0 ? fmtShort(g.due) : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(g.due);
+  return `<article class="task kc tk${g.id === sel ? ' sel' : ''}" draggable="true" data-g="${esc(g.id)}" data-tg="${esc(g.id)}" tabindex="0"><div class="t1">${ringHtml(g, null)}<span class="rid">#${esc(g.items[0].rowNumber || '')}</span><span class="grow"></span>${avs(g.others, 3)}</div><div class="ttl">${esc(g.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(g.sheet)}"></i><span>${esc(shortName(g.sheet))}</span><span class="grow"></span>${prioHtml(g.health)}<span class="due ${m.cls}">${esc(dl)}</span></div></article>`;
+}
+function renderTaskBoard(groups) {
+  $('list').className = 'board-host'; $('tabs').innerHTML = '';
+  const todo = groups.filter(g => pctOf(g.items[0]) <= 0), prog = groups.filter(g => pctOf(g.items[0]) > 0);
+  const doneNow = tasks.filter(t => completed.has(t.key) && inView(t)).slice(0, 12);
+  const lane = (key, name, icon, cards, extra) => `<section class="lane" data-tstatus="${key}" aria-label="${name}"><div class="lh">${icon}<span class="ln">${name}</span><span class="c">${cards.length}</span></div>${cards.map(taskCard).join('')}${extra || ''}</section>`;
+  const doneH = doneNow.map(t => `<article class="kc done"><div class="ttl">${esc(t.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(t.sheet)}"></i><span>${esc(shortName(t.sheet))}</span></div></article>`).join('') || '<div class="hint pad2">Drag a card here to complete it</div>';
+  $('list').innerHTML = `<div class="board">${lane('todo', 'Not started', stIcon('Not started'), todo)}${lane('prog', 'In progress', stIcon('Creative production in progress'), prog)}<section class="lane" data-tstatus="done" aria-label="Done"><div class="lh">${stIcon('Ad live')}<span class="ln">Done</span><span class="c">${doneNow.length}</span></div>${doneH}</section></div>`;
 }
 function taskRow(g) {
   const m = dueMeta(g), n = g.items.length, d = dd(g.due);
@@ -1527,14 +1569,18 @@ function renderAssetDetail() {
   setTop(a.title, a.sheet.replace(/\s+Media Plan.*$/i, ''));
   $('tabs').innerHTML = `<button class="tab" type="button" data-t="back">${I16.back} Assets</button>`;
   $('topx').innerHTML = `<a class="btn" href="${esc(a.url || '#')}" target="_blank" rel="noopener" ${a.url ? '' : 'hidden'}>${I16.ext}Open in Smartsheet</a>`;
-  const rowp = (proofsWait || []).map((p, i) => ({ p, i, m: 'wait' })).concat((proofsReview || []).map((p, i) => ({ p, i, m: 'review' }))).filter(o => String(o.p.id) === String(a.rid) && String(o.p.sid) === String(a.sid));
-  const names = new Set(rowp.map(o => o.p.name));
+  const rp = rowProofs.get(a.key);
+  if (!rp && mcpNS && mcpNS.assetProofs) loadRowProof(a);
+  const names = new Set(rp && rp.proof ? [rp.proof.name] : []);
   const thr = inboxThreads().filter(x => (x.d.parentType === 'ROW' && String(x.d.parentId) === String(a.rid) && String(x.sid) === String(a.sid)) || (x.proof && names.has(x.proof.name)));
-  const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id) }))); cms.sort((p, q) => (Date.parse(q.c.at) || 0) - (Date.parse(p.c.at) || 0));
+  const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id) })));
+  ((rp && rp.threads) || []).forEach(t => t.d.comments.forEach(c => { if (!cms.some(o => String(o.c.id) === String(c.id) && o.c.text === c.text)) cms.push({ c, did: '' }); }));
+  cms.sort((p, q) => (Date.parse(q.c.at) || 0) - (Date.parse(p.c.at) || 0));
   const desc = a.det.filter(([k]) => k !== 'Asset').map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
   let proofH = '';
-  if (rowp.length) proofH = rowp.map(o => { const p = o.p, pend = o.m === 'wait' ? p.pending : [];
-    return `<div class="pcard"><div class="phead"><span class="nm">${esc(p.name)}</span><span class="grow"></span><button class="btn pri" type="button" data-pv="${o.m}|${o.i}">${I16.ext}Open proof</button></div><div class="pbody"><div class="rv"><div class="small" style="margin-bottom:6px">Reviewers</div>${o.m === 'wait' ? (pend.length ? pend.map(n => `<div class="rrow"><span class="a" style="background:${colorFor(n)}">${esc(initials(n))}</span>${esc(n)}<span class="grow"></span><span class="pill warn">Pending</span></div>`).join('') : '<div class="small">No one is pending.</div>') : '<div class="rrow">Waiting on you<span class="grow"></span><span class="pill warn">Your review</span></div>'}<div class="small" style="margin-top:10px">Open the proof to play it, comment, invite people, nudge pending reviewers or upload a new version.</div></div></div></div>`; }).join('');
+  if (!rp || rp.state === 'loading') proofH = '<div class="pcard"><div class="pbody"><div class="small">Checking for a proof…</div></div></div>';
+  else if (rp.proof) { const pr = rp.proof, pend = (rp.actions || []).slice().reverse().filter((x, i, arr) => x.user && arr.findIndex(y => y.user && (y.user.email || y.user.name) === (x.user.email || x.user.name)) === i);
+    proofH = `<div class="pcard"><div class="phead"><span class="nm">${esc(pr.name)}</span><span class="small">v${esc(pr.version || 1)}${rp.versions > 1 ? ' · ' + rp.versions + ' versions' : ''}</span>${pr.is_completed ? '<span class="pill">Completed</span>' : ''}<span class="grow"></span><button class="btn pri" type="button" data-a="openproof" data-k="${esc(a.key)}">${I16.ext}Open proof</button></div><div class="pbody"><div class="rv"><div class="small" style="margin-bottom:6px">Reviewers</div>${pend.length ? pend.map(x => { const st = String(x.actionStatus || '').toUpperCase(), nm = x.user.name || x.user.email; return `<div class="rrow"><span class="a" style="background:${colorFor(nm)}">${esc(initials(nm))}</span>${esc(nm)}<span class="grow"></span><span class="pill${st === 'PENDING' ? ' warn' : ''}">${st === 'PENDING' ? 'Pending' : st === 'APPROVED' ? 'Approved' : esc(st.charAt(0) + st.slice(1).toLowerCase())}</span></div>`; }).join('') : (rp.actions ? '<div class="small">No one has been asked to review yet.</div>' : '<div class="small">Loading reviewers…</div>')}<div class="small" style="margin-top:10px">Open the proof to play it, comment, invite people, nudge pending reviewers or upload a new version.</div></div></div></div>`; }
   else proofH = `<div class="pcard"><div class="pbody"><div class="rv"><div class="small">No proof on this row yet.</div><div class="acts" style="margin-top:8px"><button class="btn pri" type="button" data-a="mkproof" data-k="${esc(a.key)}">${I16.plus}Create proof</button><span class="small">or drop a file on the asset in the list</span></div></div></div></div>`;
   const act = cms.slice(0, 6).map(({ c, did }) => `<div class="cm"><div class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</div><div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('')
     + (cms.length ? `<div style="margin-top:4px"><button class="btn" type="button" data-a="inboxgo" data-did="${esc(cms[0].did)}">Reply in Inbox</button></div>` : '<div class="small">No comments yet.</div>');
@@ -1562,23 +1608,32 @@ $('tabs').addEventListener('click', e => {
   renderMain();
 });
 $('wsSearch').addEventListener('click', () => openK());
-$('list').addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kc'); if (!c) return; dragged = c.dataset.ak; c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', dragged); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} });
+$('topx').addEventListener('click', e => {
+  const b = e.target.closest('[data-a="mode"]'); if (!b) return;
+  if (isAssetView()) { aMode = b.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (x) {} }
+  else { tMode = b.dataset.mode; try { localStorage.setItem('docket-tmode', tMode); } catch (x) {} }
+  renderMain();
+});
+$('list').addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kc'); if (!c || !(c.dataset.ak || c.dataset.tg)) return; dragged = c.dataset.ak || ('T:' + c.dataset.tg); c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', dragged); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} });
 $('list').addEventListener('dragend', e => { document.querySelectorAll('.kc.drag').forEach(c => c.classList.remove('drag')); document.querySelectorAll('.lane.drop').forEach(c => c.classList.remove('drop')); setTimeout(() => { dragged = null; }, 50); });
 $('list').addEventListener('dragover', e => { const l = e.target.closest && e.target.closest('.lane'); if (!l || !dragged) return; e.preventDefault(); document.querySelectorAll('.lane.drop').forEach(c => { if (c !== l) c.classList.remove('drop'); }); l.classList.add('drop'); });
 $('list').addEventListener('drop', e => {
   const l = e.target.closest && e.target.closest('.lane'); if (!l || !dragged) return; e.preventDefault();
-  const a = assets.list.find(x => x.key === dragged); l.classList.remove('drop'); if (a && l.dataset.status !== a.status) setStatus_(a, l.dataset.status);
+  l.classList.remove('drop');
+  if (dragged.startsWith('T:')) { const gid = dragged.slice(2), g = groupTasks(openTasks()).find(x => x.id === gid), to = l.dataset.tstatus; if (g && to === 'done') complete(g.items, g.title); else if (g && to) toast('Progress comes from % Complete in Smartsheet. Drag to Done to complete a task.', null, null, 5000); return; }
+  const a = assets.list.find(x => x.key === dragged); if (a && l.dataset.status && l.dataset.status !== a.status) setStatus_(a, l.dataset.status);
 });
 $('list').addEventListener('change', e => { const sel_ = e.target.closest && e.target.closest('select[data-a="status"]'); if (!sel_) return; const a = assets.list.find(x => x.key === sel_.dataset.k); if (a) setStatus_(a, sel_.value); });
 $('list').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
+  else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
   else if (k === 'reload') loadAssets();
   else if (k === 'hot') { const x = assets.list.find(y => y.key === a.dataset.k); if (x) toggleHot(x); }
-  else if (k === 'mkproof') openCreateProof(assets.list.find(x => x.key === a.dataset.k));
+  else if (k === 'mkproof') { rowProofs.delete(a.dataset.k); openCreateProof(assets.list.find(x => x.key === a.dataset.k)); }
 });
 $('scrim').addEventListener('click', e => {
   if (e.target === $('scrim')) { closeDetail(); return; }
@@ -2167,9 +2222,9 @@ function kItems() {
   return out;
 }
 function nudgeAsset(A) {
-  const p = (proofsWait || []).find(x => String(x.id) === String(A.rid) && String(x.sid) === String(A.sid));
-  if (p && p.proof) openProofViewer({ sid: p.sid, proof: p.proof, name: p.name, sheet: p.sheet, url: p.url });
-  else toast('No proof waiting on reviewers for this asset.', null, null, 4000);
+  const rp = rowProofs.get(A.key);
+  if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url });
+  else toast('No proof on this asset yet.', null, null, 4000);
 }
 function kStatusItems(q) {
   const A = ctxAsset(); if (!A) return [];

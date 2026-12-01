@@ -33,6 +33,15 @@
     proofCache.set(String(sid), { at: Date.now(), list });
     return list;
   }
+  async function assetProofs(sid, title) {
+    const nm = String(title || '').trim().toLowerCase(); if (!nm) return null;
+    const hits = (await proofsOfSheet(sid)).filter(p => String(p.name || '').trim().toLowerCase() === nm); if (!hits.length) return null;
+    hits.sort((x, y) => (Number(y.version) || 0) - (Number(x.version) || 0));
+    const best = hits[0]; let tokn = ''; try { tokn = ((await permalinkOf(sid)) || '').split('/').pop(); } catch (e) {}
+    const p = mapProof(best, tokn ? 'https://app.smartsheet.com/sheets/' + tokn + '?view=grid&proofId=' + best.id : null);
+    p.all_ids = [...new Set(hits.flatMap(h => [h.id, h.originalId]).filter(Boolean))];
+    return { proof: p, versions: hits.length, url: p.proof_request_url };
+  }
   async function permalinkOf(sid) {
     const k = String(sid);
     if (sheetMeta.has(k)) return sheetMeta.get(k).permalink;
@@ -318,7 +327,7 @@
     const name = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ');
     return { email: u.email || '', name: name || nameFromEmail(u.email) };
   }
-  window.mcpShim = { callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
+  window.mcpShim = { assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
     saveFile: (url, name) => window.ss.saveFile(url, name),
     media: (url, name, key) => window.ss.media(url, name, key), mediaConvert: (id, key) => window.ss.mediaConvert(id, key), mediaOpen: id => window.ss.mediaOpen(id), onMediaProgress: cb => window.ss.onMediaProgress(cb) };
 })();
