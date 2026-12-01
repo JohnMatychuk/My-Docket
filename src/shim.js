@@ -283,7 +283,7 @@
   async function fetchForUpload(sid, att) {
     const url = await attachmentUrl(sid, att.id, true);
     if (!url) throw new ApiError(0, null, 'Smartsheet did not give a download link for ' + (att.name || 'that file'));
-    const r = await window.ss.fetchForUpload(url, att.name || 'file');
+    const r = await window.ss.fetchForUpload(url, att.name || 'file', att.sizeInKb || 0);
     if (!r || r.error) throw new ApiError(0, null, (r && r.error) || 'Could not download the file');
     return r;
   }

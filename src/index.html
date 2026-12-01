@@ -1816,7 +1816,7 @@ $('list').addEventListener('click', async e => {
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
   else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
-  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; try { await mcpNS.addVersion(rp.sid, rp.proof.original_id || rp.proof.id, fl.path); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
+  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; try { await mcpNS.proofDeleteRequests(rp.sid, orig); } catch (e) {} const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
@@ -2267,9 +2267,12 @@ $('pvs').addEventListener('click', async e => {
   }
   else if (k === 'newver') {
     const f = await window.ss.pickFile(); if (!f) return;
+    if (!window.confirm('Add ' + f.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
     my.busy = true; renderPV();
     try {
-      await mcpNS.addVersion(my.sid, my.original, f.path);
+      try { await mcpNS.proofDeleteRequests(my.sid, my.original); } catch (e) { /* none to clear */ }
+      const up = await mcpNS.addVersion(my.sid, my.original, f.path);
+      await verifyUpload(my.sid, up, f);
       toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
       closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
       openProofViewer(my.ref);
@@ -2291,8 +2294,21 @@ $('pv').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey |
 
 // ---- create a proof from an asset row ----
 function closeCP() { cp = null; $('cps').hidden = true; }
-function openCreateProof(a) {
-  if (!a) return; const my = cp = { a, file: null, busy: false, step: '', to: '', msg: '', row: undefined, sel: null };
+async function verifyUpload(sid, res, file) {
+  try {
+    const id = res && res.id; if (!id) return;
+    const atts = await mcpNS.proofAttachments(sid, id); const att = (atts || [])[0];
+    if (!att) { toast('Smartsheet created the proof but no file is attached to it. Try Add file… in the proof, or upload it again.', null, null, 14000); return; }
+    const kb = Math.round((file.size || 0) / 1024);
+    if (att.sizeInKb != null && kb && Math.abs(att.sizeInKb - kb) > Math.max(2, kb * 0.02)) toast('Smartsheet has ' + att.sizeInKb + ' KB but the file is ' + kb + ' KB. The upload may be incomplete. Check the proof in Smartsheet.', null, null, 14000);
+  } catch (e) {}
+}
+async function openCreateProof(a) {
+  if (!a) return;
+  try {
+    const ex = await mcpNS.assetProofs(a.sid, a.title);
+    if (ex && ex.proof) { toast('This asset already has a proof (v' + (ex.proof.version || 1) + '). Use New version on the asset page so the old one isn’t left open.', 'Open asset', () => { $('toast').hidden = true; view = 'asset:' + a.key; render(); }, 12000); return; }
+  } catch (e) {} const my = cp = { a, file: null, busy: false, step: '', to: '', msg: '', row: undefined, sel: null };
   renderCP(); $('cps').hidden = false;
   mcpNS.rowAttachments(a.sid, a.rid).then(list => { my.row = list || []; }, () => { my.row = []; }).then(() => {
     if (cp !== my) return;
@@ -2330,6 +2346,7 @@ $('cps').addEventListener('click', async e => {
       if (my.sel && my.sel.kind === 'row') file = await mcpNS.fetchForUpload(my.a.sid, my.row.find(x => String(x.id) === String(my.sel.id)));
       my.step = 'Creating the proof…'; renderCP();
       res = await mcpNS.createProof(my.a.sid, my.a.rid, file.path);
+      await verifyUpload(my.a.sid, res, file);
     }
     catch (err) { my.busy = false; renderCP(); toast('Couldn’t create the proof: ' + apiMsg(err), null, null, 14000); return; }
     const orig = (res && (res.originalId || res.id)) || null;

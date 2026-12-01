@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('ss', {
   media: (url, name, key) => ipcRenderer.invoke('ss:media', url, name, key),
   mediaConvert: (id, key) => ipcRenderer.invoke('ss:mediaConvert', id, key),
   mediaOpen: id => ipcRenderer.invoke('ss:mediaOpen', id),
-  fetchForUpload: (url, name) => ipcRenderer.invoke('ss:fetchForUpload', url, name),
+  fetchForUpload: (url, name, kb) => ipcRenderer.invoke('ss:fetchForUpload', url, name, kb),
   saveFile: (url, name) => ipcRenderer.invoke('ss:saveFile', url, name),
   dropFile: f => { try { return ipcRenderer.invoke('ss:dropFile', webUtils.getPathForFile(f)); } catch (e) { return Promise.resolve({ error: 'Could not read that file.' }); } },
   badge: n => ipcRenderer.invoke('ss:badge', n),

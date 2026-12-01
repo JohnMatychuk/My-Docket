@@ -165,15 +165,22 @@ else {
     ipcMain.handle('ss:mediaConvert', async (e, id, key) => {
       try { return await media.transcode(String(id), prog(e, key)); } catch (x) { return { error: String(x && x.message || x) }; }
     });
-    ipcMain.handle('ss:fetchForUpload', async (_e, url, name) => {
+    ipcMain.handle('ss:fetchForUpload', async (_e, url, name, expectKb) => {
       if (typeof url !== 'string' || !/^https:\/\//.test(url)) return { error: 'Blocked link' };
       try {
-        const m = await media.fetchMedia(url, String(name || 'file'), null);
-        if (m.error) return m;
-        const safe = String(m.name || 'file').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').slice(0, 120) || 'file';
+        // original bytes only: no preview or transcoded copy
+        const r = await net.fetch(url);
+        if (!r.ok) return { error: 'Smartsheet returned ' + r.status + ' when downloading the file.' };
+        const ct = String(r.headers.get('content-type') || '');
+        if (/text\/html|application\/json/i.test(ct)) return { error: 'Smartsheet sent a web page instead of the file. Try again in a minute.' };
+        const buf = Buffer.from(await r.arrayBuffer());
+        const want = Number(r.headers.get('content-length') || 0);
+        if (want && buf.length !== want) return { error: 'The download was cut short (' + buf.length + ' of ' + want + ' bytes). Try again.' };
+        if (expectKb && Math.abs(buf.length / 1024 - expectKb) > Math.max(2, expectKb * 0.02)) return { error: 'The downloaded file is ' + Math.round(buf.length / 1024) + ' KB but Smartsheet lists ' + expectKb + ' KB. Try again.' };
+        const safe = String(name || 'file').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').slice(0, 120) || 'file';
         const d = fs.mkdtempSync(path.join(app.getPath('temp'), 'docket-up-'));
-        const f = path.join(d, safe); fs.copyFileSync(media.pathOf(m.id), f); upTmp.push(d); picked.add(f);
-        return { path: f, name: safe, size: m.size };
+        const f = path.join(d, safe); fs.writeFileSync(f, buf); upTmp.push(d); picked.add(f);
+        return { path: f, name: safe, size: buf.length };
       } catch (x) { return { error: String(x && x.message || x) }; }
     });
     ipcMain.handle('ss:saveFile', async (e, url, name) => {
