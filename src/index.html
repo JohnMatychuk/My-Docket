@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob: docketmedia:; frame-src docketmedia:; connect-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob: docketmedia:; frame-src docketmedia:; connect-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+</style></head><body>
 <title>My Docket</title>
 <style>
 /* Layout: sidebar of views and projects, one calm column of tasks grouped by due date. Round checkboxes colored by Health, instant complete with undo. */
@@ -328,6 +329,49 @@ a.pr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .find{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- v8 Linear look ---- */
+:root{--bg:#ffffff;--side:#f6f6f7;--ink:#1b1b1f;--ink2:#55555e;--ink3:#6b6b75;--line:#e8e8ec;--hover:#f4f4f6;--sel:#ececf0;--p-hi:#d9722b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#131315;--side:#0e0e10;--ink:#ececef;--ink2:#a6a6ae;--ink3:#85858f;--line:#242429;--hover:#1c1c20;--sel:#232328;--p-hi:#f08c4a}}
+:root[data-theme="dark"]{--bg:#131315;--side:#0e0e10;--ink:#ececef;--ink2:#a6a6ae;--ink3:#85858f;--line:#242429;--hover:#1c1c20;--sel:#232328;--p-hi:#f08c4a}
+body{font-size:13px;letter-spacing:-.003em}
+.side{width:244px;padding:10px 8px;gap:1px}
+.brand{padding:4px 8px 10px;font-size:13px;font-weight:500}
+.nav{height:30px;padding:0 8px;font-size:13px;color:var(--ink2)}
+.nav:hover{color:var(--ink)}
+.nav[aria-current="true"]{font-weight:500;color:var(--ink)}
+.sec{font-size:12px;font-weight:500;padding:16px 8px 5px}
+.main{padding:0 0 80px}
+.col:not(.wide){max-width:none;margin:0}
+.col:not(.wide)>.top{height:44px;margin:0;padding:0 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap}
+.col:not(.wide)>.top h1{font-size:14px;font-weight:500;letter-spacing:0}
+.col:not(.wide)>.top .subtitle{margin:0;font-size:12px}
+.col:not(.wide)>.top>div:first-child{display:flex;align-items:baseline;gap:10px}
+.col:not(.wide)>.notice,.col:not(.wide) .ibtabs,.col:not(.wide)>#list>.notice{margin-left:16px;margin-right:16px}
+.col:not(.wide) .ibtabs{margin-top:12px}
+.grp{background:var(--side);margin:0;padding:0 16px;height:34px;align-items:center;font-size:13px;font-weight:500;border-bottom:1px solid var(--line)}
+.grp:first-child{padding-top:0}
+.task{grid-template-columns:16px 18px minmax(0,1fr) auto;height:38px;padding:0 16px;margin:0;gap:10px;align-items:center}
+.task.sel{box-shadow:inset 2px 0 0 var(--accent)}
+.task .body{display:flex;align-items:center;gap:12px;min-width:0}
+.task .title{flex:1;min-width:0;flex-wrap:nowrap;font-size:13px;font-weight:450;white-space:nowrap}
+.task .title>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.task .meta{margin:0;flex:none;flex-wrap:nowrap;white-space:nowrap}
+.task .meta>span:not(.due){display:none}
+.task.child{margin-left:0;padding-left:44px;height:32px}
+.task .proj{padding-top:0;max-width:170px;flex-direction:row-reverse;font-size:12px}
+.prio{width:16px;height:16px;flex:none}
+.ring{width:16px;height:16px;margin-top:0;border-width:1.5px;background:none}
+.ring svg{width:10px;height:10px}
+.ring.part{border-color:var(--h-yel);background:conic-gradient(var(--h-yel) var(--pct),transparent 0)}
+.task.completing .ring{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.as .ash{padding:0 16px;height:44px;gap:12px}
+.as .st{width:210px;font-size:12px;font-weight:500}
+.as .at b{font-size:13px;font-weight:500}
+.as .asx{padding:6px 16px 14px 238px}
+.as .tag{font-weight:500}
+.as .asx .chip{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}.as .asx .chip:hover{background:var(--hover)}
+.hexin{width:72px;font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.hexin:focus{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 
 <div class="app">
@@ -409,17 +453,21 @@ const clock = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', 
 const healthColor = h => h === 'Red' ? 'var(--h-red)' : h === 'Yellow' ? 'var(--h-yel)' : h === 'Green' ? 'var(--h-grn)' : 'var(--h-none)';
 
 // ---- accent setting ----
-const ACCENTS = { Blue: '#2383e2', Teal: '#0f9d8a', Green: '#2f9e5b', Orange: '#d9730d', Red: '#d9483b', Graphite: '#5f5e5b' };
-function applyAccent(name) {
-  if (!ACCENTS[name]) name = 'Blue';
-  document.documentElement.style.setProperty('--acc-base', ACCENTS[name]);
+const ACCENTS = { 'Milan blue': '#0088AB', Teal: '#00A5B4', Sky: '#00B0E2', Graphite: '#5f5e5b' };
+const HEXRE = /^#[0-9a-f]{6}$/i;
+function applyAccent(name, hex) {
+  let c = ACCENTS[name];
+  if (name === 'custom' && HEXRE.test(hex || '')) c = hex; else if (!c) { name = 'Milan blue'; c = ACCENTS[name]; }
+  document.documentElement.style.setProperty('--acc-base', c);
   $('sw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === name)));
-  try { localStorage.setItem('docket-accent', name); } catch (e) {}
+  if ($('hex')) $('hex').value = name === 'custom' ? c.toUpperCase() : '';
+  try { localStorage.setItem('docket-accent', name); if (name === 'custom') localStorage.setItem('docket-accent-hex', c); } catch (e) {}
 }
-$('sw').insertAdjacentHTML('beforeend', Object.entries(ACCENTS).map(([n, c]) => `<button type="button" data-a="${n}" style="--c:${c}" title="${n}" aria-label="${n} accent" aria-pressed="false"></button>`).join(''));
-$('sw').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) applyAccent(b.dataset.a); });
-let savedAccent = 'Blue'; try { savedAccent = localStorage.getItem('docket-accent') || 'Blue'; } catch (e) {}
-applyAccent(savedAccent);
+$('sw').insertAdjacentHTML('beforeend', Object.entries(ACCENTS).map(([n, c]) => `<button type="button" data-a="${n}" style="--c:${c}" title="${n}" aria-label="${n} accent" aria-pressed="false"></button>`).join('') + '<input id="hex" class="hexin" maxlength="7" placeholder="#0088AB" aria-label="Custom accent color, hex" spellcheck="false">');
+$('sw').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) applyAccent(b.dataset.a); });
+$('hex').addEventListener('change', () => { let v = $('hex').value.trim(); if (v && v[0] !== '#') v = '#' + v; if (HEXRE.test(v)) applyAccent('custom', v); else { $('hex').value = ''; toast('Use a six digit hex color like #0088AB.', null, null, 4000); } });
+let savedAccent = 'Milan blue', savedHex = ''; try { savedAccent = localStorage.getItem('docket-accent') || 'Milan blue'; savedHex = localStorage.getItem('docket-accent-hex') || ''; } catch (e) {}
+applyAccent(savedAccent, savedHex);
 
 // ---- state ----
 let tasks = [], view = 'dash', query = '', sel = null;
@@ -591,24 +639,31 @@ function renderMain() {
   $('list').innerHTML = html;
   const el = $('list').querySelector('.task.sel'); if (el && document.activeElement === document.body) el.scrollIntoView({ block: 'nearest' });
 }
+const pctOf = i => { const raw = String(i && i.pctShown != null ? i.pctShown : ''); let n = parseFloat(raw); if (isNaN(n)) return 0; if (raw.includes('%')) n /= 100; return Math.max(0, Math.min(1, n)); };
+function prioHtml(h) {
+  const n = h === 'Red' ? 3 : h === 'Yellow' ? 2 : h === 'Green' ? 1 : 0, c = n === 3 ? 'var(--p-hi)' : 'var(--ink2)';
+  const bar = (x, y, w, hh, on) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx=".8" fill="currentColor" opacity="${on ? 1 : .25}"/>`;
+  return `<svg class="prio" viewBox="0 0 16 16" style="color:${c}" role="img" aria-label="Health: ${esc(h || 'none')}">${bar(2, 9.5, 2.6, 4.5, n >= 1)}${bar(6.7, 6.5, 2.6, 7.5, n >= 2)}${bar(11.4, 3, 2.6, 11, n >= 3)}</svg>`;
+}
 function ringHtml(g, item) {
   const locked = item ? item.locked : g.items.every(i => i.locked);
   const label = (item ? 'Complete row: ' : 'Complete: ') + g.title;
-  return `<button class="ring${locked ? ' locked' : ''}" type="button" style="--c:${healthColor(g.health)}" data-act="complete" ${item ? `data-item="${esc(item.key)}"` : ''} aria-label="${esc(label)}"${locked ? ' title="Summary row: completes when its subtasks do"' : ''}>${CHECK}</button>`;
+  const p = pctOf(item || g.items[0]);
+  return `<button class="ring${locked ? ' locked' : ''}${p > 0 ? ' part' : ''}" type="button" style="--c:var(--ink3);--pct:${Math.round(p * 100)}%" data-act="complete" ${item ? `data-item="${esc(item.key)}"` : ''} aria-label="${esc(label)}"${locked ? ' title="Summary row: completes when its subtasks do"' : ''}>${CHECK}</button>`;
 }
 function taskRow(g) {
   const m = dueMeta(g), n = g.items.length;
   const done = g.items.every(i => completing.has(i.key));
   const multi = n > 1 ? `<button class="multi" type="button" data-act="expand" aria-expanded="${expanded.has(g.id)}" title="${expanded.has(g.id) ? 'Hide' : 'Show'} the ${n} matching rows">×${n} rows</button>` : '';
   return `<div class="task${g.id === sel ? ' sel' : ''}${done ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
-    ${ringHtml(g, null)}
+    ${prioHtml(g.health)}${ringHtml(g, null)}
     <div class="body"><div class="title"><span>${esc(g.title)}</span>${multi}</div>
       <div class="meta"><span class="due ${m.cls}">${CAL}${esc(m.label)}</span>${g.others.length ? `<span>with ${esc(g.others.join(', '))}</span>` : ''}</div></div>
     <div class="proj" title="${esc(g.sheet)}"><span>${esc(shortName(g.sheet))}</span><i style="background:${colorFor(g.sheet)}"></i></div></div>`;
 }
 function childRow(g, it) {
   return `<div class="task child${completing.has(it.key) ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
-    ${ringHtml(g, it)}<div class="body"><div class="title"><span>${esc(g.title)}</span></div><div class="meta"><span>Row ${esc(it.rowNumber || '')} in ${esc(shortName(g.sheet))}</span></div></div><div></div></div>`;
+    <span></span>${ringHtml(g, it)}<div class="body"><div class="title"><span>${esc(g.title)}</span></div><div class="meta"><span>Row ${esc(it.rowNumber || '')} in ${esc(shortName(g.sheet))}</span></div></div><div></div></div>`;
 }
 const QUICK = [
   { label: 'Milan 2026 OMNI Channel Figma', sub: 'Figma', url: 'https://www.figma.com/board/MCddNTzpcx9CEGBbmO6cuA/Milan-2026-Omni-Channel?node-id=0-1&p=f&t=hQTSIH9exiXRFvCR-0' },
@@ -977,12 +1032,13 @@ function syncAlerts() {
   try { localStorage.setItem(SEENK, JSON.stringify([...st].slice(-600))); } catch (e) {}
   if (first || !window.ss.notify) return;
   const recent = fresh.filter(x => Date.now() - x.at < 3 * DAY).sort((a, b) => b.at - a.at); if (!recent.length) return;
+  notifyKind = 'c';
   try {
     if (recent.length === 1) { const x = recent[0]; window.ss.notify('New comment on ' + x.title, ((x.last.name || 'Someone') + ': ' + String(x.last.text || '').replace(/\s+/g, ' ')).slice(0, 200)); }
     else window.ss.notify(recent.length + ' new comments', recent.slice(0, 3).map(x => x.title).join(', ') + (recent.length > 3 ? ' and more' : ''));
   } catch (e) {}
 }
-if (window.ss && window.ss.onNotifyClick) window.ss.onNotifyClick(() => { closePV(); closeCP(); closeDetail(); view = 'comments'; sel = null; render(); });
+if (window.ss && window.ss.onNotifyClick) window.ss.onNotifyClick(() => { closePV(); closeCP(); closeDetail(); view = notifyKind === 'hot' ? 'assets' : 'comments'; sel = null; render(); });
 function renderInbox() {
   $('col').classList.remove('wide'); $('top').hidden = false; visibleIds = []; sel = null;
   $('title').textContent = 'Comments';
@@ -1051,6 +1107,42 @@ const MEDIA_FOLDER = 7797056812148612;
 const A_COLS = ['Asset', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
 const STATUSES = ['Not started/incomplete', 'Media Confirmed', 'Creative production in progress', 'Creative complete - Pending review', 'Changes required', 'Approved - Ready for trafficking', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
+const colCache = new Map();
+async function colIdFor(sid, title) {
+  const k = sid + '|' + title; if (colCache.has(k)) return colCache.get(k);
+  const p = discPayload(await mcpNS.callTool(SERVER, 'execute_sheets_read', { tool_name: 'get_columns', arguments: { sheet_id: Number(sid) } }, { cache: true }));
+  const arr = (p && (Array.isArray(p.data) ? p.data : Array.isArray(p.columns) ? p.columns : Array.isArray(p) ? p : null)) || [];
+  const c = arr.find(x => x.title === title); if (!c || !c.id) throw new Error('no column');
+  colCache.set(k, String(c.id)); return String(c.id);
+}
+const HOTK = 'docket-hot', hotSelf = new Set();
+let notifyKind = 'c';
+function hotCheck(list) {
+  let prev = null; try { prev = JSON.parse(localStorage.getItem(HOTK) || 'null'); } catch (e) {}
+  const now = Object.assign({}, prev || {}); list.forEach(a => { now[a.key] = a.hot ? 1 : 0; });
+  if (prev && window.ss && window.ss.notify) {
+    const fresh = list.filter(a => a.hot && a.open && !prev[a.key] && !hotSelf.has(a.key));
+    if (fresh.length) {
+      notifyKind = 'hot';
+      try { if (fresh.length === 1) window.ss.notify('Hot change: ' + fresh[0].title, fresh[0].sheet + (fresh[0].status ? ' · ' + fresh[0].status : '')); else window.ss.notify(fresh.length + ' hot changes', fresh.slice(0, 3).map(a => a.title).join(', ') + (fresh.length > 3 ? ' and more' : '')); } catch (e) {}
+    }
+  }
+  hotSelf.clear();
+  try { localStorage.setItem(HOTK, JSON.stringify(now)); } catch (e) {}
+}
+async function toggleHot(a, quiet) {
+  const next = !a.hot; a.hot = next; hotSelf.add(a.key);
+  try { const o = JSON.parse(localStorage.getItem(HOTK) || '{}'); o[a.key] = next ? 1 : 0; localStorage.setItem(HOTK, JSON.stringify(o)); } catch (e) {}
+  view === 'assets' ? renderAssets() : renderMain();
+  try {
+    const cid = await colIdFor(a.sid, 'Hot change');
+    await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
+    if (!quiet) toast(a.title + (next ? ' flagged as a hot change' : ' hot change cleared'), 'Undo', () => { $('toast').hidden = true; toggleHot(a, true); }, 8000);
+  } catch (e) {
+    a.hot = !next; view === 'assets' ? renderAssets() : renderMain();
+    toast('Couldn’t change Hot change. ' + (e && e.code ? writeError(e) : 'You may not have edit access to this sheet.'), null, null, 7000);
+  }
+}
 const statusCols = new Map();
 async function statusColId(sid) {
   if (statusCols.has(sid)) return statusCols.get(sid);
@@ -1159,6 +1251,7 @@ async function loadAssets(silent) {
   assets.diag = diag;
   assets.list = out; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
   assets.state = out.length || !fails ? 'ok' : 'err';
+  if (!fails && !sampled) hotCheck(out);
   renderSide(); if (view === 'assets') renderAssets(); else if (view === 'dash') renderMain(); cacheSave();
 }
 const assetList = () => assets.list.slice().sort((a, b) => ((a.live || 0) - (b.live || 0)) || a.title.localeCompare(b.title));
@@ -1167,7 +1260,7 @@ function assetRow(a) {
   const open = assetOpen.has(a.key), late = a.open && a.live && dd(a.live) < 0;
   const meta = [a.channel, a.type, a.campaign].filter(Boolean).join(' · ') + (a.who.length ? ' · with ' + a.who.join(', ') : '');
   let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="toggle" data-k="${esc(a.key)}" aria-expanded="${open}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
-  if (open) h += `<div class="asx"><dl><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
+  if (open) h += `<div class="asx"><dl><dt>Hot change</dt><dd><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On. Click to clear' : 'Off. Click to flag'}</button></dd><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
   return h + '</div>';
 }
 function renderAssets() {
@@ -1204,6 +1297,7 @@ $('list').addEventListener('click', e => {
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); view === 'assets' ? renderAssets() : renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
   else if (k === 'reload') loadAssets();
+  else if (k === 'hot') { const x = assets.list.find(y => y.key === a.dataset.k); if (x) toggleHot(x); }
   else if (k === 'mkproof') openCreateProof(assets.list.find(x => x.key === a.dataset.k));
 });
 $('scrim').addEventListener('click', e => {
