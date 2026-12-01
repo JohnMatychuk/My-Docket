@@ -33,6 +33,22 @@
     proofCache.set(String(sid), { at: Date.now(), list });
     return list;
   }
+  async function proofIndex(sid) {
+    return (await proofsOfSheet(sid)).map(p => ({ name: p.name, version: Number(p.version) || 1, done: p.isCompleted === true }));
+  }
+  const progCache = new Map();
+  async function projectProgress(sid) {
+    const k = String(sid), c = progCache.get(k); if (c && Date.now() - c.at < 300000) return c.v;
+    await permalinkOf(sid);
+    const cols = (sheetMeta.get(k) || {}).columns || [];
+    const pc = cols.find(x => /^%\s*complete$/i.test(String(x.title || '').trim())); if (!pc) { progCache.set(k, { at: Date.now(), v: null }); return null; }
+    const r = await rest('GET', '/sheets/' + sid + '?columnIds=' + pc.id + '&pageSize=2000&page=1');
+    const rows = (r && r.rows) || [], parents = new Set(rows.map(x => x.parentId).filter(Boolean));
+    const leaves = rows.filter(x => !parents.has(x.id));
+    const vals = leaves.map(x => { const cell = (x.cells || []).find(z => z.columnId === pc.id); const v = cell && cell.value; return typeof v === 'number' ? Math.min(1, v) : 0; });
+    const v = vals.length ? { total: vals.length, done: vals.filter(x => x >= 1).length, avg: vals.reduce((p, q) => p + q, 0) / vals.length } : null;
+    progCache.set(k, { at: Date.now(), v }); return v;
+  }
   async function assetProofs(sid, title) {
     const nm = String(title || '').trim().toLowerCase(); if (!nm) return null;
     const hits = (await proofsOfSheet(sid)).filter(p => String(p.name || '').trim().toLowerCase() === nm); if (!hits.length) return null;
@@ -327,7 +343,7 @@
     const name = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ');
     return { email: u.email || '', name: name || nameFromEmail(u.email) };
   }
-  window.mcpShim = { assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
+  window.mcpShim = { proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
     saveFile: (url, name) => window.ss.saveFile(url, name),
     media: (url, name, key) => window.ss.media(url, name, key), mediaConvert: (id, key) => window.ss.mediaConvert(id, key), mediaOpen: id => window.ss.mediaOpen(id), onMediaProgress: cb => window.ss.onMediaProgress(cb) };
 })();

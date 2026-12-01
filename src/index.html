@@ -520,6 +520,84 @@ body{font-size:13px;letter-spacing:-.003em}
 .kc.done{opacity:.6;cursor:default}.pad2{padding:8px 4px;font-size:12px;color:var(--ink3)}
 .lane[data-tstatus="done"].drop,.lane[data-tstatus].drop{background:var(--sel)}
 .pg .bar{display:block;position:relative}.pg .bar i{position:absolute;left:0;top:0;bottom:0;margin:0}
+
+/* ---- v9.2 mockup match ---- */
+:root{--raise:#ffffff;--line2:#d9d9df;--s-prog:#c98a0b;--s-rev:#2e9d63;--s-chg:#d6453d;--accbg:rgba(0,136,171,.1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--raise:#1a1a1d;--line2:#33333a;--s-prog:#f0b429;--s-rev:#4cb782;--s-chg:#f2635b;--accbg:rgba(0,136,171,.16)}}
+:root[data-theme="dark"]{--raise:#1a1a1d;--line2:#33333a;--s-prog:#f0b429;--s-rev:#4cb782;--s-chg:#f2635b;--accbg:rgba(0,136,171,.16)}
+.nav .badge{background:var(--accent);color:var(--accent-ink);font-weight:500;line-height:16px}
+.nav .n{margin-left:auto;font-size:12px;color:var(--ink3)}
+.board{gap:10px;padding:14px 16px}
+.lane{width:248px;background:var(--side);border-radius:10px;padding:8px;gap:8px;max-height:100%}
+.lane.drop{outline:1.5px dashed var(--accent);outline-offset:-1.5px;background:var(--accbg)}
+.lh{height:26px;padding:0 4px;gap:8px;position:static;background:none}
+.lh .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh .c{margin-left:2px}
+.kc{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:10px;gap:8px}
+.kc:hover{border-color:var(--line2)}
+.kc .tag{height:20px;display:inline-flex;align-items:center;padding:0 7px;border-radius:5px;border:1px solid var(--line2);color:var(--ink2);font-size:11.5px}
+.kc .tag.hot,.tag.hot{border-color:transparent;background:var(--accbg);color:var(--accent)}
+.kc .ft{gap:8px;color:var(--ink2)}
+.kc .ft .i{width:14px;height:14px;color:var(--ink3)}
+.pf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
+.pf .i{width:14px;height:14px;color:inherit}
+.pf.warn{color:var(--s-prog)}.pf.bad{color:var(--s-chg)}.pf.ok{color:var(--s-rev)}
+.col:not(.wide)>.top h1{display:flex;align-items:center;gap:8px;overflow:visible;max-width:none}
+.crl{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);cursor:pointer;font-weight:400}.crl:hover{color:var(--ink)}
+#title .i{color:var(--ink3)}#title .crt{color:var(--ink2);font-weight:400}#title b{font-weight:500}
+.ib[disabled]{opacity:.35;cursor:default}
+/* detail */
+.doc{padding:30px 56px 0}
+.doc-in{max-width:700px;margin:0 auto;padding:0 0 60px}
+.h1{margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.h2{margin:22px 0 10px;font-size:13px;font-weight:500}
+.sub2{color:var(--ink3);margin-bottom:18px}
+.desc{color:var(--ink2);line-height:1.6;margin:0 0 6px}
+.pcard{border-radius:10px;background:var(--raise);margin-bottom:24px}
+.phead{gap:6px;padding:8px 10px}
+.phead .nm{font-weight:500;margin-right:6px}
+.vp{height:24px;padding:0 9px;border-radius:6px;color:var(--ink2);display:inline-flex;align-items:center;font-size:12.5px}
+.vp.on{background:var(--sel);color:var(--ink)}
+.pbody{display:flex;gap:16px;padding:14px}
+.vid{width:150px;height:266px;border-radius:8px;flex:none;border:0;background:linear-gradient(160deg,#2c6f9e,#1d4768);position:relative;display:flex;align-items:flex-end;justify-content:center;padding:10px;overflow:hidden;cursor:pointer}
+.vid .pl{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,255,255,.9);color:#1d4768;display:grid;place-items:center}
+.vid .pl .i{fill:#1d4768;stroke:none;width:18px;height:18px}
+.vid .lb{font-size:10.5px;color:#fff;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv{flex:1;min-width:0}
+.rrow{gap:10px;height:40px;border-bottom:1px solid var(--line);padding:0}
+.rrow .a{width:22px;height:22px;font-size:9.5px}
+.pill{height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:none;display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.pill.warn{color:var(--s-prog);border-color:var(--s-prog)}.pill.ok{color:var(--s-rev);border-color:var(--s-rev)}.pill.bad{color:var(--s-chg);border-color:var(--s-chg)}
+.pill .i{width:13px;height:13px}
+.rv .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn[disabled]{opacity:.45;cursor:default}
+.cm{display:block;margin:14px 0}
+.cm .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cm .a{width:22px;height:22px;font-size:9.5px}
+.cm .tx{border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:10px 12px}
+.props{width:300px;padding:16px}
+.pv{display:flex;align-items:center;gap:8px;min-height:30px;font-size:13px}
+.pv .pvn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv .av2+.av2{margin-left:-6px}
+.pv .tag{height:20px;display:inline-flex;align-items:center;padding:0 7px;border-radius:5px;border:1px solid var(--line2);background:none;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer}
+.pv.sel2 select{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;padding:0;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.pv3{display:flex;justify-content:space-between;gap:12px;min-height:30px;align-items:center;color:var(--ink2)}
+.pv3 b{font-weight:400;color:var(--ink);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keys2 div{margin:6px 0}
+
+.pvr{display:flex;align-items:center;gap:8px;min-height:30px;font-size:13px}
+.pvr .pvn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvr .av2+.av2{margin-left:-6px}
+.pvr .tag{height:20px;display:inline-flex;align-items:center;padding:0 7px;border-radius:5px;border:1px solid var(--line2);background:none;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer}
+.pvr .tag.hot{border-color:transparent;background:var(--accbg);color:var(--accent)}
+.pvr.sel2 select{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;padding:0;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.lh{height:auto;min-height:26px;align-items:flex-start;padding-top:3px}.lh .ln{white-space:normal}
+.lh .i{margin-top:1px}
+.fsel{position:relative;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--hover);border:1px solid var(--line);font-size:12px;gap:4px}
+.fsel em{font-style:normal;color:var(--ink3)}
+.fsel select{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12px;padding:0;outline:none;cursor:pointer;max-width:170px}
+.fsel.on{border-color:var(--accent)}
+.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
 </style>
 
 <div class="app">
@@ -744,6 +822,11 @@ const I16 = {
   inbox: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 9.5l1.6-5.2a1 1 0 0 1 1-.8h5.8a1 1 0 0 1 1 .8l1.6 5.2v2.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 9.5h3.2l.8 1.5h3l.8-1.5h3.2"/></svg>',
   tasks: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.8 8.2l1.6 1.6 2.9-3.2"/></svg>',
   box: '<svg class="i" viewBox="0 0 16 16"><path d="M8 2l5 2.8v5.4L8 13l-5-2.8V4.8zM3 4.8l5 2.8 5-2.8M8 7.6V13"/></svg>',
+  play: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 3.8v8.4l6.8-4.2z" fill="currentColor"/></svg>',
+  bell: '<svg class="i" viewBox="0 0 16 16"><path d="M4 11.5h8l-1-1.6V7a3 3 0 0 0-6 0v2.9zM6.8 13.3h2.4"/></svg>',
+  chevR: '<svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
+  chevU: '<svg class="i" viewBox="0 0 16 16"><path d="M3.5 10L8 5.5l4.5 4.5"/></svg>',
+  chevD: '<svg class="i" viewBox="0 0 16 16"><path d="M3.5 6L8 10.5 12.5 6"/></svg>',
   proof: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="8" rx="1.5"/><path d="M6.9 5.4l2.5 1.6-2.5 1.6zM5.5 13.5h5"/></svg>',
   folder: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 5a1 1 0 0 1 1-1h3l1.2 1.5h4.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>',
   list: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.1M2.5 8h.1M2.5 11.5h.1"/></svg>',
@@ -766,6 +849,21 @@ function stIcon(s) {
 }
 const initials = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const avs = (names, max) => (names || []).slice(0, max || 3).map(n => `<span class="av2" style="background:${colorFor(String(n))}" title="${esc(n)}">${esc(initials(n))}</span>`).join('');
+const proofIdx = new Map(); let proofIdxAt = 0;
+async function loadProofIdx() {
+  if (!mcpNS || !mcpNS.proofIndex || Date.now() - proofIdxAt < 60000) return; proofIdxAt = Date.now();
+  const sids = [...new Set(assets.list.map(a => a.sid))];
+  await Promise.all(sids.map(async sid => { try { (await mcpNS.proofIndex(sid)).forEach(p => { const k = sid + '|' + String(p.name).trim().toLowerCase(), c = proofIdx.get(k); if (!c || p.version > c.version) proofIdx.set(k, p); }); } catch (e) {} }));
+  if (isAssetView()) renderMain();
+}
+function proofPill(a) {
+  const p = proofIdx.get(a.sid + '|' + a.title.trim().toLowerCase()); if (!p) return '';
+  const nm = a.title.trim().toLowerCase(), pend = (proofsWait || []).filter(x => String(x.name).trim().toLowerCase() === nm && String(x.sid) === String(a.sid)).reduce((m, x) => Math.max(m, (x.pending || []).length), 0);
+  const mine = (proofsReview || []).some(x => String(x.name).trim().toLowerCase() === nm && String(x.sid) === String(a.sid));
+  let txt = 'v' + p.version, cls = '';
+  if (a.stage === 'changes') { txt += ', changes'; cls = 'bad'; } else if (p.done) { txt += ', approved'; cls = 'ok'; } else if (mine) { txt += ', your review'; cls = 'warn'; } else if (pend) { txt += ', ' + pend + ' pending'; cls = 'warn'; }
+  return `<span class="pf ${cls}">${I16.proof}${esc(txt)}</span>`;
+}
 const rowProofs = new Map();
 async function loadRowProof(a) {
   rowProofs.set(a.key, { state: 'loading' });
@@ -775,12 +873,29 @@ async function loadRowProof(a) {
     rowProofs.set(a.key, rec); if (ctxAsset() && ctxAsset().key === a.key) renderMain();
     if (info) {
       mcpNS.proofActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = x || []; }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
+      mcpNS.proofAttachments(a.sid, info.proof.id).then(async l => { const att = (l || []).find(isVid) || (l || [])[0]; if (!att) return; rec.media = { name: att.name || '' }; if (isImg(att)) { try { rec.media.img = att.url || await mcpNS.attachmentUrl(a.sid, att.id); } catch (e) {} } if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
       mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0] }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
     }
   } catch (e) { rowProofs.set(a.key, { state: 'ok', proof: null }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }
 }
 const meAv = () => `<span class="av2" style="background:var(--accent);color:var(--accent-ink)" title="${esc(ME.name || 'You')}">${esc(initials(ME.name || 'Me'))}</span>`;
 let tTab = 'open', pTab = 'open', aMode = 'board', tMode = 'list';
+let tFilt = { proj: '', health: '', due: '', who: '' };
+try { Object.assign(tFilt, JSON.parse(localStorage.getItem('docket-tfilt') || '{}') || {}); } catch (e) {}
+const tPass = t => {
+  if (tFilt.proj && t.sheet !== tFilt.proj) return false;
+  if (tFilt.health && (t.health || 'None') !== tFilt.health) return false;
+  if (tFilt.who && !(t.others || []).includes(tFilt.who)) return false;
+  if (tFilt.due) { const d = dd(t.due), b = d < 0 ? 'late' : d === 0 ? 'today' : d < 7 ? 'week' : 'later'; if (b !== tFilt.due) return false; }
+  return true;
+};
+function tasksFilterBar(base) {
+  const fb = $('fbar'); fb.hidden = false;
+  const projs = [...new Set(base.map(t => t.sheet))].sort(), people = [...new Set(base.flatMap(t => t.others || []))].sort();
+  const sel = (key, label, opts) => `<label class="fsel${tFilt[key] ? ' on' : ''}"><em>${label}</em><select data-f="${key}" aria-label="${label}"><option value="">Any</option>${opts.map(([v, n]) => `<option value="${esc(v)}"${tFilt[key] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  fb.innerHTML = sel('proj', 'Project', projs.map(p => [p, shortName(p)])) + sel('health', 'Health', [['Red', 'Off track'], ['Yellow', 'At risk'], ['Green', 'On track'], ['None', 'No health']]) + sel('due', 'Due', [['late', 'Overdue'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + sel('who', 'With', people.map(p => [p, p]))
+    + (Object.values(tFilt).some(Boolean) ? '<button class="fclear" type="button" data-f="clear">Clear</button>' : '');
+}
 try { tMode = localStorage.getItem('docket-tmode') || 'list'; } catch (e) {}
 try { aMode = localStorage.getItem('docket-amode') || 'board'; } catch (e) {}
 const isAssetView = () => view === 'assets' || view.startsWith('mp:') || view.startsWith('asset:');
@@ -808,7 +923,8 @@ function renderMain() {
   if (view !== 'tasks' && !view.startsWith('p:')) view = 'tasks';
   const open = openTasks();
   const q = query.trim().toLowerCase();
-  let pool = open.filter(t => inView(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
+  tasksFilterBar(open.filter(t => inView(t)));
+  let pool = open.filter(t => inView(t) && tPass(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
   const nLate = pool.filter(t => dd(t.due) < 0).length, nAll = pool.length;
   if (tTab === 'late') pool = pool.filter(t => dd(t.due) < 0);
   const groups = groupTasks(pool).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
@@ -857,7 +973,7 @@ function renderTaskBoard(groups) {
   const todo = groups.filter(g => pctOf(g.items[0]) <= 0), prog = groups.filter(g => pctOf(g.items[0]) > 0);
   const doneNow = tasks.filter(t => completed.has(t.key) && inView(t)).slice(0, 12);
   const lane = (key, name, icon, cards, extra) => `<section class="lane" data-tstatus="${key}" aria-label="${name}"><div class="lh">${icon}<span class="ln">${name}</span><span class="c">${cards.length}</span></div>${cards.map(taskCard).join('')}${extra || ''}</section>`;
-  const doneH = doneNow.map(t => `<article class="kc done"><div class="ttl">${esc(t.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(t.sheet)}"></i><span>${esc(shortName(t.sheet))}</span></div></article>`).join('') || '<div class="hint pad2">Drag a card here to complete it</div>';
+  const doneH = doneNow.map(t => `<article class="kc done"><div class="ttl">${esc(t.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(t.sheet)}"></i><span>${esc(shortName(t.sheet))}</span></div></article>`).join('') || '<div class="hint pad2">Drag a card here to complete it. In progress sets 50%, Not started sets 0%.</div>';
   $('list').innerHTML = `<div class="board">${lane('todo', 'Not started', stIcon('Not started'), todo)}${lane('prog', 'In progress', stIcon('Creative production in progress'), prog)}<section class="lane" data-tstatus="done" aria-label="Done"><div class="lh">${stIcon('Ad live')}<span class="ln">Done</span><span class="c">${doneNow.length}</span></div>${doneH}</section></div>`;
 }
 function taskRow(g) {
@@ -902,28 +1018,36 @@ function renderProofs() {
   setTop('Proofs', ''); setTabs([['all', 'Open', (proofsReview || []).length + (proofsWait || []).length]], 'all');
   $('list').innerHTML = '<div class="pgrid">' + proofCard('proofsReview', 'Awaiting your review', proofsReview, 'review') + proofCard('proofsWait', 'Waiting on others', proofsWait, 'wait') + '</div>';
 }
+const projProg = new Map();
+function loadProjProg(sid) {
+  if (!sid || projProg.has(sid) || !mcpNS || !mcpNS.projectProgress) return; projProg.set(sid, { state: 'loading' });
+  mcpNS.projectProgress(sid).then(v => { projProg.set(sid, { state: 'ok', v }); if (view === 'projects') renderProjects(); }, () => { projProg.set(sid, { state: 'ok', v: null }); if (view === 'projects') renderProjects(); });
+}
 function renderProjects() {
   setTop('Projects', ''); setTabs([['open', 'Open', '']], 'open');
   const by = new Map(); openTasks().forEach(t => { if (!by.has(t.sheet)) by.set(t.sheet, []); by.get(t.sheet).push(t); });
   if (!by.size) { $('list').innerHTML = loaded ? '<div class="empty"><b>No projects</b>No open tasks.</div>' : '<div class="skel"></div><div class="skel"></div>'; return; }
   const rows = [...by.entries()].map(([name, ts]) => {
     const worst = ts.some(t => t.health === 'Red') ? 'Red' : ts.some(t => t.health === 'Yellow') ? 'Yellow' : ts.some(t => t.health === 'Green') ? 'Green' : '';
-    const pm = {}; ts.forEach(t => { if (t.pm) pm[t.pm] = (pm[t.pm] || 0) + 1; });
-    const lead = Object.keys(pm).sort((a, b) => pm[b] - pm[a])[0] || '';
+    const ppl = {}; ts.forEach(t => (t.others || []).forEach(n => { ppl[n] = (ppl[n] || 0) + 1; }));
+    const people = Object.keys(ppl).sort((a, b) => ppl[b] - ppl[a]);
     const target = ts.reduce((m, t) => t.due > m ? t.due : m, ts[0].due);
-    const pcts = ts.map(t => pctOf(t)), avg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
-    const nA = assets.state === 'ok' ? assets.list.filter(a => a.open && name.toLowerCase().includes(a.sheet.toLowerCase().split(' ')[0] || '~')).length : 0;
-    return { name, ts, worst, lead, target, avg };
+    const sid = ts[0].sid; loadProjProg(sid);
+    return { name, ts, worst, people, target, sid };
   }).sort((a, b) => a.target - b.target);
   const hl = h => h === 'Red' ? ['Off track', 'var(--h-red)'] : h === 'Yellow' ? ['At risk', 'var(--h-yel)'] : h === 'Green' ? ['On track', 'var(--h-grn)'] : ['No health', 'var(--ink3)'];
   const buckets = [['Past target', x => dd(x.target) < 0], ['This month', x => dd(x.target) >= 0 && x.target.getMonth() === today.getMonth() && x.target.getFullYear() === today.getFullYear()], ['Later', x => true]];
-  const used = new Set(); let h = '<div class="phd"><span>Name</span><span>Health</span><span>Project manager</span><span>Target</span><span>Progress</span><span>Open</span></div>';
+  const used = new Set(); let h = '<div class="phd"><span>Name</span><span>Health</span><span>People</span><span>Target</span><span>Progress</span><span>Open</span></div>';
   buckets.forEach(([label, fn]) => {
     const part = rows.filter(x => !used.has(x.name) && fn(x)); if (!part.length) return; part.forEach(x => used.add(x.name));
     h += `<div class="grp">${label} <span class="c">${part.length}</span></div>`;
-    part.forEach(x => { const [ht, hc] = hl(x.worst); h += `<button class="prow" type="button" data-view="p:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc(shortName(x.name)[0] || '?')}</span><span><b>${esc(shortName(x.name))}</b><span class="s">${x.ts.length} open task${x.ts.length > 1 ? 's' : ''}</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${x.lead ? avs([x.lead], 1) + esc(x.lead) : ''}</span><span class="t3">${fmtShort(x.target)}</span><span class="pg"><span class="bar"><i style="width:${Math.round(x.avg * 100)}%"></i></span>${Math.round(x.avg * 100)}%</span><span class="t3">${x.ts.length}</span></button>`; });
+    part.forEach(x => {
+      const [ht, hc] = hl(x.worst), pg = (projProg.get(x.sid) || {}).v;
+      const prog = pg ? `<span class="bar"><i style="width:${Math.round(pg.avg * 100)}%"></i></span>${Math.round(pg.avg * 100)}%<span class="t3" title="${pg.done} of ${pg.total} tasks complete">${pg.done}/${pg.total}</span>` : '<span class="bar"><i style="width:0"></i></span><span class="t3">…</span>';
+      h += `<button class="prow" type="button" data-view="p:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc(shortName(x.name)[0] || '?')}</span><span><b>${esc(shortName(x.name))}</b><span class="s">${x.ts.length} open task${x.ts.length > 1 ? 's' : ''} for you</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${avs(x.people, 3)}</span><span class="t3">${fmtShort(x.target)}</span><span class="pg">${prog}</span><span class="t3">${x.ts.length}</span></button>`;
+    });
   });
-  h += '<div class="pfoot">Health shows the worst open task. Progress is the average % Complete of open tasks.</div>';
+  h += '<div class="pfoot">Health is the worst of your open tasks. Progress is the share of every task in the project sheet that is complete.</div>';
   $('list').innerHTML = h;
 }
 
@@ -1008,6 +1132,18 @@ async function writeItems(items, toDone) {
     const failed = p && typeof p === 'object' && (p.failed_items || p.failedItems);
     if (Array.isArray(failed) && failed.length) throw { code: 'tool_error', message: 'rejected' };
   }
+}
+async function setProgress(g, pct) {
+  const writable = g.items.filter(i => !i.locked);
+  if (!writable.length) { toast('This is a summary row. Its progress follows its subtasks.', null, null, 5000); return; }
+  const prev = writable.map(i => i.pctShown), prevNum = pctOf(writable[0]);
+  writable.forEach(i => { i.pctShown = Math.round(pct * 100) + '%'; }); renderMain();
+  try {
+    const bySheet = new Map(); writable.forEach(it => { if (!bySheet.has(it.sid)) bySheet.set(it.sid, []); bySheet.get(it.sid).push(it); });
+    for (const [sid, list] of bySheet) await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(sid), rows: list.map(it => ({ id: it.rid, cells: [{ columnId: it.cid, value: pct }] })) } }, { cache: false });
+    toast(g.title + ': ' + Math.round(pct * 100) + '% complete', 'Undo', () => { $('toast').hidden = true; setProgress(g, prevNum); }, 6000);
+    mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
+  } catch (err) { writable.forEach((i, n) => { i.pctShown = prev[n]; }); renderMain(); toast(writeError(err), null, null, 8000); }
 }
 async function complete(items, title) {
   const writable = items.filter(i => !i.locked);
@@ -1510,7 +1646,7 @@ async function loadAssets(silent) {
   assets.list = out; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
   assets.state = out.length || !fails ? 'ok' : 'err';
   if (!fails && !sampled) hotCheck(out);
-  renderSide(); if (isAssetView()) renderMain(); cacheSave();
+  renderSide(); if (isAssetView()) renderMain(); cacheSave(); loadProofIdx();
 }
 const assetList = () => assets.list.slice().sort((a, b) => ((a.live || 0) - (b.live || 0)) || a.title.localeCompare(b.title));
 const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
@@ -1528,7 +1664,7 @@ function assetPool(q) {
 }
 function assetCard(a) {
   const late = a.open && a.live && dd(a.live) < 0, pr = '';
-  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+Media Plan.*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span></div></article>`;
+  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+Media Plan.*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
 }
 function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
@@ -1541,17 +1677,19 @@ function renderAssets() {
   const all = assetPool(q);
   const nOpen = all.filter(a => a.open).length, nDone = all.filter(a => a.stage === 'done').length;
   const fb = $('fbar'); fb.hidden = false;
-  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+Media Plan.*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? 'Drag a card to change Production Status' : ''}</span>`;
+  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+Media Plan.*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
+  const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
+  setTabs([['open', 'Open', all.filter(a => !DONEISH.includes(a.status)).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
   if (aMode === 'board') {
     const parked = all.filter(a => PARKED.includes(a.status) || (a.status && !STATUSES.includes(a.status))).length;
     if (parked) fb.querySelector('.hint').insertAdjacentHTML('afterbegin', `Hidden: ${parked} on hold, paused or carryover &nbsp; `);
-    const by = st => all.filter(a => (a.status || STATUSES[0]) === st || (st === STATUSES[0] && !a.status));
+    const shown = aTab === 'all' ? all : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all.filter(a => !DONEISH.includes(a.status));
+    const by = st => shown.filter(a => (a.status || STATUSES[0]) === st || (st === STATUSES[0] && !a.status));
     let h = '<div class="board">';
-    LANES.forEach(st => { const cs = by(st); h += `<section class="lane" data-status="${esc(st)}" aria-label="${esc(st)}"><div class="lh">${stIcon(st)}<span class="ln">${esc(st)}</span><span class="c">${cs.length}</span></div>${cs.map(assetCard).join('')}</section>`; });
+    LANES.filter(st => aTab === 'all' || (aTab === 'done') === DONEISH.includes(st)).forEach(st => { const cs = by(st); h += `<section class="lane" data-status="${esc(st)}" aria-label="${esc(st)}"><div class="lh">${stIcon(st)}<span class="ln">${esc(st)}</span><span class="c">${cs.length}</span></div>${cs.map(assetCard).join('')}</section>`; });
     $('list').innerHTML = h + '</div>';
     return;
   }
-  setTabs([['open', 'Open', nOpen], ['done', 'Approved or live', nDone], ['all', 'All', all.length]], aTab);
   const pool = aTab === 'open' ? all.filter(a => a.open) : aTab === 'done' ? all.filter(a => a.stage === 'done') : all;
   let h = '';
   if (assets.sampled) h += '<div class="notice"><span>One of the media plans is too big to load fully, so some rows may be missing.</span></div>';
@@ -1563,12 +1701,24 @@ function renderAssets() {
   });
   $('list').innerHTML = h;
 }
+const crumbNav = a => { const pool = assetPool('').slice(); const i = pool.findIndex(x => x.key === a.key); return [pool[i - 1], pool[i + 1]]; };
+async function nudgeRow(a) {
+  const rp = rowProofs.get(a.key); if (!rp || !rp.proof) return;
+  const pend = pendingReviewers({ actions: rp.actions || [] }); if (!pend.length) { toast('No one is pending on this proof.', null, null, 4000); return; }
+  if (!window.confirm('Send a reminder to ' + pend.map(u => (u.name ? u.name + ' <' + u.email + '>' : u.email)).join(', ') + '?')) return;
+  const orig = rp.proof.original_id || rp.proof.id;
+  try {
+    await mcpNS.proofRequest(rp.sid, orig, { emails: pend.map(u => u.email), subject: 'Reminder: please review ' + rp.name, message: 'Quick reminder to review this proof when you get a chance. Thanks!', ccMe: false });
+    toast('Reminder sent to ' + pend.length + (pend.length > 1 ? ' reviewers' : ' reviewer'));
+  } catch (err) { toast('Couldn’t send the reminder: ' + apiMsg(err), null, null, 9000); }
+}
 function renderAssetDetail() {
   const a = ctxAsset(); $('list').className = 'split-host';
   if (!a) { if (assets.state === 'ok') { view = 'assets'; renderMain(); } else { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div>'; } return; }
-  setTop(a.title, a.sheet.replace(/\s+Media Plan.*$/i, ''));
-  $('tabs').innerHTML = `<button class="tab" type="button" data-t="back">${I16.back} Assets</button>`;
-  $('topx').innerHTML = `<a class="btn" href="${esc(a.url || '#')}" target="_blank" rel="noopener" ${a.url ? '' : 'hidden'}>${I16.ext}Open in Smartsheet</a>`;
+  const sn = a.sheet.replace(/\s+Media Plan.*$/i, '');
+  $('title').innerHTML = `<a class="crl" data-crumb="assets">${I16.box}Assets</a>${I16.chevR}<span class="crt">${esc(sn)}</span>${I16.chevR}<b>${esc(a.title)}</b>`; $('sub').textContent = ''; $('tabs').innerHTML = '';
+  const [pv_, nx_] = crumbNav(a);
+  $('topx').innerHTML = `<button class="ib" type="button" data-nav="${pv_ ? esc(pv_.key) : ''}" ${pv_ ? '' : 'disabled'} aria-label="Previous asset">${I16.chevU}</button><button class="ib" type="button" data-nav="${nx_ ? esc(nx_.key) : ''}" ${nx_ ? '' : 'disabled'} aria-label="Next asset">${I16.chevD}</button>${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${I16.ext}Open in Smartsheet</a>` : ''}`;
   const rp = rowProofs.get(a.key);
   if (!rp && mcpNS && mcpNS.assetProofs) loadRowProof(a);
   const names = new Set(rp && rp.proof ? [rp.proof.name] : []);
@@ -1579,20 +1729,35 @@ function renderAssetDetail() {
   const desc = a.det.filter(([k]) => k !== 'Asset').map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
   let proofH = '';
   if (!rp || rp.state === 'loading') proofH = '<div class="pcard"><div class="pbody"><div class="small">Checking for a proof…</div></div></div>';
-  else if (rp.proof) { const pr = rp.proof, pend = (rp.actions || []).slice().reverse().filter((x, i, arr) => x.user && arr.findIndex(y => y.user && (y.user.email || y.user.name) === (x.user.email || x.user.name)) === i);
-    proofH = `<div class="pcard"><div class="phead"><span class="nm">${esc(pr.name)}</span><span class="small">v${esc(pr.version || 1)}${rp.versions > 1 ? ' · ' + rp.versions + ' versions' : ''}</span>${pr.is_completed ? '<span class="pill">Completed</span>' : ''}<span class="grow"></span><button class="btn pri" type="button" data-a="openproof" data-k="${esc(a.key)}">${I16.ext}Open proof</button></div><div class="pbody"><div class="rv"><div class="small" style="margin-bottom:6px">Reviewers</div>${pend.length ? pend.map(x => { const st = String(x.actionStatus || '').toUpperCase(), nm = x.user.name || x.user.email; return `<div class="rrow"><span class="a" style="background:${colorFor(nm)}">${esc(initials(nm))}</span>${esc(nm)}<span class="grow"></span><span class="pill${st === 'PENDING' ? ' warn' : ''}">${st === 'PENDING' ? 'Pending' : st === 'APPROVED' ? 'Approved' : esc(st.charAt(0) + st.slice(1).toLowerCase())}</span></div>`; }).join('') : (rp.actions ? '<div class="small">No one has been asked to review yet.</div>' : '<div class="small">Loading reviewers…</div>')}<div class="small" style="margin-top:10px">Open the proof to play it, comment, invite people, nudge pending reviewers or upload a new version.</div></div></div></div>`; }
+  else if (rp.proof) {
+    const pr = rp.proof, nver = Math.max(rp.versions || 1, Number(pr.version) || 1);
+    const acts = (rp.actions || []).slice().reverse().filter((x, i, arr) => x.user && arr.findIndex(y => y.user && (y.user.email || y.user.name) === (x.user.email || x.user.name)) === i);
+    const pend = pendingReviewers({ actions: rp.actions || [] });
+    const pills = Array.from({ length: Math.min(nver, 8) }, (_, i) => `<span class="vp${i + 1 === nver ? ' on' : ''}">v${i + 1}</span>`).join('');
+    const pillOf = st => st === 'PENDING' ? ['warn', 'Pending', '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M8 8V5.3"/></svg>'] : st === 'APPROVED' ? ['ok', 'Approved', '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M5.6 8.2l1.7 1.7 3-3.2"/></svg>'] : ['bad', ACT_LABEL[st] || st, '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg>'];
+    const med = rp.media; const poster = med && med.img ? `style="background-image:url('${esc(med.img)}');background-size:cover;background-position:center"` : '';
+    proofH = `<div class="pcard"><div class="phead"><span class="nm">${esc(pr.name)}</span>${pills}<span class="grow"></span><button class="btn" type="button" data-a="newver" data-k="${esc(a.key)}">New version</button><button class="btn" type="button" data-a="openproof" data-k="${esc(a.key)}">${I16.ext}Open</button></div>
+      <div class="pbody"><button class="vid" type="button" data-a="openproof" data-k="${esc(a.key)}" ${poster} aria-label="Open proof"><span class="pl">${I16.play}</span>${med && med.name ? `<span class="lb">${esc(med.name)}</span>` : ''}</button>
+      <div class="rv"><div class="small" style="margin-bottom:4px">Reviewers</div>
+      ${acts.length ? acts.map(x => { const st = String(x.actionStatus || '').toUpperCase(), nm = x.user.name || x.user.email, p = pillOf(st); return `<div class="rrow"><span class="a" style="background:${colorFor(nm)}">${esc(initials(nm))}</span>${esc(nm)}<span class="grow"></span><span class="pill ${p[0]}">${p[2]}${esc(p[1])}</span></div>`; }).join('') : `<div class="small" style="padding:8px 0">${rp.actions ? 'No one has been asked to review yet.' : 'Loading reviewers…'}</div>`}
+      <div class="acts"><button class="btn pri" type="button" data-a="nudge" data-k="${esc(a.key)}" ${pend.length ? '' : 'disabled'}>${I16.bell}Nudge ${pend.length} pending</button><button class="btn" type="button" data-a="openproof" data-k="${esc(a.key)}">${I16.plus}Invite</button></div>
+      <div class="small" style="margin-top:10px">Nudge re-sends the review request to pending reviewers only. Approved reviewers are skipped.</div></div></div></div>`;
+  }
   else proofH = `<div class="pcard"><div class="pbody"><div class="rv"><div class="small">No proof on this row yet.</div><div class="acts" style="margin-top:8px"><button class="btn pri" type="button" data-a="mkproof" data-k="${esc(a.key)}">${I16.plus}Create proof</button><span class="small">or drop a file on the asset in the list</span></div></div></div></div>`;
-  const act = cms.slice(0, 6).map(({ c, did }) => `<div class="cm"><div class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</div><div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('')
-    + (cms.length ? `<div style="margin-top:4px"><button class="btn" type="button" data-a="inboxgo" data-did="${esc(cms[0].did)}">Reply in Inbox</button></div>` : '<div class="small">No comments yet.</div>');
-  const pv = (k, v) => v ? `<div class="pv2"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
+  const act = cms.slice(0, 6).map(({ c }) => `<div class="cm"><div class="h"><span class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</span><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div>`).join('')
+    + (cms.length && cms.find(x => x.did) ? `<div style="margin-top:8px"><button class="btn" type="button" data-a="inboxgo" data-did="${esc(cms.find(x => x.did).did)}">Reply in Inbox</button></div>` : '') || '';
+  const pvr = (k, v) => v ? `<div class="pv3"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
   const stOpts = STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]);
-  $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h2 class="rt">${esc(a.title)}</h2><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h3 class="h3">Proof</h3>${proofH}<h3 class="h3">Activity</h3>${act}</div></div>
-    <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:6px">Properties</div>
-      <div class="pv2 sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></div>
-      <div class="pv2"><span>Hot change</span><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On' : 'Off'}</button><kbd>H</kbd></div>
-      <div class="lab">Assigned to</div><div class="pv2">${meAv()}${avs(a.who, 3)}<b style="margin-left:6px">${esc([ME.name || 'You'].concat(a.who).join(', '))}</b><span class="soon">Soon</span></div>
-      <div class="lab">From the media plan</div>${pv('Channel', a.channel)}${pv('Asset type', a.type)}${pv('Campaign', a.campaign)}${pv('Live/Send date', a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '')}
-      <div class="keys2"><kbd>S</kbd> Status <kbd>H</kbd> Hot change<br><kbd>P</kbd> Create proof <kbd>O</kbd> Open<br><kbd>N</kbd> Nudge <kbd>Esc</kbd> Back</div></aside></div>`;
+  const skip = new Set(['Asset', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date']);
+  const extra = a.det.filter(([k]) => !skip.has(k)).slice(0, 8).map(([k, v]) => pvr(k, String(v).replace(/\s+/g, ' ').slice(0, 60))).join('');
+  $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h1 class="h1">${esc(a.title)}</h1><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}, ${esc(sn)}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h2 class="h2">Proof</h2>${proofH}<h2 class="h2">Activity</h2>${act || '<div class="small">No comments yet.</div>'}</div></div>
+    <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:2px">Properties</div>
+      <label class="pvr sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></label>
+      <div class="lab">Assigned to</div><div class="pvr">${meAv()}${avs(a.who, 3)}<span class="pvn">${esc([ME.name || 'You'].concat(a.who).join(', '))}</span><span class="soon">Soon</span></div>
+      <div class="pvr">${I16.cal}<span class="pvn">${a.live ? (a.stage === 'done' ? 'Live ' : '') + esc(a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : 'No date'}</span><span class="soon">Soon</span></div>
+      <div class="lab">Hot change</div><div class="pvr"><button class="tag${a.hot ? ' hot' : ''}" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'Yes' : 'No'}</button><span class="grow"></span><kbd>H</kbd></div>
+      <div class="lab">From the media plan</div>${pvr('Channel', a.channel)}${pvr('Asset type', a.type)}${pvr('Campaign', a.campaign)}${extra}
+      <div class="keys2"><div><kbd>S</kbd>Status <kbd>P</kbd>Create proof</div><div><kbd>N</kbd>Nudge reviewers <kbd>O</kbd>Open</div></div></aside></div>`;
 }
 function assetsDashCard() {
   if (assets.state !== 'ok') return `<section class="card s12 pad" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">from the media plans</span></h3><div class="muted">${assets.state === 'err' ? 'Couldn’t load the media plans.' : 'Loading…'}</div></section>`;
@@ -1608,7 +1773,11 @@ $('tabs').addEventListener('click', e => {
   renderMain();
 });
 $('wsSearch').addEventListener('click', () => openK());
+$('fbar').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.f; if (!k || !(k in tFilt)) return; tFilt[k] = e.target.value; try { localStorage.setItem('docket-tfilt', JSON.stringify(tFilt)); } catch (x) {} renderMain(); });
+$('fbar').addEventListener('click', e => { if (e.target.dataset && e.target.dataset.f === 'clear') { tFilt = { proj: '', health: '', due: '', who: '' }; try { localStorage.removeItem('docket-tfilt'); } catch (x) {} renderMain(); } });
+$('title').addEventListener('click', e => { if (e.target.closest('[data-crumb]')) { view = 'assets'; render(); } });
 $('topx').addEventListener('click', e => {
+  const nv = e.target.closest('[data-nav]'); if (nv) { if (nv.dataset.nav) { view = 'asset:' + nv.dataset.nav; render(); $('list').scrollTop = 0; } return; }
   const b = e.target.closest('[data-a="mode"]'); if (!b) return;
   if (isAssetView()) { aMode = b.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (x) {} }
   else { tMode = b.dataset.mode; try { localStorage.setItem('docket-tmode', tMode); } catch (x) {} }
@@ -1620,14 +1789,16 @@ $('list').addEventListener('dragover', e => { const l = e.target.closest && e.ta
 $('list').addEventListener('drop', e => {
   const l = e.target.closest && e.target.closest('.lane'); if (!l || !dragged) return; e.preventDefault();
   l.classList.remove('drop');
-  if (dragged.startsWith('T:')) { const gid = dragged.slice(2), g = groupTasks(openTasks()).find(x => x.id === gid), to = l.dataset.tstatus; if (g && to === 'done') complete(g.items, g.title); else if (g && to) toast('Progress comes from % Complete in Smartsheet. Drag to Done to complete a task.', null, null, 5000); return; }
+  if (dragged.startsWith('T:')) { const gid = dragged.slice(2), g = groupTasks(openTasks()).find(x => x.id === gid), to = l.dataset.tstatus; if (g && to === 'done') complete(g.items, g.title); else if (g && to === 'prog') { if (pctOf(g.items[0]) <= 0 || pctOf(g.items[0]) >= 1) setProgress(g, 0.5); } else if (g && to === 'todo') { if (pctOf(g.items[0]) > 0) setProgress(g, 0); } return; }
   const a = assets.list.find(x => x.key === dragged); if (a && l.dataset.status && l.dataset.status !== a.status) setStatus_(a, l.dataset.status);
 });
 $('list').addEventListener('change', e => { const sel_ = e.target.closest && e.target.closest('select[data-a="status"]'); if (!sel_) return; const a = assets.list.find(x => x.key === sel_.dataset.k); if (a) setStatus_(a, sel_.value); });
-$('list').addEventListener('click', e => {
+$('list').addEventListener('click', async e => {
   const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
+  else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
+  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; try { await mcpNS.addVersion(rp.sid, rp.proof.original_id || rp.proof.id, fl.path); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
@@ -1683,6 +1854,7 @@ document.addEventListener('keydown', e => {
     if (kk === 'o') { e.preventDefault(); if (A.url) window.open(A.url, '_blank'); return; }
     if (kk === 'n') { e.preventDefault(); nudgeAsset(A); return; }
     if (e.key === 'Escape') { view = 'assets'; render(); return; }
+    if (kk === 'j' || kk === 'k') { const [pp, nn] = crumbNav(A), t = kk === 'j' ? nn : pp; if (t) { e.preventDefault(); view = 'asset:' + t.key; render(); } return; }
   }
   if (view === 'comments') {
     const x = inboxThreads().find(y => String(y.d.id) === sel);
