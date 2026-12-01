@@ -350,7 +350,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .col:not(.wide) .ibtabs{margin-top:12px}
 .grp{background:var(--side);margin:0;padding:0 16px;height:34px;align-items:center;font-size:13px;font-weight:500;border-bottom:1px solid var(--line)}
 .grp:first-child{padding-top:0}
-.task{grid-template-columns:16px 18px minmax(0,1fr) auto;height:38px;padding:0 16px;margin:0;gap:10px;align-items:center}
+.task{height:38px;padding:0 16px;margin:0;gap:10px;align-items:center}
 .task.sel{box-shadow:inset 2px 0 0 var(--accent)}
 .task .body{display:flex;align-items:center;gap:12px;min-width:0}
 .task .title{flex:1;min-width:0;flex-wrap:nowrap;font-size:13px;font-weight:450;white-space:nowrap}
@@ -372,16 +372,147 @@ body{font-size:13px;letter-spacing:-.003em}
 .as .asx .chip{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}.as .asx .chip:hover{background:var(--hover)}
 .hexin{width:72px;font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
 .hexin:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---- v9 structure ---- */
+.main{padding:0;display:flex;flex-direction:column;min-height:0}
+.col:not(.wide){display:flex;flex-direction:column;flex:1;min-height:0;height:100%}
+.col:not(.wide)>.top{flex:none;gap:12px}
+.crumb{display:flex;align-items:baseline;gap:10px;min-width:0}
+.crumb h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.grow{flex:1}
+#list{flex:1;min-height:0;overflow:auto}
+#list.pad{padding:0}
+#list.split-host,#list.board-host{overflow:hidden;display:flex}
+.tabs{display:flex;gap:2px}
+.tab{background:none;border:0;font:inherit;font-size:13px;color:var(--ink2);padding:4px 10px;border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab[aria-current="true"],.tab.on{background:var(--sel);color:var(--ink);font-weight:500}
+.tab .tn{color:var(--ink3);font-size:12px}
+.topx{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--ink3);padding:4px 8px;cursor:pointer;display:inline-flex}
+.seg button[aria-pressed="true"]{background:var(--sel);color:var(--ink)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn kbd,.keys2 kbd,.pv2 kbd{font:inherit;font-size:11px;color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:2px}
+.btn.pri kbd{color:inherit;border-color:rgba(255,255,255,.4)}
+.ws{display:flex;align-items:center;gap:8px;padding:4px 8px 10px;font-size:13px}
+.ws b{font-weight:500;flex:1}
+.lg{width:20px;height:20px;border-radius:5px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:11px;font-weight:600}
+.ib{background:none;border:0;color:var(--ink3);cursor:pointer;display:inline-flex;padding:4px;border-radius:5px}
+.ib:hover{background:var(--hover);color:var(--ink)}
+.nav .i{color:var(--ink3)}
+.nav[aria-current="true"]{background:var(--sel)}
+.nav .badge{margin-left:auto;font-size:11px;color:var(--ink2);background:var(--sel);border-radius:9px;padding:0 6px}
+.fbar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);flex:none}
+.fbar[hidden]{display:none}
+.fbar .chip,.fbar .chip em{font-size:12px}
+.fbar .chip em{font-style:normal;color:var(--ink3);margin-right:4px}
+.fbar .hint{font-size:12px;color:var(--ink3)}
+/* tasks */
+.task{display:grid;grid-template-columns:16px 18px 44px minmax(0,1fr) 150px 56px 64px}
+.task.child{grid-template-columns:16px 18px 44px minmax(0,1fr) 150px 56px 64px;padding-left:16px}
+.task .body{display:contents}
+.task .rid{color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.task .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.task .proj{display:flex;flex-direction:row;align-items:center;gap:6px;color:var(--ink2);overflow:hidden;white-space:nowrap;max-width:none}
+.task .due{font-size:12px;color:var(--ink2);text-align:right;white-space:nowrap}
+.task .due.late{color:#e5484d}
+.avs{display:flex}
+.av2{width:20px;height:20px;border-radius:50%;color:#fff;font-size:9px;font-weight:600;display:grid;place-items:center;margin-left:-5px;border:2px solid var(--bg)}
+.avs .av2:first-child,.t1 .av2:first-child{margin-left:0}
+/* proofs + projects */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:12px 16px}
+.phd,.prow{display:grid;grid-template-columns:minmax(0,1fr) 90px 140px 100px 140px;gap:12px;align-items:center;padding:0 16px}
+.phd{height:30px;font-size:12px;color:var(--ink3);border-bottom:1px solid var(--line)}
+.prow{height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.prow:hover{background:var(--hover)}
+.prow .nm{display:flex;align-items:center;gap:8px;font-weight:500;min-width:0}
+.sq{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.hl{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.pg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.pg .bar{flex:1;height:4px;background:var(--sel);border-radius:2px;overflow:hidden}
+.pg .bar i{display:block;height:100%;background:var(--accent)}
+.pfoot{padding:12px 16px;font-size:12px;color:var(--ink3)}
+/* split / inbox */
+.split{display:flex;flex:1;min-width:0;min-height:0;width:100%}
+.sl{width:380px;flex:none;border-right:1px solid var(--line);overflow:auto}
+.sr{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.item{display:flex;gap:10px;padding:10px 16px 10px 22px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.item:hover{background:var(--hover)}
+.item.sel{background:var(--sel)}
+.item .u{position:absolute;left:9px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.item.read .l1 b,.item.read .l2{font-weight:400;color:var(--ink2)}
+.item .tx{min-width:0;flex:1}
+.l1{display:flex;justify-content:space-between;gap:8px}
+.l1 b{font-weight:500}.l1 .t{color:var(--ink3);font-size:12px}
+.l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3{color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.a{width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;flex:none}
+.rhead{display:flex;align-items:center;gap:8px;padding:0 16px;height:44px;border-bottom:1px solid var(--line);flex:none}
+.rbody{overflow:auto;flex:1}
+.rin{max-width:720px;padding:20px 24px 60px}
+.rt{font-size:18px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.sub2{display:flex;gap:8px;align-items:center;color:var(--ink3);font-size:12px;margin-bottom:14px;flex-wrap:wrap}
+.sub2 .tag{border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+.sub2 .tag.n{color:var(--accent);border-color:var(--accent)}
+.cm{display:flex;gap:10px;margin:14px 0}
+.cm .bx{flex:1;min-width:0}
+.cm .h{display:flex;gap:8px;align-items:baseline}
+.cm .tx{margin-top:2px;white-space:pre-wrap;word-break:break-word}
+.comp{display:flex;gap:8px;align-items:flex-end;margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.comp textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;resize:none;outline:none}
+.pcm{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px}
+.th{width:56px;height:36px;border-radius:5px;background:linear-gradient(135deg,var(--accent),var(--sel))}
+.lock{color:var(--ink3);font-size:12px;margin-top:16px}
+/* board */
+.board{display:flex;gap:12px;padding:12px 16px;overflow:auto;flex:1;align-items:flex-start;height:100%}
+.lane{width:272px;flex:none;display:flex;flex-direction:column;gap:8px;border-radius:8px;padding:2px;max-height:100%;overflow:auto}
+.lane.drop{background:var(--sel);outline:1.5px dashed var(--accent)}
+.lh{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-weight:500;position:sticky;top:0;background:var(--bg)}
+.lh .c{color:var(--ink3);font-weight:400}
+.kc{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:grab;display:flex;flex-direction:column;gap:6px}
+.kc:hover{border-color:var(--ink3)}
+.kc.drag{opacity:.4}
+.kc .t1{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
+.kc .ttl{font-weight:500;line-height:1.35}
+.kc .meta{display:flex;gap:6px;flex-wrap:wrap}
+.kc .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink2)}
+.tag.hot{color:#e5484d;border-color:#e5484d55}
+.kc .ft{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.kc .late{color:#e5484d}
+/* detail */
+.doc{flex:1;min-width:0;overflow:auto}
+.doc-in{max-width:720px;padding:20px 24px 60px}
+.desc{color:var(--ink2);line-height:1.55}.desc b{color:var(--ink);font-weight:500}
+.h3{font-size:13px;font-weight:600;margin:22px 0 8px}
+.pcard{border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.phead{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.pbody{padding:12px}
+.rrow{display:flex;align-items:center;gap:8px;padding:4px 0}
+.rrow .a{width:22px;height:22px;font-size:9px}
+.pill{font-size:11px;border-radius:9px;padding:1px 8px;background:var(--sel);color:var(--ink2)}
+.pill.warn{color:#d9922b}
+.props{width:300px;flex:none;border-left:1px solid var(--line);padding:16px;overflow:auto}
+.pv2{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px}
+.pv2 span:first-child{color:var(--ink3);width:92px;flex:none}
+.pv2 b{font-weight:450}
+.pv2 select{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:12.5px}
+.lab{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.soon{font-size:10px;color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:auto}
+.keys2{margin-top:18px;font-size:12px;color:var(--ink3);line-height:2}
+.av2{flex:none}.pv2 select{min-width:0;width:100%}.props .pv2.sel2{padding-right:0}.pcard .acts{display:flex;gap:10px;align-items:center}
 </style>
 
 <div class="app">
   <aside class="side" aria-label="Views">
-    <div class="brand">
-      <svg viewBox="0 0 216 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Milan Laser"><path fill="currentColor" d="M108,5.4C51.33,5.4,5.4,51.33,5.4,108s45.93,102.6,102.6,102.6,102.6-45.93,102.6-102.6S164.67,5.4,108,5.4Zm54.65,150.48h-9.69c-1.34,0-2.53-1.04-2.83-2.09l-11.02-66.6h-.45l-26.82,68.54c-.3,.89-1.19,1.64-2.54,1.64h-2.68c-1.19,0-2.24-.74-2.54-1.64l-26.97-68.54h-.59l-10.73,66.6c-.15,1.04-1.49,2.09-2.68,2.09h-9.69c-2.09,0-3.13-1.34-2.83-3.43l18.48-100.12c.29-1.19,1.49-2.24,2.68-2.24h2.38c.9,0,2.24,.74,2.54,1.64l31.14,76.13h.6l30.99-76.13c.3-.89,1.49-1.64,2.53-1.64h2.39c1.19,0,2.38,1.04,2.68,2.24l18.33,100.12c.44,2.08-.6,3.43-2.68,3.43Z"/></svg>
-      My Docket
-    </div>
+    <div class="ws"><span class="lg">M</span><b>Milan Laser</b><button class="ib" id="wsSearch" type="button" title="Search and commands (Cmd K)" aria-label="Search and commands"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3 3"/></svg></button></div>
     <div id="views"></div>
-    <div class="sec" id="projHead">Projects</div>
+    <div class="sec" id="projHead">Media plans</div>
     <div id="projects"></div>
     <div class="grow"></div>
     <div class="foot">
@@ -392,15 +523,17 @@ body{font-size:13px;letter-spacing:-.003em}
       <a id="discLink" href="#" hidden>Disconnect Smartsheet</a>
       <a id="updLink" href="#" hidden><span id="verTxt">Check for updates</span></a>
       <div class="sw" id="sw"><span>Accent</span></div>
-      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> details<br><kbd>/</kbd> filter &nbsp; <kbd>1</kbd>–<kbd>6</kbd> views<br><kbd>⌘</kbd><kbd>K</kbd> search everything</div>
+      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> open<br><kbd>G</kbd> then <kbd>I</kbd> <kbd>T</kbd> <kbd>A</kbd> <kbd>P</kbd> go to<br><kbd>⌘</kbd><kbd>K</kbd> commands</div>
     </div>
   </aside>
   <main class="main">
     <div class="col" id="col">
       <div class="top" id="top">
-        <div><h1 id="title">Today</h1><div class="subtitle" id="sub"></div></div>
+        <div class="crumb"><h1 id="title">My tasks</h1><div class="subtitle" id="sub"></div></div>
+        <div class="tabs" id="tabs"></div><span class="grow"></span><div class="topx" id="topx"></div>
         <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Filter" aria-label="Filter" autocomplete="off"></label>
       </div>
+      <div id="fbar" class="fbar" hidden></div>
       <div id="notice"></div>
       <div id="list" role="list"></div>
     </div>
@@ -470,7 +603,7 @@ let savedAccent = 'Milan blue', savedHex = ''; try { savedAccent = localStorage.
 applyAccent(savedAccent, savedHex);
 
 // ---- state ----
-let tasks = [], view = 'dash', query = '', sel = null;
+let tasks = [], view = 'tasks', query = '', sel = null;
 let proofsWait = null, proofsReview = null, proofErr = false;
 let loaded = false, gotLive = false, mcpNS = null, lastError = null;
 const completed = new Set(), completing = new Set(), expanded = new Set();
@@ -568,8 +701,6 @@ function groupTasks(list) {
 }
 const openTasks = () => tasks.filter(t => !completed.has(t.key));
 function inView(t) {
-  if (view === 'today') return dd(t.due) <= 0;
-  if (view === 'upcoming') return dd(t.due) > 0;
   if (view.startsWith('p:')) return t.sheet === view.slice(2);
   return true;
 }
@@ -593,46 +724,82 @@ function headFor(due) {
 }
 
 // ---- render ----
+
+// ---- v9 UI helpers ----
+const I16 = {
+  inbox: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 9.5l1.6-5.2a1 1 0 0 1 1-.8h5.8a1 1 0 0 1 1 .8l1.6 5.2v2.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 9.5h3.2l.8 1.5h3l.8-1.5h3.2"/></svg>',
+  tasks: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.8 8.2l1.6 1.6 2.9-3.2"/></svg>',
+  box: '<svg class="i" viewBox="0 0 16 16"><path d="M8 2l5 2.8v5.4L8 13l-5-2.8V4.8zM3 4.8l5 2.8 5-2.8M8 7.6V13"/></svg>',
+  proof: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="8" rx="1.5"/><path d="M6.9 5.4l2.5 1.6-2.5 1.6zM5.5 13.5h5"/></svg>',
+  folder: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 5a1 1 0 0 1 1-1h3l1.2 1.5h4.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>',
+  list: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.1M2.5 8h.1M2.5 11.5h.1"/></svg>',
+  board: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="3.2" height="10" rx="1"/><rect x="6.4" y="3" width="3.2" height="6.5" rx="1"/><rect x="10.3" y="3" width="3.2" height="8" rx="1"/></svg>',
+  ext: '<svg class="i" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/></svg>',
+  check: '<svg class="i" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg>',
+  back: '<svg class="i" viewBox="0 0 16 16"><path d="M9.5 4L5.5 8l4 4"/></svg>'
+};
+function stIcon(s) {
+  s = s || '';
+  const ring = '<circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"';
+  if (/^Creative production/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-yel)">${ring}/><path d="M8 5.3a2.7 2.7 0 0 1 0 5.4z" fill="currentColor" stroke="none"/></svg>`;
+  if (/Pending review/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-grn)">${ring}/><path d="M8 8V5.3a2.7 2.7 0 1 1-2.7 2.7z" fill="currentColor" stroke="none"/></svg>`;
+  if (s === 'Changes required') return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-red)"><circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="var(--bg)" stroke-width="1.5"/></svg>`;
+  if (/^(Approved|Trafficking complete|Ad scheduled|Ad live)/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--accent)"><circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path d="M5.3 8.2l1.7 1.7 3.2-3.4" stroke="var(--bg)" stroke-width="1.5"/></svg>`;
+  return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--ink3)">${ring} stroke-dasharray="1.6 2.1"/></svg>`;
+}
+const initials = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const avs = (names, max) => (names || []).slice(0, max || 3).map(n => `<span class="av2" style="background:${colorFor(String(n))}" title="${esc(n)}">${esc(initials(n))}</span>`).join('');
+const meAv = () => `<span class="av2" style="background:var(--accent);color:var(--accent-ink)" title="${esc(ME.name || 'You')}">${esc(initials(ME.name || 'Me'))}</span>`;
+let tTab = 'open', pTab = 'open', aMode = 'board';
+try { aMode = localStorage.getItem('docket-amode') || 'board'; } catch (e) {}
+const isAssetView = () => view === 'assets' || view.startsWith('mp:') || view.startsWith('asset:');
+const ctxAsset = () => view.startsWith('asset:') ? assets.list.find(x => x.key === view.slice(6)) || null : null;
+function setTabs(list, cur) { $('tabs').innerHTML = list.map(([id, label, n]) => `<button class="tab${id === cur ? ' on' : ''}" type="button" data-t="${id}">${esc(label)}${n != null && n !== '' ? ' <span class="tn">' + n + '</span>' : ''}</button>`).join(''); }
+function setTop(title, sub) { $('title').textContent = title; $('sub').textContent = sub || ''; }
+
 function renderSide() {
   const open = openTasks();
-  const nToday = open.filter(t => dd(t.due) <= 0).length, nUp = open.filter(t => dd(t.due) > 0).length;
-  const nav = (id, label, n, icon) => `<button class="nav" type="button" data-view="${id}" aria-current="${view === id}">${icon}<span class="lbl">${label}</span><span class="n">${n || ''}</span></button>`;
-  $('views').innerHTML = nav('dash', 'Dashboard', '', ICONS.dash) + nav('today', 'Today', nToday, ICONS.today) + nav('upcoming', 'Upcoming', nUp, ICONS.upcoming) + nav('all', 'All tasks', open.length, ICONS.all) + nav('assets', 'Assets', assets.state === 'ok' ? assetList().filter(a => a.open).length : '', ICONS.asset) + nav('comments', 'Comments', inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : '', ICONS.chat);
-  const counts = new Map(); open.forEach(t => counts.set(t.sheet, (counts.get(t.sheet) || 0) + 1));
-  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-  $('projHead').hidden = $('projects').hidden = !names.length;
-  $('projects').innerHTML = names.map(n => `<button class="nav" type="button" data-view="p:${esc(n)}" aria-current="${view === 'p:' + n}" title="${esc(n)}"><i class="dot" style="background:${colorFor(n)}"></i><span class="lbl">${esc(shortName(n))}</span><span class="n">${counts.get(n)}</span></button>`).join('');
+  const needN = inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : 0;
+  const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
+  const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
+  const openA = assets.state === 'ok' ? assetList().filter(a => a.open).length : '';
+  $('views').innerHTML = nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
+  const sh = assets.state === 'ok' ? assets.sheets || [] : [];
+  $('projHead').hidden = $('projects').hidden = !sh.length;
+  $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && a.open).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+Media Plan.*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
 }
 function renderMain() {
-  $('col').classList.toggle('wide', view === 'dash'); $('top').hidden = view === 'dash';
-  if (view === 'dash') { renderDash(); return; }
+  $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
   if (view === 'comments') { renderInbox(); return; }
-  if (view === 'assets') { renderAssets(); return; }
+  if (isAssetView()) { view.startsWith('asset:') ? renderAssetDetail() : renderAssets(); return; }
+  if (view === 'proofs') { renderProofs(); return; }
+  if (view === 'projects') { renderProjects(); return; }
+  if (view !== 'tasks' && !view.startsWith('p:')) view = 'tasks';
   const open = openTasks();
   const q = query.trim().toLowerCase();
-  const pool = open.filter(t => inView(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
+  let pool = open.filter(t => inView(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
+  const nLate = pool.filter(t => dd(t.due) < 0).length, nAll = pool.length;
+  if (tTab === 'late') pool = pool.filter(t => dd(t.due) < 0);
   const groups = groupTasks(pool).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
   visibleIds = groups.map(g => g.id);
   if (!visibleIds.includes(sel)) sel = visibleIds[0] || null;
-
-  const late = open.filter(t => dd(t.due) < 0).length, dueToday = open.filter(t => dd(t.due) === 0).length;
-  $('title').textContent = view === 'dash' ? 'Dashboard' : view === 'today' ? 'Today' : view === 'upcoming' ? 'Upcoming' : view === 'all' ? 'All tasks' : shortName(view.slice(2));
-  const n = pool.length;
-  $('sub').textContent = view === 'today' ? fmtLong(today) + (late || dueToday ? ' · ' + (late ? late + ' overdue' : '') + (late && dueToday ? ', ' : '') + (dueToday ? dueToday + ' due today' : '') : '')
-    : n + (n === 1 ? ' task' : ' tasks') + (groups.length < n ? ' · ' + groups.length + ' unique, repeats grouped' : '');
-
+  setTop(view.startsWith('p:') ? shortName(view.slice(2)) : 'My tasks', '');
+  setTabs([['open', 'Open', nAll], ['late', 'Overdue', nLate]], tTab);
   if (!loaded && !tasks.length) { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
   if (!groups.length) {
     $('list').innerHTML = q ? `<div class="empty"><b>No matches</b>Nothing here matches “${esc(query)}”.</div>`
-      : `<div class="empty"><div class="big">${CHECK}</div><b>${view === 'today' ? 'You are all caught up' : 'Nothing here'}</b>${view === 'today' ? 'Nothing is overdue or due today.' : 'No open tasks in this view.'}</div>`;
+      : `<div class="empty"><div class="big">${CHECK}</div><b>${tTab === 'late' ? 'Nothing overdue' : 'You are all caught up'}</b>${tTab === 'late' ? 'No overdue tasks.' : 'No open tasks in this view.'}</div>`;
     return;
   }
-  let html = '', lastKey = null;
-  const headCount = new Map();
-  groups.forEach(g => { const h = headFor(g.due); headCount.set(h.key, (headCount.get(h.key) || 0) + g.items.length); });
+  const bucket = due => { const d = dd(due); return d < 0 ? ['late', 'Overdue', 'late'] : d === 0 ? ['today', 'Today', ''] : d < 7 ? ['week', 'This week', ''] : ['later', 'Later', '']; };
+  const cnt = new Map(); groups.forEach(g => { const b = bucket(g.due)[0]; cnt.set(b, (cnt.get(b) || 0) + g.items.length); });
+  let html = '', last = null;
   groups.forEach(g => {
-    const h = headFor(g.due);
-    if (h.key !== lastKey) { html += `<div class="grp ${h.cls}" role="presentation">${esc(h.label)} <span class="c">${headCount.get(h.key)}</span></div>`; lastKey = h.key; }
+    const b = bucket(g.due);
+    if (b[0] !== last) { html += `<div class="grp ${b[2]}" role="presentation">${b[1]} <span class="c">${cnt.get(b[0])}</span></div>`; last = b[0]; }
     html += taskRow(g);
     if (expanded.has(g.id)) g.items.forEach(it => { html += childRow(g, it); });
   });
@@ -652,18 +819,20 @@ function ringHtml(g, item) {
   return `<button class="ring${locked ? ' locked' : ''}${p > 0 ? ' part' : ''}" type="button" style="--c:var(--ink3);--pct:${Math.round(p * 100)}%" data-act="complete" ${item ? `data-item="${esc(item.key)}"` : ''} aria-label="${esc(label)}"${locked ? ' title="Summary row: completes when its subtasks do"' : ''}>${CHECK}</button>`;
 }
 function taskRow(g) {
-  const m = dueMeta(g), n = g.items.length;
+  const m = dueMeta(g), n = g.items.length, d = dd(g.due);
   const done = g.items.every(i => completing.has(i.key));
-  const multi = n > 1 ? `<button class="multi" type="button" data-act="expand" aria-expanded="${expanded.has(g.id)}" title="${expanded.has(g.id) ? 'Hide' : 'Show'} the ${n} matching rows">×${n} rows</button>` : '';
+  const multi = n > 1 ? `<button class="multi" type="button" data-act="expand" aria-expanded="${expanded.has(g.id)}" title="${expanded.has(g.id) ? 'Hide' : 'Show'} the ${n} matching rows">×${n}</button>` : '';
+  const dl = d < 0 ? fmtShort(g.due) : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(g.due);
   return `<div class="task${g.id === sel ? ' sel' : ''}${done ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
-    ${prioHtml(g.health)}${ringHtml(g, null)}
-    <div class="body"><div class="title"><span>${esc(g.title)}</span>${multi}</div>
-      <div class="meta"><span class="due ${m.cls}">${CAL}${esc(m.label)}</span>${g.others.length ? `<span>with ${esc(g.others.join(', '))}</span>` : ''}</div></div>
-    <div class="proj" title="${esc(g.sheet)}"><span>${esc(shortName(g.sheet))}</span><i style="background:${colorFor(g.sheet)}"></i></div></div>`;
+    ${prioHtml(g.health)}${ringHtml(g, null)}<span class="rid">#${esc(g.items[0].rowNumber || '')}</span>
+    <div class="body"><div class="title"><span>${esc(g.title)}</span>${multi}</div></div>
+    <span class="proj" title="${esc(g.sheet)}"><i style="background:${colorFor(g.sheet)}"></i><span>${esc(shortName(g.sheet))}</span></span>
+    <span class="avs">${avs(g.others, 3)}</span>
+    <span class="due ${m.cls}">${esc(dl)}</span></div>`;
 }
 function childRow(g, it) {
   return `<div class="task child${completing.has(it.key) ? ' completing' : ''}" role="listitem" data-g="${esc(g.id)}">
-    <span></span>${ringHtml(g, it)}<div class="body"><div class="title"><span>${esc(g.title)}</span></div><div class="meta"><span>Row ${esc(it.rowNumber || '')} in ${esc(shortName(g.sheet))}</span></div></div><div></div></div>`;
+    <span></span>${ringHtml(g, it)}<span></span><div class="body"><div class="title"><span>Row ${esc(it.rowNumber || '')} in ${esc(shortName(g.sheet))}</span></div></div><span></span><span></span><span></span></div>`;
 }
 const QUICK = [
   { label: 'Milan 2026 OMNI Channel Figma', sub: 'Figma', url: 'https://www.figma.com/board/MCddNTzpcx9CEGBbmO6cuA/Milan-2026-Omni-Channel?node-id=0-1&p=f&t=hQTSIH9exiXRFvCR-0' },
@@ -686,6 +855,36 @@ function proofCard(id, title, list, mode) {
   }).join('');
   return `<section class="card s6" id="${id}"><h3>${esc(title)} <span class="c">${list ? list.length : ''}</span></h3><div role="list">${body}</div></section>`;
 }
+
+function renderProofs() {
+  setTop('Proofs', ''); setTabs([['all', 'Open', (proofsReview || []).length + (proofsWait || []).length]], 'all');
+  $('list').innerHTML = '<div class="pgrid">' + proofCard('proofsReview', 'Awaiting your review', proofsReview, 'review') + proofCard('proofsWait', 'Waiting on others', proofsWait, 'wait') + '</div>';
+}
+function renderProjects() {
+  setTop('Projects', ''); setTabs([['open', 'Open', '']], 'open');
+  const by = new Map(); openTasks().forEach(t => { if (!by.has(t.sheet)) by.set(t.sheet, []); by.get(t.sheet).push(t); });
+  if (!by.size) { $('list').innerHTML = loaded ? '<div class="empty"><b>No projects</b>No open tasks.</div>' : '<div class="skel"></div><div class="skel"></div>'; return; }
+  const rows = [...by.entries()].map(([name, ts]) => {
+    const worst = ts.some(t => t.health === 'Red') ? 'Red' : ts.some(t => t.health === 'Yellow') ? 'Yellow' : ts.some(t => t.health === 'Green') ? 'Green' : '';
+    const pm = {}; ts.forEach(t => { if (t.pm) pm[t.pm] = (pm[t.pm] || 0) + 1; });
+    const lead = Object.keys(pm).sort((a, b) => pm[b] - pm[a])[0] || '';
+    const target = ts.reduce((m, t) => t.due > m ? t.due : m, ts[0].due);
+    const pcts = ts.map(t => pctOf(t)), avg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
+    const nA = assets.state === 'ok' ? assets.list.filter(a => a.open && name.toLowerCase().includes(a.sheet.toLowerCase().split(' ')[0] || '~')).length : 0;
+    return { name, ts, worst, lead, target, avg };
+  }).sort((a, b) => a.target - b.target);
+  const hl = h => h === 'Red' ? ['Off track', 'var(--h-red)'] : h === 'Yellow' ? ['At risk', 'var(--h-yel)'] : h === 'Green' ? ['On track', 'var(--h-grn)'] : ['No health', 'var(--ink3)'];
+  const buckets = [['Past target', x => dd(x.target) < 0], ['This month', x => dd(x.target) >= 0 && x.target.getMonth() === today.getMonth() && x.target.getFullYear() === today.getFullYear()], ['Later', x => true]];
+  const used = new Set(); let h = '<div class="phd"><span>Name</span><span>Health</span><span>Project manager</span><span>Target</span><span>Progress</span><span>Open</span></div>';
+  buckets.forEach(([label, fn]) => {
+    const part = rows.filter(x => !used.has(x.name) && fn(x)); if (!part.length) return; part.forEach(x => used.add(x.name));
+    h += `<div class="grp">${label} <span class="c">${part.length}</span></div>`;
+    part.forEach(x => { const [ht, hc] = hl(x.worst); h += `<button class="prow" type="button" data-view="p:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc(shortName(x.name)[0] || '?')}</span><span><b>${esc(shortName(x.name))}</b><span class="s">${x.ts.length} open task${x.ts.length > 1 ? 's' : ''}</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${x.lead ? avs([x.lead], 1) + esc(x.lead) : ''}</span><span class="t3">${fmtShort(x.target)}</span><span class="pg"><span class="bar"><i style="width:${Math.round(x.avg * 100)}%"></i></span>${Math.round(x.avg * 100)}%</span><span class="t3">${x.ts.length}</span></button>`; });
+  });
+  h += '<div class="pfoot">Health shows the worst open task. Progress is the average % Complete of open tasks.</div>';
+  $('list').innerHTML = h;
+}
+
 function renderDash() {
   const open = openTasks();
   const h = new Date().getHours();
@@ -944,6 +1143,15 @@ const DKEY = () => 'docket-done:' + (ME.email || ME.name || '');
 let dismissed = null;
 const dmap = () => { if (!dismissed) { try { dismissed = JSON.parse(localStorage.getItem(DKEY()) || '{}') || {}; } catch (e) { dismissed = {}; } } return dismissed; };
 const dsave = () => { try { localStorage.setItem(DKEY(), JSON.stringify(dismissed)); } catch (e) {} };
+const SNK = 'docket-snooze';
+const snoozeMap = () => { try { return JSON.parse(localStorage.getItem(SNK) || '{}') || {}; } catch (e) { return {}; } };
+const isSnoozed = (id, lastId) => { const m = snoozeMap()[String(id)]; return !!m && m.until > Date.now() && String(m.last) === String(lastId); };
+function snoozeThread(x) {
+  const d = new Date(); d.setHours(9, 0, 0, 0); const later = d <= new Date(); if (later) d.setDate(d.getDate() + 1);
+  const m = snoozeMap(); m[String(x.d.id)] = { until: +d, last: String(x.last.id) }; try { localStorage.setItem(SNK, JSON.stringify(m)); } catch (e) {}
+  toast('Snoozed until ' + (later ? 'tomorrow ' : '') + '9 AM. Only in this app.', 'Undo', () => { $('toast').hidden = true; const o = snoozeMap(); delete o[String(x.d.id)]; try { localStorage.setItem(SNK, JSON.stringify(o)); } catch (e) {} renderSide(); renderMain(); }, 6000);
+  renderSide(); renderMain();
+}
 function setDone(x, on) {
   const m = dmap(); if (on) m[x.d.id] = String(x.last.id); else delete m[x.d.id];
   dsave(); renderSide(); renderInbox(); syncAlerts();
@@ -1001,7 +1209,7 @@ function inboxThreads() {
     const last = d.comments[d.comments.length - 1], at = Date.parse(last.at) || 0;
     if (!g && at < cutoff) return;
     const isDone = !mine(last) && dmap()[d.id] === String(last.id);
-    out.push({ d, sid, g, mention, last, at, done: isDone, needs: !mine(last) && !isDone, title: g ? g.title : (d.title || 'Thread').replace(/@\S+/g, '').trim() || 'Thread', sheet: g ? g.sheet : (sheets.get(sid) || '') });
+    out.push({ d, sid, g, mention, last, at, done: isDone, needs: !mine(last) && !isDone && !isSnoozed(d.id, last.id), title: g ? g.title : (d.title || 'Thread').replace(/@\S+/g, '').trim() || 'Thread', sheet: g ? g.sheet : (sheets.get(sid) || '') });
   }));
   const groups = new Map();
   (inbox.proofs || []).forEach(pt => { const k = pt.sid + '|' + pt.name.toLowerCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(pt); });
@@ -1013,7 +1221,7 @@ function inboxThreads() {
     const gid = 'pg:' + k, d = { id: gid, ro: false, comments, title: pts[0].name, parentType: 'PROOF' };
     const mention = !!em && comments.some(c => c.text.toLowerCase().includes('@' + em));
     const isDone = !mine(last) && dmap()[gid] === String(last.id);
-    out.push({ d, sid: pts[0].sid, g: null, proof: Object.assign({}, pts[0], { pid: last.pt.pid, did: last.pt.did }), mention, last, at, done: isDone, needs: !mine(last) && !isDone, title: pts[0].name, sheet: pts[0].sheet });
+    out.push({ d, sid: pts[0].sid, g: null, proof: Object.assign({}, pts[0], { pid: last.pt.pid, did: last.pt.did }), mention, last, at, done: isDone, needs: !mine(last) && !isDone && !isSnoozed(gid, last.id), title: pts[0].name, sheet: pts[0].sheet });
   });
   return out.sort((a, b) => b.at - a.at);
 }
@@ -1040,34 +1248,40 @@ function syncAlerts() {
 }
 if (window.ss && window.ss.onNotifyClick) window.ss.onNotifyClick(() => { closePV(); closeCP(); closeDetail(); view = notifyKind === 'hot' ? 'assets' : 'comments'; sel = null; render(); });
 function renderInbox() {
-  $('col').classList.remove('wide'); $('top').hidden = false; visibleIds = []; sel = null;
-  $('title').textContent = 'Comments';
+  $('list').className = 'split-host'; visibleIds = [];
+  setTop('Inbox', '');
   if (inbox.state === 'idle' || inbox.state === 'loading') {
-    $('sub').textContent = 'Loading threads…';
+    $('tabs').innerHTML = ''; $('list').className = 'pad';
     $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (inbox.state === 'idle') loadInbox(); return;
   }
-  if (inbox.state === 'err') { $('sub').textContent = ''; $('list').innerHTML = '<div class="empty"><b>Couldn’t load comments</b>Smartsheet didn’t answer for your sheets. <button class="chip" type="button" data-i="reload">Try again</button></div>'; return; }
+  if (inbox.state === 'err') { $('list').className = 'pad'; $('list').innerHTML = '<div class="empty"><b>Couldn’t load comments</b>Smartsheet didn’t answer for your sheets. <button class="chip" type="button" data-i="reload">Try again</button></div>'; return; }
   const q = query.trim().toLowerCase();
   const all = inboxThreads().filter(x => !q || (x.title + ' ' + x.sheet + ' ' + x.d.comments.map(c => c.text + ' ' + c.name).join(' ')).toLowerCase().includes(q));
   const need = all.filter(x => x.needs), list = ibTab === 'need' ? need : all;
-  $('sub').textContent = need.length + ' need a reply · ' + all.length + ' thread' + (all.length === 1 ? '' : 's') + (inbox.fails ? ' · ' + inbox.fails + ' sheet' + (inbox.fails > 1 ? 's' : '') + ' unavailable' : '');
-  let h = `<div class="ibtabs"><button type="button" data-i="tab" data-tab="need" aria-pressed="${ibTab === 'need'}">Needs reply ${need.length}</button><button type="button" data-i="tab" data-tab="all" aria-pressed="${ibTab === 'all'}">All threads ${all.length}</button></div>`;
-  if (inbox.scan && inbox.scan.proofs && !(inbox.proofs || []).length) h += `<div class="notice"><span>Checked ${inbox.scan.proofs} proof${inbox.scan.proofs > 1 ? 's' : ''}. Smartsheet returned no proof comments${inbox.scan.errs ? ' (' + inbox.scan.errs + ' lookups failed: ' + esc(inbox.scan.first) + ')' : ''}.</span></div>`;
-  if (!list.length) h += `<div class="empty"><div class="big">${CHECK}</div><b>${ibTab === 'need' ? 'Nothing waiting on you' : 'No threads'}</b>${ibTab === 'need' ? 'Every thread you’re in has your reply or someone else’s last.' : 'No active threads involve you.'}</div>`;
-  list.forEach(x => {
-    const d = x.d, open = ibOpen.has(String(d.id)), n = d.comments.length;
-    const av = c => `<div class="av" style="background:${colorFor(c.name)}">${esc(c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div>`;
-    h += `<article class="ib"><button class="ibh" type="button" data-i="toggle" data-did="${d.id}" aria-expanded="${open}">${av(x.last)}<div class="ibm"><div class="ibt">${esc(x.title)}${x.proof ? '<span class="tag">Proof</span>' : ''}${x.needs ? '<span class="tag n">Needs reply</span>' : x.done ? '<span class="tag">Dismissed</span>' : ''}${x.mention ? '<span class="tag">Mentions you</span>' : ''}</div><div class="ibs">${esc(shortName(x.sheet))}${x.sheet ? ' · ' : ''}${n} comment${n > 1 ? 's' : ''} · ${esc(relTime(x.last.at))}</div>${open ? '' : `<div class="ibp"><b>${esc(x.last.name.split(' ')[0])}:</b> ${esc(x.last.text)}</div>`}</div></button>${x.needs ? `<button class="ibd" type="button" data-i="done" data-did="${d.id}" title="Conversation is over. Moves it to All threads.">Dismiss</button>` : x.done ? `<button class="ibd" type="button" data-i="undone" data-did="${d.id}">Reopen</button>` : ''}`;
-    if (open) {
-      h += '<div class="ibx">' + d.comments.map(c => `<div class="c">${av(c)}<div class="cb"><div class="who">${esc(c.name)}<span>${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('');
-      h += d.ro ? '<div class="lock">This thread is locked.</div>' : `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${d.id}" placeholder="Reply…" aria-label="Reply">${esc(ibDrafts[d.id] || '')}</textarea><button class="btn pri" type="button" data-i="send" data-did="${d.id}">Reply</button></div>`;
-      if (x.g) h += `<div class="ibact"><button class="btn" type="button" data-i="task" data-g="${esc(x.g.id)}">Open task</button></div>`;
-      if (x.proof) h += `<div class="ibact"><button class="btn" type="button" data-i="proof" data-did="${esc(String(d.id))}">View proof</button></div>`;
-      h += '</div>';
-    }
-    h += '</article>';
-  });
-  $('list').innerHTML = h;
+  setTabs([['need', 'Unread', need.length], ['all', 'All', all.length]], ibTab);
+  visibleIds = list.map(x => String(x.d.id)); if (!visibleIds.includes(sel)) sel = visibleIds[0] || null;
+  const av = (c, big) => `<div class="a${big ? ' big' : ''}" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</div>`;
+  const snip = t => String(t || '').replace(/\s+/g, ' ').slice(0, 140);
+  const left = list.map(x => { const c = x.last, id = String(x.d.id);
+    return `<div class="item${id === sel ? ' sel' : ''}${x.needs ? '' : ' read'}" data-i="pick" data-did="${esc(id)}" role="button" tabindex="0">${x.needs ? '<span class="u"></span>' : ''}${av(c)}<div class="tx"><div class="l1"><b>${esc(c.name)}</b><span class="t">${esc(relTime(c.at))}</span></div><div class="l2">${x.mention ? 'Mentioned you on ' : 'Commented on '}${esc(x.title)}${x.proof && c.ver ? ', ' + esc(c.ver) : ''}</div><div class="l3">${esc(snip(c.text))}</div></div></div>`; }).join('')
+    || `<div class="empty" style="padding:48px 16px"><div class="big">${CHECK}</div><b>${ibTab === 'need' ? 'Nothing waiting on you' : 'No threads'}</b>${ibTab === 'need' ? 'Every thread you’re in has your reply or someone else’s last.' : 'No active threads involve you.'}</div>`;
+  const x = list.find(y => String(y.d.id) === sel); let right = '<div class="empty" style="padding-top:120px"><b>Pick a thread</b></div>';
+  if (x) {
+    const d = x.d, id = String(d.id);
+    const tags = (x.proof ? '<span class="tag">Proof</span>' : '') + (x.mention ? '<span class="tag">Mentions you</span>' : '') + (x.needs ? '<span class="tag n">Needs reply</span>' : x.done ? '<span class="tag">Done</span>' : '');
+    const proofCardH = x.proof ? `<div class="pcm"><span class="th"></span><div style="flex:1;min-width:0"><div style="font-weight:500">${esc(x.proof.name)}</div><div class="small">${esc(shortName(x.sheet))}${x.last.ver ? ' · ' + esc(x.last.ver) : ''}</div></div><button class="btn" type="button" data-i="proof" data-did="${esc(id)}">Open</button></div>` : '';
+    right = `<div class="rhead"><span class="small">${esc(shortName(x.sheet))}</span><span class="grow"></span>
+      ${x.needs ? `<button class="btn" type="button" data-i="done" data-did="${esc(id)}">${I16.check}Mark done <kbd>E</kbd></button>` : x.done ? `<button class="btn" type="button" data-i="undone" data-did="${esc(id)}">Reopen</button>` : ''}
+      ${x.needs ? `<button class="btn" type="button" data-i="snooze" data-did="${esc(id)}">${I16.clock}Snooze <kbd>H</kbd></button>` : ''}
+      ${x.proof ? `<button class="btn pri" type="button" data-i="proof" data-did="${esc(id)}">${I16.ext}Open proof</button>` : ''}${x.g ? `<button class="btn pri" type="button" data-i="task" data-g="${esc(x.g.id)}">${I16.ext}Open task</button>` : ''}</div>
+      <div class="rbody"><div class="rin"><h2 class="rt">${esc(x.title)}</h2><div class="sub2">${tags}<span>${esc(shortName(x.sheet))}</span></div>${proofCardH}
+      ${d.comments.map(c => `<div class="cm">${av(c)}<div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('')}
+      ${d.ro ? '<div class="lock">This thread is locked.</div>' : `<div class="ib ibx comp"><textarea rows="2" data-did="${esc(id)}" placeholder="Reply…" aria-label="Reply">${esc(ibDrafts[id] || '')}</textarea><button class="btn pri" type="button" data-i="send" data-did="${esc(id)}">Reply</button></div>`}</div></div>`;
+  }
+  const note = inbox.scan && inbox.scan.proofs && !(inbox.proofs || []).length ? `<div class="notice" style="margin:8px 12px"><span>Checked ${inbox.scan.proofs} proof${inbox.scan.proofs > 1 ? 's' : ''}. Smartsheet returned no proof comments.</span></div>` : '';
+  const keep = $('list').querySelector('.sl'); const st = keep ? keep.scrollTop : 0;
+  $('list').innerHTML = `<div class="split"><div class="sl">${note}${left}</div><div class="sr">${right}</div></div>`;
+  const sl = $('list').querySelector('.sl'); if (sl) sl.scrollTop = st;
 }
 async function sendInboxReply(did, btn) {
   if (ibBusy) return;
@@ -1087,8 +1301,9 @@ async function sendInboxReply(did, btn) {
 }
 $('list').addEventListener('click', e => {
   const a = e.target.closest('[data-i]'); if (!a) return; const k = a.dataset.i;
-  if (k === 'toggle') { const id = a.dataset.did; ibOpen.has(id) ? ibOpen.delete(id) : ibOpen.add(id); renderInbox(); }
-  else if (k === 'tab') { ibTab = a.dataset.tab; renderInbox(); }
+  if (k === 'pick') { sel = a.dataset.did; renderInbox(); }
+  else if (k === 'snooze') { const x = inboxThreads().find(y => String(y.d.id) === String(a.dataset.did)); if (x) snoozeThread(x); }
+  else if (k === 'inboxgo') { view = 'comments'; sel = a.dataset.did; render(); }
   else if (k === 'send') sendInboxReply(a.dataset.did, a);
   else if (k === 'done' || k === 'undone') {
     const x = inboxThreads().find(y => String(y.d.id) === String(a.dataset.did)); if (!x) return;
@@ -1103,6 +1318,7 @@ $('list').addEventListener('input', e => { if (e.target.matches && e.target.matc
 $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches && e.target.matches('.ib textarea')) { e.preventDefault(); sendInboxReply(e.target.dataset.did, e.target.closest('.ibx').querySelector('[data-i="send"]')); } });
 
 // ---- media plan assets assigned to me ----
+let dragged = null;
 const MEDIA_FOLDER = 7797056812148612;
 const A_COLS = ['Asset', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
@@ -1133,13 +1349,13 @@ function hotCheck(list) {
 async function toggleHot(a, quiet) {
   const next = !a.hot; a.hot = next; hotSelf.add(a.key);
   try { const o = JSON.parse(localStorage.getItem(HOTK) || '{}'); o[a.key] = next ? 1 : 0; localStorage.setItem(HOTK, JSON.stringify(o)); } catch (e) {}
-  view === 'assets' ? renderAssets() : renderMain();
+  renderMain();
   try {
     const cid = await colIdFor(a.sid, 'Hot change');
     await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
     if (!quiet) toast(a.title + (next ? ' flagged as a hot change' : ' hot change cleared'), 'Undo', () => { $('toast').hidden = true; toggleHot(a, true); }, 8000);
   } catch (e) {
-    a.hot = !next; view === 'assets' ? renderAssets() : renderMain();
+    a.hot = !next; renderMain();
     toast('Couldn’t change Hot change. ' + (e && e.code ? writeError(e) : 'You may not have edit access to this sheet.'), null, null, 7000);
   }
 }
@@ -1154,14 +1370,14 @@ async function statusColId(sid) {
 async function setStatus_(a, next, quiet) {
   const prev = a.status; if (prev === next) return;
   a.status = next; a.stage = stageOf(next); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
-  renderSide(); view === 'assets' ? renderAssets() : renderMain();
+  renderSide(); renderMain();
   try {
     const cid = await statusColId(a.sid);
     await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
     if (!quiet) toast(a.title + ' → ' + next, 'Undo', () => { $('toast').hidden = true; setStatus_(a, prev, true); }, 8000);
   } catch (e) {
     a.status = prev; a.stage = stageOf(prev); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
-    renderSide(); view === 'assets' ? renderAssets() : renderMain();
+    renderSide(); renderMain();
     toast('Couldn’t change the status. ' + (e && e.code ? writeError(e) : 'You may not have edit access to this sheet.'), null, null, 7000);
   }
 }
@@ -1200,10 +1416,10 @@ function sheetRows(res) {
 async function loadAssets(silent) {
   if (!mcpNS || (!ME.email && !ME.name)) return;
   const tok = ++assets.tok;
-  if (!silent || assets.state !== 'ok') { assets.state = 'loading'; if (view === 'assets') renderAssets(); }
+  if (!silent || assets.state !== 'ok') { assets.state = 'loading'; if (isAssetView()) renderMain(); }
   const em = (ME.email || '').toLowerCase();
   let sheets;
-  try { sheets = await findMediaSheets(); } catch (e) { if (tok === assets.tok) { assets.state = 'err'; renderSide(); if (view === 'assets') renderAssets(); } return; }
+  try { sheets = await findMediaSheets(); } catch (e) { if (tok === assets.tok) { assets.state = 'err'; renderSide(); if (isAssetView()) renderMain(); } return; }
   const out = []; let fails = 0, sampled = false; const diag = { found: sheets.map(x => x.name), sheets: [] };
   await Promise.all(sheets.map(async sh => {
     try {
@@ -1252,7 +1468,7 @@ async function loadAssets(silent) {
   assets.list = out; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
   assets.state = out.length || !fails ? 'ok' : 'err';
   if (!fails && !sampled) hotCheck(out);
-  renderSide(); if (view === 'assets') renderAssets(); else if (view === 'dash') renderMain(); cacheSave();
+  renderSide(); if (isAssetView()) renderMain(); cacheSave();
 }
 const assetList = () => assets.list.slice().sort((a, b) => ((a.live || 0) - (b.live || 0)) || a.title.localeCompare(b.title));
 const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
@@ -1263,26 +1479,74 @@ function assetRow(a) {
   if (open) h += `<div class="asx"><dl><dt>Hot change</dt><dd><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On. Click to clear' : 'Off. Click to flag'}</button></dd><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
   return h + '</div>';
 }
+const PARKED = ['On hold', 'Ad paused', 'Carryover - No new asset needed'], LANES = STATUSES.filter(x => !PARKED.includes(x));
+function assetPool(q) {
+  const sid = view.startsWith('mp:') ? view.slice(3) : null;
+  return assetList().filter(a => (!sid || a.sid === sid) && (!q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q)));
+}
+function assetCard(a) {
+  const late = a.open && a.live && dd(a.live) < 0, pr = '';
+  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+Media Plan.*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span></div></article>`;
+}
 function renderAssets() {
-  $('col').classList.remove('wide'); $('top').hidden = false; visibleIds = []; sel = null;
-  $('title').textContent = 'Assets';
-  if (assets.state === 'idle' || assets.state === 'loading') { $('sub').textContent = 'Loading media plans…'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
-  if (assets.state === 'err') { $('sub').textContent = ''; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
+  $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
+  const mp = view.startsWith('mp:') ? (assets.sheets || []).find(x => String(x.id) === view.slice(3)) : null;
+  setTop(mp ? mp.name.replace(/\s+Media Plan.*$/i, '') : 'Assets', '');
+  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${aMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${aMode === 'board'}">${I16.board}</button></div>`;
+  if (assets.state === 'idle' || assets.state === 'loading') { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
+  if (assets.state === 'err') { $('list').className = 'pad'; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
   const q = query.trim().toLowerCase();
-  const all = assetList().filter(a => !q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q));
+  const all = assetPool(q);
   const nOpen = all.filter(a => a.open).length, nDone = all.filter(a => a.stage === 'done').length;
+  const fb = $('fbar'); fb.hidden = false;
+  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+Media Plan.*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? 'Drag a card to change Production Status' : ''}</span>`;
+  if (aMode === 'board') {
+    const parked = all.filter(a => PARKED.includes(a.status) || (a.status && !STATUSES.includes(a.status))).length;
+    if (parked) fb.querySelector('.hint').insertAdjacentHTML('afterbegin', `Hidden: ${parked} on hold, paused or carryover &nbsp; `);
+    const by = st => all.filter(a => (a.status || STATUSES[0]) === st || (st === STATUSES[0] && !a.status));
+    let h = '<div class="board">';
+    LANES.forEach(st => { const cs = by(st); h += `<section class="lane" data-status="${esc(st)}" aria-label="${esc(st)}"><div class="lh">${stIcon(st)}<span class="ln">${esc(st)}</span><span class="c">${cs.length}</span></div>${cs.map(assetCard).join('')}</section>`; });
+    $('list').innerHTML = h + '</div>';
+    return;
+  }
+  setTabs([['open', 'Open', nOpen], ['done', 'Approved or live', nDone], ['all', 'All', all.length]], aTab);
   const pool = aTab === 'open' ? all.filter(a => a.open) : aTab === 'done' ? all.filter(a => a.stage === 'done') : all;
-  $('sub').textContent = nOpen + ' open · ' + all.length + ' assigned to you across ' + assets.sheets.map(s => s.name.split(' ')[0]).join(', ') + (assets.fails ? ' · ' + assets.fails + ' sheet' + (assets.fails > 1 ? 's' : '') + ' unavailable' : '');
-  let h = `<div class="ibtabs"><button type="button" data-a="tab" data-tab="open" aria-pressed="${aTab === 'open'}">Open ${nOpen}</button><button type="button" data-a="tab" data-tab="done" aria-pressed="${aTab === 'done'}">Approved or live ${nDone}</button><button type="button" data-a="tab" data-tab="all" aria-pressed="${aTab === 'all'}">All ${all.length}</button></div>`;
+  let h = '';
   if (assets.sampled) h += '<div class="notice"><span>One of the media plans is too big to load fully, so some rows may be missing.</span></div>';
   if (!pool.length) h += `<div class="empty"><div class="big">${CHECK}</div><b>${aTab === 'open' ? 'No open assets' : 'Nothing here'}</b>${aTab === 'open' ? 'Every asset assigned to you is approved or live.' : 'No assets in this view.'}</div>`;
-  if (!pool.length && assets.diag) { const d = assets.diag; h += `<div class="muted" style="margin-top:12px">Checked ${d.found.length} media plan sheet${d.found.length === 1 ? '' : 's'}${d.found.length ? ': ' + esc(d.found.join(', ')) : ''}. ${d.sheets.map(x => x.err ? esc(x.name) + ' failed (' + esc(x.err) + ')' : esc(x.name) + ': ' + x.rows + ' assigned rows, ' + x.combos + ' with you' + (x.sample.length && !x.combos ? ' (e.g. ' + esc(x.sample.join(' / ')) + ')' : '')).join('. ')}</div>`; }
   let last = null;
   pool.forEach(a => {
     if (a.sheet !== last) { h += `<div class="grp">${esc(a.sheet)} <span class="c">${pool.filter(x => x.sheet === a.sheet).length}</span></div>`; last = a.sheet; }
     h += assetRow(a);
   });
   $('list').innerHTML = h;
+}
+function renderAssetDetail() {
+  const a = ctxAsset(); $('list').className = 'split-host';
+  if (!a) { if (assets.state === 'ok') { view = 'assets'; renderMain(); } else { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div>'; } return; }
+  setTop(a.title, a.sheet.replace(/\s+Media Plan.*$/i, ''));
+  $('tabs').innerHTML = `<button class="tab" type="button" data-t="back">${I16.back} Assets</button>`;
+  $('topx').innerHTML = `<a class="btn" href="${esc(a.url || '#')}" target="_blank" rel="noopener" ${a.url ? '' : 'hidden'}>${I16.ext}Open in Smartsheet</a>`;
+  const rowp = (proofsWait || []).map((p, i) => ({ p, i, m: 'wait' })).concat((proofsReview || []).map((p, i) => ({ p, i, m: 'review' }))).filter(o => String(o.p.id) === String(a.rid) && String(o.p.sid) === String(a.sid));
+  const names = new Set(rowp.map(o => o.p.name));
+  const thr = inboxThreads().filter(x => (x.d.parentType === 'ROW' && String(x.d.parentId) === String(a.rid) && String(x.sid) === String(a.sid)) || (x.proof && names.has(x.proof.name)));
+  const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id) }))); cms.sort((p, q) => (Date.parse(q.c.at) || 0) - (Date.parse(p.c.at) || 0));
+  const desc = a.det.filter(([k]) => k !== 'Asset').map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
+  let proofH = '';
+  if (rowp.length) proofH = rowp.map(o => { const p = o.p, pend = o.m === 'wait' ? p.pending : [];
+    return `<div class="pcard"><div class="phead"><span class="nm">${esc(p.name)}</span><span class="grow"></span><button class="btn pri" type="button" data-pv="${o.m}|${o.i}">${I16.ext}Open proof</button></div><div class="pbody"><div class="rv"><div class="small" style="margin-bottom:6px">Reviewers</div>${o.m === 'wait' ? (pend.length ? pend.map(n => `<div class="rrow"><span class="a" style="background:${colorFor(n)}">${esc(initials(n))}</span>${esc(n)}<span class="grow"></span><span class="pill warn">Pending</span></div>`).join('') : '<div class="small">No one is pending.</div>') : '<div class="rrow">Waiting on you<span class="grow"></span><span class="pill warn">Your review</span></div>'}<div class="small" style="margin-top:10px">Open the proof to play it, comment, invite people, nudge pending reviewers or upload a new version.</div></div></div></div>`; }).join('');
+  else proofH = `<div class="pcard"><div class="pbody"><div class="rv"><div class="small">No proof on this row yet.</div><div class="acts" style="margin-top:8px"><button class="btn pri" type="button" data-a="mkproof" data-k="${esc(a.key)}">${I16.plus}Create proof</button><span class="small">or drop a file on the asset in the list</span></div></div></div></div>`;
+  const act = cms.slice(0, 6).map(({ c, did }) => `<div class="cm"><div class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</div><div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('')
+    + (cms.length ? `<div style="margin-top:4px"><button class="btn" type="button" data-a="inboxgo" data-did="${esc(cms[0].did)}">Reply in Inbox</button></div>` : '<div class="small">No comments yet.</div>');
+  const pv = (k, v) => v ? `<div class="pv2"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
+  const stOpts = STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]);
+  $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h2 class="rt">${esc(a.title)}</h2><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h3 class="h3">Proof</h3>${proofH}<h3 class="h3">Activity</h3>${act}</div></div>
+    <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:6px">Properties</div>
+      <div class="pv2 sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></div>
+      <div class="pv2"><span>Hot change</span><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On' : 'Off'}</button><kbd>H</kbd></div>
+      <div class="lab">Assigned to</div><div class="pv2">${meAv()}${avs(a.who, 3)}<b style="margin-left:6px">${esc([ME.name || 'You'].concat(a.who).join(', '))}</b><span class="soon">Soon</span></div>
+      <div class="lab">From the media plan</div>${pv('Channel', a.channel)}${pv('Asset type', a.type)}${pv('Campaign', a.campaign)}${pv('Live/Send date', a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '')}
+      <div class="keys2"><kbd>S</kbd> Status <kbd>H</kbd> Hot change<br><kbd>P</kbd> Create proof <kbd>O</kbd> Open<br><kbd>N</kbd> Nudge <kbd>Esc</kbd> Back</div></aside></div>`;
 }
 function assetsDashCard() {
   if (assets.state !== 'ok') return `<section class="card s12 pad" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">from the media plans</span></h3><div class="muted">${assets.state === 'err' ? 'Couldn’t load the media plans.' : 'Loading…'}</div></section>`;
@@ -1291,10 +1555,26 @@ function assetsDashCard() {
   const chips = [['todo', 'To do'], ['prod', 'In production'], ['review', 'In review'], ['changes', 'Changes required']].map(([k, l]) => `<span class="as" style="border:0"><span class="st ${k}" style="width:auto;margin-right:14px">${l} ${c(k)}</span></span>`).join('');
   return `<section class="card s12 dash-as" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">${open.length} open from the media plans</span><button class="more" type="button" data-view="assets">All assets</button></h3><div style="display:flex;flex-wrap:wrap;padding:0 4px 6px">${chips}</div>${top.length ? '<div role="list">' + top.map(assetRow).join('') + '</div>' : '<div class="muted">No open assets.</div>'}</section>`;
 }
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t;
+  if (t === 'back') { view = 'assets'; render(); return; }
+  if (view === 'comments') ibTab = t; else if (isAssetView()) aTab = t; else if (view === 'tasks' || view.startsWith('p:')) tTab = t;
+  renderMain();
+});
+$('wsSearch').addEventListener('click', () => openK());
+$('list').addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kc'); if (!c) return; dragged = c.dataset.ak; c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', dragged); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} });
+$('list').addEventListener('dragend', e => { document.querySelectorAll('.kc.drag').forEach(c => c.classList.remove('drag')); document.querySelectorAll('.lane.drop').forEach(c => c.classList.remove('drop')); setTimeout(() => { dragged = null; }, 50); });
+$('list').addEventListener('dragover', e => { const l = e.target.closest && e.target.closest('.lane'); if (!l || !dragged) return; e.preventDefault(); document.querySelectorAll('.lane.drop').forEach(c => { if (c !== l) c.classList.remove('drop'); }); l.classList.add('drop'); });
+$('list').addEventListener('drop', e => {
+  const l = e.target.closest && e.target.closest('.lane'); if (!l || !dragged) return; e.preventDefault();
+  const a = assets.list.find(x => x.key === dragged); l.classList.remove('drop'); if (a && l.dataset.status !== a.status) setStatus_(a, l.dataset.status);
+});
 $('list').addEventListener('change', e => { const sel_ = e.target.closest && e.target.closest('select[data-a="status"]'); if (!sel_) return; const a = assets.list.find(x => x.key === sel_.dataset.k); if (a) setStatus_(a, sel_.value); });
 $('list').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-  if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); view === 'assets' ? renderAssets() : renderMain(); }
+  if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
+  else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
+  else if (k === 'mode') { aMode = a.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
   else if (k === 'reload') loadAssets();
   else if (k === 'hot') { const x = assets.list.find(y => y.key === a.dataset.k); if (x) toggleHot(x); }
@@ -1331,25 +1611,41 @@ document.addEventListener('click', e => {
 });
 $('q').addEventListener('input', e => { query = e.target.value; renderMain(); });
 $('refresh').addEventListener('click', () => { if (!mcpNS) return; loadInbox(true); loadAssets(true); scheduleProofThreads(true); setStatus('', 'Refreshing'); if (INPUT) mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {}); PROOFS.forEach(p => { if (p.input) mcpNS.invalidate(SERVER, TOOL, p.input).catch(() => {}); }); });
+let gPend = false, gT = null;
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (pv || cp) { if (e.key === 'Escape') { if (cp) closeCP(); else closePV(); } return; }
   if (detailId) { if (e.key === 'Escape') closeDetail(); return; }
   const typing = e.target.closest && e.target.closest('input,textarea');
   if (typing) { if (e.key === 'Escape') { e.target.blur(); if (query) { query = ''; e.target.value = ''; renderMain(); } } return; }
-  const i = visibleIds.indexOf(sel);
+  const i = visibleIds.indexOf(sel), A = ctxAsset(), kk = e.key.toLowerCase();
+  if (gPend) { gPend = false; const m = { i: 'comments', t: 'tasks', a: 'assets', p: 'proofs' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
+  if (kk === 'g' && !e.shiftKey) { gPend = true; clearTimeout(gT); gT = setTimeout(() => { gPend = false; }, 1200); return; }
+  if (A) {
+    if (kk === 's') { e.preventDefault(); openK('status'); return; }
+    if (kk === 'h') { e.preventDefault(); toggleHot(A); return; }
+    if (kk === 'p') { e.preventDefault(); openCreateProof(A); return; }
+    if (kk === 'o') { e.preventDefault(); if (A.url) window.open(A.url, '_blank'); return; }
+    if (kk === 'n') { e.preventDefault(); nudgeAsset(A); return; }
+    if (e.key === 'Escape') { view = 'assets'; render(); return; }
+  }
+  if (view === 'comments') {
+    const x = inboxThreads().find(y => String(y.d.id) === sel);
+    if (kk === 'e' && x) { e.preventDefault(); if (x.needs) setDone(x, true); return; }
+    if (kk === 'h' && x) { e.preventDefault(); if (x.needs) snoozeThread(x); return; }
+    if (e.key === 'Enter' && x) { e.preventDefault(); if (x.proof) openProofViewer({ sid: x.sid, proof: x.proof.proof, name: x.proof.name, sheet: x.proof.sheet, url: x.proof.url }); else if (x.g) openDetail(x.g.id); return; }
+  }
   if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); sel = visibleIds[Math.min(i + 1, visibleIds.length - 1)] || sel; renderMain(); }
   else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); sel = visibleIds[Math.max(i - 1, 0)] || sel; renderMain(); }
   else if (e.key === 'x' || e.key === ' ') { const g = groupTasks(openTasks()).find(x => x.id === sel); if (g) { e.preventDefault(); complete(g.items, g.title); } }
-  else if (e.key === 'Enter') { if (sel) { e.preventDefault(); openDetail(sel); } }
+  else if (e.key === 'Enter') { if (sel && !A) { e.preventDefault(); openDetail(sel); } }
   else if (e.key === 'e') { if (sel) { e.preventDefault(); expanded.has(sel) ? expanded.delete(sel) : expanded.add(sel); renderMain(); } }
   else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
-  else if (e.key === '1') { view = 'dash'; sel = null; render(); }
-  else if (e.key === '2') { view = 'today'; sel = null; render(); }
-  else if (e.key === '3') { view = 'upcoming'; sel = null; render(); }
-  else if (e.key === '4') { view = 'all'; sel = null; render(); }
-  else if (e.key === '5') { view = 'assets'; sel = null; render(); }
-  else if (e.key === '6') { view = 'comments'; sel = null; render(); }
+  else if (e.key === '1') { view = 'comments'; sel = null; render(); }
+  else if (e.key === '2') { view = 'tasks'; sel = null; render(); }
+  else if (e.key === '3') { view = 'assets'; sel = null; render(); }
+  else if (e.key === '4') { view = 'proofs'; sel = null; render(); }
+  else if (e.key === '5') { view = 'projects'; sel = null; render(); }
 });
 
 // ---- live data from Smartsheet (the viewer's connector) ----
@@ -1443,7 +1739,7 @@ function start(person, manual) {
     mcpNS.watchTool(SERVER, TOOL, p.input, ev => {
       if (ev.type === 'data') { const rows = parseProofs(ev.result); if (rows) { p.set(rows); proofErr = false; } else proofErr = true; }
       else { proofErr = true; p.set(p.get() || []); }
-      if (view === 'dash') renderMain(); cacheSave();
+      if (view === 'proofs' || view === 'projects') renderMain(); renderSide(); cacheSave();
       scheduleProofThreads();
     }, { refetchInterval: 300000 });
   });
@@ -1853,29 +2149,48 @@ document.addEventListener('drop', async e => {
 // ---- quick search (Cmd-K) ----
 let kp = null;
 function kItems() {
-  const out = [];
-  [['dash', 'Dashboard'], ['today', 'Today'], ['upcoming', 'Upcoming'], ['all', 'All tasks'], ['assets', 'Assets'], ['comments', 'Comments']].forEach(([v, n]) => out.push({ t: 'Go to', n, sub: '', hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
-  groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { render(); openDetail(g.id); } }));
+  const out = [], A = ctxAsset();
+  if (A) {
+    const lab = A.title;
+    out.push({ t: 'Action', n: 'Change status…', sub: A.status || '', hay: 'change status production ' + lab, keys: 'S', run: () => setTimeout(() => openK('status'), 20) });
+    out.push({ t: 'Action', n: A.hot ? 'Clear hot change' : 'Flag as hot change', sub: '', hay: 'hot change flag ' + lab, keys: 'H', run: () => toggleHot(A) });
+    out.push({ t: 'Action', n: 'Create proof…', sub: '', hay: 'create proof ' + lab, keys: 'P', run: () => openCreateProof(A) });
+    out.push({ t: 'Action', n: 'Nudge pending reviewers', sub: '', hay: 'nudge remind reviewers ' + lab, keys: 'N', run: () => nudgeAsset(A) });
+    if (A.url) out.push({ t: 'Action', n: 'Open in Smartsheet', sub: '', hay: 'open smartsheet ' + lab, keys: 'O', run: () => window.open(A.url, '_blank') });
+  }
+  [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
+  groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { view = 'tasks'; render(); openDetail(g.id); } }));
   if (assets.state === 'ok') assetList().forEach(a => out.push({ t: 'Asset', n: a.title, sub: [a.channel, a.status].filter(Boolean).join(' · '), hay: [a.title, a.channel, a.type, a.campaign, a.status].join(' '),
-    run: () => { view = 'assets'; aTab = 'all'; assetOpen.add(a.key); sel = null; render(); setTimeout(() => { const el = document.querySelector('.as[data-ak="' + (window.CSS && CSS.escape ? CSS.escape(a.key) : a.key) + '"]'); if (el) el.scrollIntoView({ block: 'center' }); }, 30); } }));
+    run: () => { view = 'asset:' + a.key; sel = null; render(); } }));
   const sp = new Set();
   (proofsReview || []).concat(proofsWait || []).forEach(p => { const k = p.sid + '|' + p.name; if (sp.has(k)) return; sp.add(k); out.push({ t: 'Proof', n: p.name, sub: p.sheet, hay: p.name + ' ' + p.sheet, run: () => openProofViewer(p) }); });
   return out;
 }
+function nudgeAsset(A) {
+  const p = (proofsWait || []).find(x => String(x.id) === String(A.rid) && String(x.sid) === String(A.sid));
+  if (p && p.proof) openProofViewer({ sid: p.sid, proof: p.proof, name: p.name, sheet: p.sheet, url: p.url });
+  else toast('No proof waiting on reviewers for this asset.', null, null, 4000);
+}
+function kStatusItems(q) {
+  const A = ctxAsset(); if (!A) return [];
+  const t = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return STATUSES.filter(s => t.every(w => s.toLowerCase().includes(w))).map(s => ({ t: 'Status', n: s, sub: s === A.status ? 'Current' : '', hay: s, run: () => setStatus_(A, s) }));
+}
 function kFilter(q) {
+  if (kp && kp.mode === 'status') return kStatusItems(q);
   const all = kItems(), toks = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!toks.length) return all.filter(x => x.t === 'Go to').concat(all.filter(x => x.t === 'Task').slice(0, 8));
-  return all.map(x => { const h = x.hay.toLowerCase(), n = x.n.toLowerCase(); if (!toks.every(t => h.includes(t))) return null; return { x, sc: (n.startsWith(toks[0]) ? 0 : n.includes(toks[0]) ? 1 : 2) * 10 + (x.t === 'Go to' ? 0 : x.t === 'Task' ? 1 : 2) }; })
+  if (!toks.length) return all.filter(x => x.t === 'Action').concat(all.filter(x => x.t === 'Go to'), all.filter(x => x.t === 'Task').slice(0, 8));
+  return all.map(x => { const h = x.hay.toLowerCase(), n = x.n.toLowerCase(); if (!toks.every(t => h.includes(t))) return null; return { x, sc: (n.startsWith(toks[0]) ? 0 : n.includes(toks[0]) ? 1 : 2) * 10 + (x.t === 'Action' ? 0 : x.t === 'Go to' ? 1 : x.t === 'Task' ? 2 : 3) }; })
     .filter(Boolean).sort((a, b) => a.sc - b.sc).slice(0, 14).map(o => o.x);
 }
 function kRender() {
   const l = $('kl'); if (!kp) return;
-  l.innerHTML = kp.items.length ? kp.items.map((x, i) => `<div class="kit" role="option" data-ki="${i}" aria-selected="${i === kp.i}"><span class="kt">${esc(x.t)}</span><span class="kn">${esc(x.n)}</span><span class="ks">${esc(x.sub || '')}</span></div>`).join('') : '<div class="kempty">Nothing matches.</div>';
+  l.innerHTML = kp.items.length ? kp.items.map((x, i) => `<div class="kit" role="option" data-ki="${i}" aria-selected="${i === kp.i}"><span class="kt">${esc(x.t)}</span><span class="kn">${esc(x.n)}</span><span class="ks">${esc(x.sub || '')}${x.keys ? ' ' + x.keys.split(' ').map(k => '<kbd>' + esc(k) + '</kbd>').join('') : ''}</span></div>`).join('') : '<div class="kempty">Nothing matches.</div>';
   const a = l.querySelector('[aria-selected=true]'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
 }
-function openK() { if (!$('connect').hidden) return; kp = { items: [], i: 0 }; $('kps').hidden = false; $('kq').value = ''; kp.items = kFilter(''); kRender(); setTimeout(() => $('kq').focus(), 10); }
+function openK(mode) { if (!$('connect').hidden) return; kp = { items: [], i: 0, mode: mode || '' }; $('kps').hidden = false; $('kq').value = ''; $('kq').placeholder = mode === 'status' ? 'Change Production Status' : 'Type a command, or search tasks, assets and proofs'; kp.items = kFilter(''); kRender(); setTimeout(() => $('kq').focus(), 10); }
 function closeK() { kp = null; $('kps').hidden = true; }
-function kRun(i) { const x = kp && kp.items[i]; if (!x) return; closeK(); closePV(); closeCP(); closeDetail(); x.run(); }
+function kRun(i) { const x = kp && kp.items[i]; if (!x) return; closeK(); closePV(); closeCP(); if (!x.keep) closeDetail(); x.run(); }
 $('kq').addEventListener('input', () => { if (!kp) return; kp.items = kFilter($('kq').value); kp.i = 0; kRender(); });
 $('kl').addEventListener('click', e => { const it = e.target.closest('.kit'); if (it) kRun(+it.dataset.ki); });
 $('kps').addEventListener('click', e => { if (e.target === $('kps')) closeK(); });
