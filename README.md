@@ -21,8 +21,10 @@ If an update fails to start, the app falls back to the version bundled in the in
 
 1. Change code in `src/`.
 2. Bump `src/version.json` (for example `7.2.0`).
-3. Commit, then tag and push: `git tag v7.2.0 && git push origin main v7.2.0`.
-4. The workflow publishes the release. Teammates get it within hours, or immediately via "check for updates".
+3. Commit and push to `main`.
+4. The workflow sees the new version, builds `payload.zip`, and publishes release `v7.2.0`. Teammates get it within hours, or immediately via "check for updates".
+
+A push that does not change the version publishes nothing, so it is safe to commit work in progress.
 
 ## When a full reinstall is needed
 

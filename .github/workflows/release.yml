@@ -1,7 +1,10 @@
 name: Release
+# Publishes a release whenever src/version.json carries a version that has no release yet.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['src/**']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -9,15 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tag must match src/version.json
+      - name: Read version
+        id: v
+        run: echo "version=$(python3 -c "import json;print(json.load(open('src/version.json'))['version'])")" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: chk
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          V=$(python3 -c "import json;print(json.load(open('src/version.json'))['version'])")
-          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match src/version.json ($V)"; exit 1; }
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - name: Build payload
+        if: steps.chk.outputs.exists == 'false'
         run: |
           (cd src && zip -qr ../payload.zip .)
           sha256sum payload.zip > payload.sha256
       - name: Publish release
+        if: steps.chk.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" payload.zip payload.sha256 --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "v${{ steps.v.outputs.version }}" payload.zip payload.sha256 --target "$GITHUB_SHA" --title "v${{ steps.v.outputs.version }}" --generate-notes
