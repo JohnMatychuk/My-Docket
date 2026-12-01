@@ -598,6 +598,24 @@ body{font-size:13px;letter-spacing:-.003em}
 .fsel select{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12px;padding:0;outline:none;cursor:pointer;max-width:170px}
 .fsel.on{border-color:var(--accent)}
 .fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
+
+/* ---- v9.3 proof viewer ---- */
+.pv{align-items:stretch;background:var(--bg);border-radius:12px}
+.pv>.pvh,.pv>.pvt,.pv>.pvb{width:100%;align-self:stretch}
+.pv .pvh{padding:12px 16px;flex-wrap:nowrap;position:relative;padding-bottom:12px}
+.pv .pvh h2{font-size:15px;font-weight:500;min-width:0;text-align:left}
+.pv .pvh .sub{position:absolute;left:16px;bottom:-1px;display:none}
+.pv .pvh .icon{margin-left:4px}
+.pv .pvt{padding:8px 16px;gap:8px;background:var(--side)}
+.pv .pvt .chip,.pv .pvt summary,.pv .files .chip,.pv .rvs+.chip,.pv .side2 .chip{height:26px;display:inline-flex;align-items:center;border-radius:6px;border-color:var(--line2);color:var(--ink2);padding:0 10px;font-size:12.5px;background:transparent}
+.pv .pvt .chip:hover,.pv .pvt summary:hover,.pv .files .chip:hover{background:var(--hover);color:var(--ink)}
+.pv .files{justify-content:center}
+.pv .media{background:var(--side)}
+.pv .side2{background:var(--bg)}
+.pv .rv{border-radius:999px;height:22px;display:inline-flex;align-items:center;padding:0 10px}
+.pv .side2 h3{font-size:13px;font-weight:500}
+.pv .side2 .cm{border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:10px 12px;margin-bottom:10px}
+.pv .pvh .ibtabs button{border-radius:6px}
 </style>
 
 <div class="app">
