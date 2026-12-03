@@ -1601,7 +1601,8 @@ async function findMediaSheets() {
   }
   const from = new Date(today.getFullYear(), today.getMonth(), 1), seen = new Set();
   return list.filter(x => /media plan|asset tracker/i.test(x.name) && x.id && !seen.has(x.id) && seen.add(x.id)).map(x => ({ ...x, month: sheetMonth(x.name) }))
-    .filter(x => x.month && x.month >= from).sort((a, b) => a.month - b.month);
+    .filter(x => x.month && x.month >= from).sort((a, b) => a.month - b.month)
+    .filter((x, _, arr) => /asset tracker/i.test(x.name) || !arr.some(y => y !== x && +y.month === +x.month && /asset tracker/i.test(y.name)));
 }
 function sheetRows(res) {
   const p = discPayload(res); if (!p) return null;
@@ -1680,9 +1681,20 @@ function assetRow(a) {
   return h + '</div>';
 }
 const PARKED = ['On hold', 'Ad paused', 'Carryover - No new asset needed'], LANES = STATUSES.filter(x => !PARKED.includes(x));
-function assetPool(q) {
+let aFilt = { channel: '', type: '', status: '', live: '', who: '', hot: '' };
+try { Object.assign(aFilt, JSON.parse(localStorage.getItem('docket-afilt') || '{}') || {}); } catch (e) {}
+const aPass = a => {
+  if (aFilt.channel && a.channel !== aFilt.channel) return false;
+  if (aFilt.type && a.type !== aFilt.type) return false;
+  if (aFilt.status && (a.status || STATUSES[0]) !== aFilt.status) return false;
+  if (aFilt.who && !a.who.includes(aFilt.who)) return false;
+  if (aFilt.hot && !a.hot) return false;
+  if (aFilt.live) { if (!a.live) return false; const d = dd(a.live), b = d < 0 ? 'late' : d === 0 ? 'today' : d < 7 ? 'week' : 'later'; if (b !== aFilt.live) return false; }
+  return true;
+};
+function assetPool(q, noFilt) {
   const sid = view.startsWith('mp:') ? view.slice(3) : null;
-  return assetList().filter(a => (!sid || a.sid === sid) && (!q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q)));
+  return assetList().filter(a => (noFilt || aPass(a)) && (!sid || a.sid === sid) && (!q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q)));
 }
 function assetCard(a) {
   const late = a.open && a.live && dd(a.live) < 0, pr = '';
@@ -1699,7 +1711,10 @@ function renderAssets() {
   const all = assetPool(q);
   const nOpen = all.filter(a => a.open).length, nDone = all.filter(a => a.stage === 'done').length;
   const fb = $('fbar'); fb.hidden = false;
-  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
+  const base = assetPool(q, true), uniq = k => [...new Set(base.map(a => a[k]).filter(Boolean))].sort();
+  const fsel = (key, label, opts) => `<label class="fsel${aFilt[key] ? ' on' : ''}"><em>${label}</em><select data-af="${key}" aria-label="${label}"><option value="">Any</option>${opts.map(([v, n]) => `<option value="${esc(v)}"${aFilt[key] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  fb.innerHTML = fsel('channel', 'Channel', uniq('channel').map(v => [v, v])) + fsel('type', 'Type', uniq('type').map(v => [v, v])) + fsel('status', 'Status', STATUSES.map(v => [v, v])) + fsel('live', 'Live', [['late', 'Past due'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + fsel('who', 'With', [...new Set(base.flatMap(a => a.who))].sort().map(v => [v, v])) + fsel('hot', 'Hot change', [['1', 'Only hot']])
+    + (Object.values(aFilt).some(Boolean) ? '<button class="fclear" type="button" data-af="clear">Clear</button>' : '') + `<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
   const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
   setTabs([['open', 'Open', all.filter(a => !DONEISH.includes(a.status)).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
   if (aMode === 'board') {
@@ -1795,8 +1810,10 @@ $('tabs').addEventListener('click', e => {
   renderMain();
 });
 $('wsSearch').addEventListener('click', () => openK());
-$('fbar').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.f; if (!k || !(k in tFilt)) return; tFilt[k] = e.target.value; try { localStorage.setItem('docket-tfilt', JSON.stringify(tFilt)); } catch (x) {} renderMain(); });
-$('fbar').addEventListener('click', e => { if (e.target.dataset && e.target.dataset.f === 'clear') { tFilt = { proj: '', health: '', due: '', who: '' }; try { localStorage.removeItem('docket-tfilt'); } catch (x) {} renderMain(); } });
+$('fbar').addEventListener('change', e => { const ak = e.target.dataset && e.target.dataset.af; if (ak && ak in aFilt) { aFilt[ak] = e.target.value; try { localStorage.setItem('docket-afilt', JSON.stringify(aFilt)); } catch (x) {} renderMain(); return; }
+  const k = e.target.dataset && e.target.dataset.f; if (!k || !(k in tFilt)) return; tFilt[k] = e.target.value; try { localStorage.setItem('docket-tfilt', JSON.stringify(tFilt)); } catch (x) {} renderMain(); });
+$('fbar').addEventListener('click', e => { if (e.target.dataset && e.target.dataset.af === 'clear') { aFilt = { channel: '', type: '', status: '', live: '', who: '', hot: '' }; try { localStorage.removeItem('docket-afilt'); } catch (x) {} renderMain(); return; }
+  if (e.target.dataset && e.target.dataset.f === 'clear') { tFilt = { proj: '', health: '', due: '', who: '' }; try { localStorage.removeItem('docket-tfilt'); } catch (x) {} renderMain(); } });
 $('title').addEventListener('click', e => { if (e.target.closest('[data-crumb]')) { view = 'assets'; render(); } });
 $('topx').addEventListener('click', e => {
   const nv = e.target.closest('[data-nav]'); if (nv) { if (nv.dataset.nav) { view = 'asset:' + nv.dataset.nav; render(); $('list').scrollTop = 0; } return; }
