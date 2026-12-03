@@ -407,7 +407,8 @@ body{font-size:13px;letter-spacing:-.003em}
 .nav .i{color:var(--ink3)}
 .nav[aria-current="true"]{background:var(--sel)}
 .nav .badge{margin-left:auto;font-size:11px;color:var(--ink2);background:var(--sel);border-radius:9px;padding:0 6px}
-.fbar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);flex:none}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);flex:none;height:auto;min-height:0;max-height:120px;overflow:auto}
+.fbar>*{flex:none}
 .fbar[hidden]{display:none}
 .fbar .chip,.fbar .chip em{font-size:12px}
 .fbar .chip em{font-style:normal;color:var(--ink3);margin-right:4px}
@@ -859,9 +860,9 @@ const I16 = {
 function stIcon(s) {
   s = s || '';
   const ring = '<circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"';
-  if (/^Creative production/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-yel)">${ring}/><path d="M8 5.3a2.7 2.7 0 0 1 0 5.4z" fill="currentColor" stroke="none"/></svg>`;
-  if (/Pending review/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-grn)">${ring}/><path d="M8 8V5.3a2.7 2.7 0 1 1-2.7 2.7z" fill="currentColor" stroke="none"/></svg>`;
-  if (s === 'Changes required') return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-red)"><circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="var(--bg)" stroke-width="1.5"/></svg>`;
+  if (/^Creative (production )?in progress/i.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-yel)">${ring}/><path d="M8 5.3a2.7 2.7 0 0 1 0 5.4z" fill="currentColor" stroke="none"/></svg>`;
+  if (/Pending review|^Creative in Review/i.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-grn)">${ring}/><path d="M8 8V5.3a2.7 2.7 0 1 1-2.7 2.7z" fill="currentColor" stroke="none"/></svg>`;
+  if (/^(Changes required|Revisions in progress)/i.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--h-red)"><circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="var(--bg)" stroke-width="1.5"/></svg>`;
   if (/^(Approved|Trafficking complete|Ad scheduled|Ad live)/.test(s)) return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--accent)"><circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path d="M5.3 8.2l1.7 1.7 3.2-3.4" stroke="var(--bg)" stroke-width="1.5"/></svg>`;
   return `<svg class="i st" viewBox="0 0 16 16" style="color:var(--ink3)">${ring} stroke-dasharray="1.6 2.1"/></svg>`;
 }
@@ -992,7 +993,7 @@ function renderTaskBoard(groups) {
   const doneNow = tasks.filter(t => completed.has(t.key) && inView(t)).slice(0, 12);
   const lane = (key, name, icon, cards, extra) => `<section class="lane" data-tstatus="${key}" aria-label="${name}"><div class="lh">${icon}<span class="ln">${name}</span><span class="c">${cards.length}</span></div>${cards.map(taskCard).join('')}${extra || ''}</section>`;
   const doneH = doneNow.map(t => `<article class="kc done"><div class="ttl">${esc(t.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(t.sheet)}"></i><span>${esc(shortName(t.sheet))}</span></div></article>`).join('') || '<div class="hint pad2">Drag a card here to complete it. In progress sets 50%, Not started sets 0%.</div>';
-  $('list').innerHTML = `<div class="board">${lane('todo', 'Not started', stIcon('Not started'), todo)}${lane('prog', 'In progress', stIcon('Creative production in progress'), prog)}<section class="lane" data-tstatus="done" aria-label="Done"><div class="lh">${stIcon('Ad live')}<span class="ln">Done</span><span class="c">${doneNow.length}</span></div>${doneH}</section></div>`;
+  $('list').innerHTML = `<div class="board">${lane('todo', 'Not started', stIcon('Not started'), todo)}${lane('prog', 'In progress', stIcon('Creative In Progress'), prog)}<section class="lane" data-tstatus="done" aria-label="Done"><div class="lh">${stIcon('Ad live')}<span class="ln">Done</span><span class="c">${doneNow.length}</span></div>${doneH}</section></div>`;
 }
 function taskRow(g) {
   const m = dueMeta(g), n = g.items.length, d = dd(g.due);
@@ -1518,7 +1519,7 @@ let dragged = null;
 const MEDIA_FOLDER = 7797056812148612;
 const A_COLS = ['Asset', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
-const STATUSES = ['Not started/incomplete', 'Media Confirmed', 'Creative production in progress', 'Creative complete - Pending review', 'Changes required', 'Approved - Ready for trafficking', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
+const STATUSES = ['Awaiting Media Confirmation', 'Media Confirmed', 'Creative In Progress', 'Creative in Review', 'Revisions in Progress', 'Approved - Ready for trafficking', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
 const colCache = new Map();
 async function colIdFor(sid, title) {
   const k = sid + '|' + title; if (colCache.has(k)) return colCache.get(k);
@@ -1578,7 +1579,9 @@ async function setStatus_(a, next, quiet) {
   }
 }
 let assets = { state: 'idle', list: [], at: 0, fails: 0, sampled: false, tok: 0, sheets: [] }, aTab = 'open', assetOpen = new Set();
-const stageOf = s => /^Creative production/.test(s) ? 'prod' : /Pending review/.test(s) ? 'review' : s === 'Changes required' ? 'changes'
+const OLD_ST = { 'not started/incomplete': 'Awaiting Media Confirmation', 'creative production in progress': 'Creative In Progress', 'creative complete - pending review': 'Creative in Review', 'changes required': 'Revisions in Progress' };
+const normStatus = s => { const k = String(s || '').trim().toLowerCase(); return OLD_ST[k] || STATUSES.find(x => x.toLowerCase() === k) || String(s || '').trim(); };
+const stageOf = s => /^Creative (production )?in progress/i.test(s) ? 'prod' : /Pending review|^Creative in Review/i.test(s) ? 'review' : /^(Changes required|Revisions in progress)/i.test(s) ? 'changes'
   : /^(Approved|Trafficking complete|Ad scheduled|Ad live|Ad paused)/.test(s) ? 'done' : /^(On hold|Carryover)/.test(s) ? 'hold' : 'todo';
 const parseISO = v => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
 function sheetMonth(name) { const m = /^([A-Za-z]+)\s+'(\d\d)/.exec(name); if (!m) return null; const d = new Date(m[1] + ' 1, 20' + m[2]); return isNaN(d) ? null : d; }
@@ -1651,7 +1654,7 @@ async function loadAssets(silent) {
         const people = parsePeople(who);
         if (!isMe(people)) return;
         const g = t => { const v = r.cells[ci(t)]; return v == null ? '' : String(v); };
-        const status = g('Production Status'), gd = g;
+        const status = normStatus(g('Production Status')), gd = g;
         const stage = stageOf(status);
         const channel = g('Channel'), type = g('Asset Type'), raw = g('Asset'), first = raw.split('\n')[0].trim();
         out.push({
