@@ -930,7 +930,7 @@ function renderSide() {
   $('views').innerHTML = nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
-  $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && a.open).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+Media Plan.*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
+  $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && a.open).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
 }
 function renderMain() {
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
@@ -1591,12 +1591,16 @@ async function findMediaSheets() {
     list = arr.map(x => ({ id: x.id, name: x.name || '', url: x.permalink || '' }));
   } catch (e) {}
   if (!list.length) {
-    const r = await mcpNS.callTool(SERVER, 'execute_workspaces_read', { tool_name: 'search', arguments: { query: 'Media Plan', scopes: ['sheetNames'] } }, { cache: false });
-    const p = pay(r), arr = (p && (p.results || p.result)) || [];
-    list = arr.filter(x => (x.asset_type || x.assetType) === 'sheet').map(x => ({ id: x.asset_id || x.assetId, name: x.match_excerpt || x.matchExcerpt || '', url: '' }));
+    for (const q of ['Asset Tracker', 'Media Plan']) {
+      try {
+        const r = await mcpNS.callTool(SERVER, 'execute_workspaces_read', { tool_name: 'search', arguments: { query: q, scopes: ['sheetNames'] } }, { cache: false });
+        const p = pay(r), arr = (p && (p.results || p.result)) || [];
+        list = list.concat(arr.filter(x => (x.asset_type || x.assetType) === 'sheet').map(x => ({ id: x.asset_id || x.assetId, name: x.match_excerpt || x.matchExcerpt || '', url: '' })));
+      } catch (e) {}
+    }
   }
   const from = new Date(today.getFullYear(), today.getMonth(), 1), seen = new Set();
-  return list.filter(x => /media plan/i.test(x.name) && x.id && !seen.has(x.id) && seen.add(x.id)).map(x => ({ ...x, month: sheetMonth(x.name) }))
+  return list.filter(x => /media plan|asset tracker/i.test(x.name) && x.id && !seen.has(x.id) && seen.add(x.id)).map(x => ({ ...x, month: sheetMonth(x.name) }))
     .filter(x => x.month && x.month >= from).sort((a, b) => a.month - b.month);
 }
 function sheetRows(res) {
@@ -1650,7 +1654,7 @@ async function loadAssets(silent) {
         const stage = stageOf(status);
         const channel = g('Channel'), type = g('Asset Type'), raw = g('Asset'), first = raw.split('\n')[0].trim();
         out.push({
-          key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+Media Plan.*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
+          key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
           title: !first || /^\d{1,2}\/\d{1,2}/.test(first) ? [channel, type].filter(Boolean).join(' ') || 'Asset' : first,
           status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Live/Send Date')),
           hot: /^(true|1|yes)$/i.test(g('Hot change')), who: people.filter(p => !((em && p.email === em) || isMeName(p.name))).map(p => p.name),
@@ -1682,12 +1686,12 @@ function assetPool(q) {
 }
 function assetCard(a) {
   const late = a.open && a.live && dd(a.live) < 0, pr = '';
-  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+Media Plan.*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
+  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
 }
 function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
   const mp = view.startsWith('mp:') ? (assets.sheets || []).find(x => String(x.id) === view.slice(3)) : null;
-  setTop(mp ? mp.name.replace(/\s+Media Plan.*$/i, '') : 'Assets', '');
+  setTop(mp ? mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '') : 'Assets', '');
   $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${aMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${aMode === 'board'}">${I16.board}</button></div>`;
   if (assets.state === 'idle' || assets.state === 'loading') { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
   if (assets.state === 'err') { $('list').className = 'pad'; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
@@ -1695,7 +1699,7 @@ function renderAssets() {
   const all = assetPool(q);
   const nOpen = all.filter(a => a.open).length, nDone = all.filter(a => a.stage === 'done').length;
   const fb = $('fbar'); fb.hidden = false;
-  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+Media Plan.*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
+  fb.innerHTML = `<span class="chip"><em>Assigned to</em> Me</span>${mp ? `<span class="chip"><em>Media plan</em> ${esc(mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span>` : ''}<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
   const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
   setTabs([['open', 'Open', all.filter(a => !DONEISH.includes(a.status)).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
   if (aMode === 'board') {
@@ -1733,7 +1737,7 @@ async function nudgeRow(a) {
 function renderAssetDetail() {
   const a = ctxAsset(); $('list').className = 'split-host';
   if (!a) { if (assets.state === 'ok') { view = 'assets'; renderMain(); } else { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div>'; } return; }
-  const sn = a.sheet.replace(/\s+Media Plan.*$/i, '');
+  const sn = a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '');
   $('title').innerHTML = `<a class="crl" data-crumb="assets">${I16.box}Assets</a>${I16.chevR}<span class="crt">${esc(sn)}</span>${I16.chevR}<b>${esc(a.title)}</b>`; $('sub').textContent = ''; $('tabs').innerHTML = '';
   const [pv_, nx_] = crumbNav(a);
   $('topx').innerHTML = `<button class="ib" type="button" data-nav="${pv_ ? esc(pv_.key) : ''}" ${pv_ ? '' : 'disabled'} aria-label="Previous asset">${I16.chevU}</button><button class="ib" type="button" data-nav="${nx_ ? esc(nx_.key) : ''}" ${nx_ ? '' : 'disabled'} aria-label="Next asset">${I16.chevD}</button>${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${I16.ext}Open in Smartsheet</a>` : ''}`;
