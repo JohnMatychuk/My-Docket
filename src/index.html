@@ -160,6 +160,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .dlg ol{margin:8px 0 12px;padding-left:20px;color:var(--ink2);font-size:13.5px;line-height:1.7}
 .col.wide{max-width:1080px}
 .hello{margin:0 0 20px}
+.col.wide .hello{padding-top:24px}
 .hello h1{font-size:28px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
 .tile{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -714,7 +715,7 @@ let savedAccent = 'Milan blue', savedHex = ''; try { savedAccent = localStorage.
 applyAccent(savedAccent, savedHex);
 
 // ---- state ----
-let tasks = [], view = 'tasks', query = '', sel = null;
+let tasks = [], view = 'dash', query = '', sel = null;
 let proofsWait = null, proofsReview = null, proofErr = false;
 let loaded = false, gotLive = false, mcpNS = null, lastError = null;
 const completed = new Set(), completing = new Set(), expanded = new Set();
@@ -840,6 +841,7 @@ function headFor(due) {
 const I16 = {
   inbox: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 9.5l1.6-5.2a1 1 0 0 1 1-.8h5.8a1 1 0 0 1 1 .8l1.6 5.2v2.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 9.5h3.2l.8 1.5h3l.8-1.5h3.2"/></svg>',
   tasks: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.8 8.2l1.6 1.6 2.9-3.2"/></svg>',
+  dash: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="5.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="3" rx="1.2"/><rect x="9" y="7.5" width="4.5" height="6" rx="1.2"/><rect x="2.5" y="10" width="4.5" height="3.5" rx="1.2"/></svg>',
   box: '<svg class="i" viewBox="0 0 16 16"><path d="M8 2l5 2.8v5.4L8 13l-5-2.8V4.8zM3 4.8l5 2.8 5-2.8M8 7.6V13"/></svg>',
   play: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 3.8v8.4l6.8-4.2z" fill="currentColor"/></svg>',
   bell: '<svg class="i" viewBox="0 0 16 16"><path d="M4 11.5h8l-1-1.6V7a3 3 0 0 0-6 0v2.9zM6.8 13.3h2.4"/></svg>',
@@ -928,13 +930,14 @@ function renderSide() {
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(a => a.open).length : '';
-  $('views').innerHTML = nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && a.open).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
 }
 function renderMain() {
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
+  if (view === 'dash') { $('col').classList.add('wide'); $('top').hidden = true; renderDash(); return; }
   if (view === 'comments') { renderInbox(); return; }
   if (isAssetView()) { view.startsWith('asset:') ? renderAssetDetail() : renderAssets(); return; }
   if (view === 'proofs') { renderProofs(); return; }
@@ -1079,11 +1082,11 @@ function renderDash() {
   const tile = (k, v, cls, view_, jump) => `<button class="tile" type="button" ${view_ ? `data-view="${view_}"` : `data-jump="${jump}"`}><span class="k">${k}</span><span class="v ${v ? cls : 'zero'}">${v == null ? '–' : v}</span></button>`;
   const hello = `<div class="hello"><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${ME.first ? ', ' + esc(ME.first) : ''}</h1><div class="subtitle">${esc(fmtLong(today))}${late ? ' · ' + late + ' overdue' : ''}</div></div>`;
   if (!loaded && !tasks.length) { $('list').innerHTML = hello + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  const tiles = `<div class="tiles">${tile('Overdue', late, 'late', 'today')}${tile('Due today', tod, 'today', 'today')}${tile('Next 7 days', wk, '', 'upcoming')}${tile('Proofs waiting on others', proofsWait ? proofsWait.length : null, '', null, 'proofsWait')}${tile('Proofs for me to review', proofsReview ? proofsReview.length : null, '', null, 'proofsReview')}</div>`;
+  const tiles = `<div class="tiles">${tile('Overdue', late, 'late', 'tasks')}${tile('Due today', tod, 'today', 'tasks')}${tile('Next 7 days', wk, '', 'tasks')}${tile('Proofs waiting on others', proofsWait ? proofsWait.length : null, '', null, 'proofsWait')}${tile('Proofs for me to review', proofsReview ? proofsReview.length : null, '', null, 'proofsReview')}</div>`;
 
   // next up
   const groups = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title)).slice(0, 6);
-  const nextUp = `<section class="card s7"><h3>Next up <span class="c">oldest due first</span><button class="more" type="button" data-view="all">All tasks</button></h3>${groups.length ? '<div role="list">' + groups.map(taskRow).join('') + '</div>' : '<div class="muted">No open tasks. Nice.</div>'}</section>`;
+  const nextUp = `<section class="card s7"><h3>Next up <span class="c">oldest due first</span><button class="more" type="button" data-view="tasks">All tasks</button></h3>${groups.length ? '<div role="list">' + groups.map(taskRow).join('') + '</div>' : '<div class="muted">No open tasks. Nice.</div>'}</section>`;
 
   // workload by due date
   const counts = []; for (let i = 0; i < 14; i++) counts.push(open.filter(t => dd(t.due) === i).length);
@@ -1887,7 +1890,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea');
   if (typing) { if (e.key === 'Escape') { e.target.blur(); if (query) { query = ''; e.target.value = ''; renderMain(); } } return; }
   const i = visibleIds.indexOf(sel), A = ctxAsset(), kk = e.key.toLowerCase();
-  if (gPend) { gPend = false; const m = { i: 'comments', t: 'tasks', a: 'assets', p: 'proofs' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
+  if (gPend) { gPend = false; const m = { d: 'dash', i: 'comments', t: 'tasks', a: 'assets', p: 'proofs' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
   if (kk === 'g' && !e.shiftKey) { gPend = true; clearTimeout(gT); gT = setTimeout(() => { gPend = false; }, 1200); return; }
   if (A) {
     if (kk === 's') { e.preventDefault(); openK('status'); return; }
