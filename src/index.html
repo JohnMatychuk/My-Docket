@@ -177,6 +177,13 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .card h3 .c{font-weight:400;color:var(--ink3)}
 .card h3 .more{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--ink3);border:0;background:none;cursor:pointer;padding:0}
 .card h3 .more:hover{color:var(--ink);text-decoration:underline}
+.dgrid>.pz{grid-column:span var(--sp,6)}
+.pz.off{opacity:.45}
+.pedit{display:flex;gap:6px;align-items:center;margin:-4px 0 10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.pedit button,.pedit select{font:inherit;font-size:12px;height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--hover);color:var(--ink);cursor:pointer}
+.pedit button:disabled{opacity:.35;cursor:default}
+.dctl{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--ink3)}
+.dctl .grow{flex:1}
 .s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}
 .card .task{margin:0 -18px;padding-left:18px;padding-right:18px}
 .card .task:last-child{border-bottom:0}
@@ -221,7 +228,7 @@ a.pr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .lk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk small{color:var(--ink3);font-size:12px}
 .muted{color:var(--ink3);font-size:13px;padding:6px 0 12px}
-@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.s7,.s5,.s6{grid-column:span 12}}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.s7,.s5,.s6,.dgrid>.pz{grid-column:span 12}}
 @media (max-width:760px){.hello h1{font-size:24px}.prj{grid-template-columns:10px minmax(0,1fr) 24px}.prj .tr{display:none}}
 .task{cursor:pointer}
 .as.dropping{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--hover)}
@@ -1118,8 +1125,44 @@ function renderDash() {
   const links = `<section class="card s5 pad"><h3>Quick links</h3><div class="links">${(REPORT_URL ? [{ label: 'My tasks report', sub: 'Smartsheet report', url: REPORT_URL }] : []).concat(QUICK).map(l => `<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${LINK}<span>${esc(l.label)}</span><small>${esc(l.sub)}</small></a>`).join('')}</div></section>`;
 
   const assetsCard = assetsDashCard();
-  $('list').innerHTML = hello + tiles + `<div class="dgrid">${nextUp}${chart}${assetsCard}${pw}${pr}${projCard}${links}</div>`;
+  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by project', projCard], links: ['Quick links', links] };
+  const cfg = dashCfg(); const ids = cfg.order.filter(id => P[id]);
+  const wrap = (id, html, i, vis) => {
+    let h = html.replace(/^<section class="card ([^"]*)"( style="[^"]*")?/, (m, cl) => `<section class="card pz ${cl.replace(/\bs\d+\b/g, '').trim()}${vis ? '' : ' off'}" data-pid="${id}" style="--sp:${cfg.size[id] || DASH_DEF[id]}"`);
+    if (!dashEdit) return h;
+    const sz = cfg.size[id] || DASH_DEF[id];
+    const bar = `<div class="pedit"><button type="button" data-dp="up" data-id="${id}" aria-label="Move earlier"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" data-dp="down" data-id="${id}" aria-label="Move later"${i === ids.length - 1 ? ' disabled' : ''}>↓</button><select data-dpsize="${id}" aria-label="Panel width">${DASH_SIZES.map(([n, l]) => `<option value="${n}"${+sz === n ? ' selected' : ''}>${l}</option>`).join('')}</select><button type="button" data-dp="hide" data-id="${id}">${vis ? 'Hide' : 'Show'}</button></div>`;
+    return h.replace(/^(<section[^>]*>)/, '$1' + bar);
+  };
+  const shown = ids.filter(id => !cfg.hide.includes(id)), hidden = ids.filter(id => cfg.hide.includes(id));
+  const grid = (dashEdit ? ids : shown).map((id, i) => wrap(id, P[id][1], i, !cfg.hide.includes(id))).join('');
+  const ctl = dashEdit ? `<div class="dctl"><span>Use the arrows to reorder and the menu to resize. Saved on this computer.</span><span class="grow"></span><button type="button" class="chip" data-dp="reset">Reset</button><button type="button" class="chip on" data-dp="done">Done</button></div>` : '';
+  const edit = dashEdit ? '' : '<div class="dctl"><span class="grow"></span><button type="button" class="chip" data-dp="edit">Customize</button></div>';
+  $('list').innerHTML = hello + tiles + edit + ctl + `<div class="dgrid">${grid}</div>`;
 }
+const DASH_SIZES = [[4, 'One third'], [6, 'Half'], [8, 'Two thirds'], [12, 'Full width']];
+const DASH_DEF = { next: 8, chart: 4, assets: 12, proofsWait: 6, proofsReview: 6, projects: 8, links: 4 };
+const DASH_ORDER = ['next', 'chart', 'assets', 'proofsWait', 'proofsReview', 'projects', 'links'];
+let dashEdit = false;
+function dashCfg() {
+  let c = {}; try { c = JSON.parse(localStorage.getItem('docket-dash') || '{}') || {}; } catch (e) {}
+  const order = (c.order || []).filter(id => DASH_ORDER.includes(id)); DASH_ORDER.forEach(id => { if (!order.includes(id)) order.push(id); });
+  return { order, hide: (c.hide || []).filter(id => DASH_ORDER.includes(id)), size: c.size || {} };
+}
+function dashSave(c) { try { localStorage.setItem('docket-dash', JSON.stringify(c)); } catch (e) {} renderDash(); }
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-dp]'); if (!b) return;
+  const a = b.dataset.dp, id = b.dataset.id, c = dashCfg();
+  if (a === 'edit') { dashEdit = true; renderDash(); return; }
+  if (a === 'done') { dashEdit = false; renderDash(); return; }
+  if (a === 'reset') { try { localStorage.removeItem('docket-dash'); } catch (x) {} renderDash(); return; }
+  const i = c.order.indexOf(id);
+  if (a === 'up' && i > 0) { [c.order[i - 1], c.order[i]] = [c.order[i], c.order[i - 1]]; }
+  if (a === 'down' && i < c.order.length - 1) { [c.order[i + 1], c.order[i]] = [c.order[i], c.order[i + 1]]; }
+  if (a === 'hide') { c.hide = c.hide.includes(id) ? c.hide.filter(x => x !== id) : c.hide.concat(id); }
+  dashSave(c);
+});
+$('list').addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.dpsize; if (!id) return; const c = dashCfg(); c.size[id] = +e.target.value; dashSave(c); });
 function render() { renderSide(); renderMain(); }
 
 function setStatus(kind, msg) { $('stat').className = 'stat ' + kind; $('statTxt').textContent = msg; }
