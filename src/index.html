@@ -161,6 +161,9 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .col.wide{max-width:1080px}
 .hello{margin:0 0 20px}
 .col.wide .hello{padding-top:24px}
+.col.wide{width:100%;max-width:1280px;margin:0 auto;box-sizing:border-box}
+.col.wide #list,.col.wide #list.pad{padding:0 28px 48px;box-sizing:border-box}
+@media (max-width:720px){.col.wide #list,.col.wide #list.pad{padding:0 16px 40px}.tiles{grid-template-columns:repeat(2,1fr)}}
 .hello h1{font-size:28px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
 .tile{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -395,6 +398,8 @@ body{font-size:13px;letter-spacing:-.003em}
 .grow{flex:1}
 #list{flex:1;min-height:0;overflow:auto}
 #list.pad{padding:0}
+.col.wide #list.pad{padding:0 28px 48px}
+@media (max-width:720px){.col.wide #list.pad{padding:0 16px 40px}}
 #list.split-host,#list.board-host{overflow:hidden;display:flex}
 .tabs{display:flex;gap:2px}
 .tab{background:none;border:0;font:inherit;font-size:13px;color:var(--ink2);padding:4px 10px;border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
