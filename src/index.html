@@ -2580,6 +2580,7 @@ function renderPV() {
       <span class="sp"></span>
       <details><summary>More</summary><div class="menu">
         <button type="button" data-pv2="clearreq">Clear all review requests</button>
+        <button type="button" data-pv2="diag">Copy technical details</button>
         ${multi ? '<button type="button" class="danger" data-pv2="delver">Delete latest version</button>' : ''}
         <button type="button" class="danger" data-pv2="delproof">Delete this proof</button></div></details></div>`;
   const vk = [];
@@ -2706,6 +2707,12 @@ $('pvs').addEventListener('click', async e => {
       const r = await mcpNS.saveFile(url, f.name || 'proof');
       if (r && r.error) throw new Error(r.error); if (r && r.saved) toast('Saved to ' + r.saved, null, null, 6000);
     } catch (err) { toast('Couldn’t save the file: ' + apiMsg(err), null, null, 8000); }
+  }
+  else if (k === 'diag') {
+    const strip = o => JSON.parse(JSON.stringify(o, (kk, v) => /url|token|link/i.test(kk) && typeof v === 'string' ? '[removed]' : v));
+    const d = strip({ app: '9.16.3', name: my.name, info: my.info, versions: my.versions, attachments: my.atts, actions: my.actions, lastUpload: window.__lastUpload || null });
+    try { await navigator.clipboard.writeText(JSON.stringify(d, null, 1)); toast('Technical details copied. Paste them to Claude.'); } catch (err) { toast('Couldn’t copy.'); }
+    const dt = a.closest('details'); if (dt) dt.open = false;
   }
   else if (k === 'copylink') {
     const u = my.info && my.info.proofRequestUrl; if (!u) return;

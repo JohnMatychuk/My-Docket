@@ -279,6 +279,7 @@
     let r;
     try { r = await window.ss.upload('POST', path, file); } catch (e) { throw new ApiError(0, null, 'Could not upload the file'); }
     let j = null; try { j = r.text ? JSON.parse(r.text) : null; } catch (e) { j = null; }
+    window.__lastUpload = { path: String(path).replace(/\/sheets\/\d+/, '/sheets/…'), status: r.status, mode: r.mode || '', body: String(r.text || '').slice(0, 700), file: { name: file && file.name, size: file && file.size } };
     if (r.status < 200 || r.status >= 300) { const err = new ApiError(r.status, j, 'Upload failed (' + r.status + ')'); err.detail = r.mode || ''; throw err; }
     proofCache.clear();
     return (j && j.result) || j;
