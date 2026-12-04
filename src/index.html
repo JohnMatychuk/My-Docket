@@ -2219,7 +2219,7 @@ $('list').addEventListener('click', async e => {
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
   else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
-  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; try { await mcpNS.proofDeleteRequests(rp.sid, orig); } catch (e) {} const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
+  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); let aft = []; try { aft = await mcpNS.proofActions(rp.sid, orig); } catch (e) {} toast(aft.length ? 'Uploaded ' + fl.name + ', but Smartsheet still lists ' + leftNames(aft) + ' as a reviewer. Remove them in Smartsheet.' : 'Uploaded ' + fl.name + ' as a new version.', null, null, aft.length ? 20000 : 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
@@ -2542,6 +2542,19 @@ function mediaFor(my, ver, idx) {
   return { html, vkey, pick, files, prev };
 }
 const ACT_LABEL = { APPROVED: 'Approved', REJECTED: 'Changes requested', PENDING: 'Pending' };
+
+// Clear every review request on a proof, then confirm with Smartsheet that none are left (delete can partly succeed).
+async function clearProofRequests(sid, original) {
+  let left = [];
+  for (let i = 0; i < 2; i++) {
+    try { await mcpNS.proofDeleteRequests(sid, original); } catch (e) { /* checked below */ }
+    try { left = await mcpNS.proofActions(sid, original); } catch (e) { return { ok: null, left: [] }; }
+    if (!left.length) return { ok: true, left: [] };
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  return { ok: false, left };
+}
+const leftNames = l => l.map(x => (x.user && (x.user.name || x.user.email)) || 'a reviewer').join(', ');
 function pendingReviewers(my) {
   const seenU = new Set(), out = [];
   (my.actions || []).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seenU.has(key)) return; seenU.add(key); if (a.actionStatus === 'PENDING' && u.email) out.push(u); });
@@ -2704,7 +2717,7 @@ $('pvs').addEventListener('click', async e => {
   }
   else if (k === 'clearreq') {
     if (!confirm('Clear all review requests on this proof? Reviewers lose their review links. This cannot be undone.')) return;
-    try { await mcpNS.proofDeleteRequests(my.sid, my.original); my.actions = []; toast('Review requests cleared'); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); }
+    try { const cl = await clearProofRequests(my.sid, my.original); my.actions = cl.left || []; toast(cl.ok === false ? 'Smartsheet still lists ' + leftNames(cl.left) + '. Remove them in Smartsheet.' : 'Review requests cleared', null, null, cl.ok === false ? 12000 : 4000); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true); }
     catch (err) { toast('Couldn’t clear the requests: ' + apiMsg(err), null, null, 8000); }
     if (pv === my) renderPV();
   }
@@ -2752,10 +2765,12 @@ $('pvs').addEventListener('click', async e => {
     if (!window.confirm('Add ' + f.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
     my.busy = true; renderPV();
     try {
-      try { await mcpNS.proofDeleteRequests(my.sid, my.original); } catch (e) { /* none to clear */ }
+      const cl = await clearProofRequests(my.sid, my.original);
       const up = await mcpNS.addVersion(my.sid, my.original, f.path);
       await verifyUpload(my.sid, up, f);
-      toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
+      let after = []; try { after = await mcpNS.proofActions(my.sid, my.original); } catch (e) {}
+      if (after.length) toast('Uploaded ' + f.name + ', but Smartsheet still lists ' + leftNames(after) + ' as a reviewer. Remove them in Smartsheet (Share, then the review requests).', null, null, 20000);
+      else toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
       closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
       openProofViewer(my.ref);
     } catch (err) { my.busy = false; toast('Couldn’t upload the new version: ' + apiMsg(err), null, null, 12000); if (pv === my) renderPV(); }
