@@ -715,6 +715,10 @@ body{font-size:13px;letter-spacing:-.003em}
       <a id="discLink" href="#" hidden>Disconnect Smartsheet</a></div>
     <div class="sg"><div class="sh">Updates</div>
       <div class="srow"><span id="verTxt">My Docket</span><a id="updLink" href="#" hidden>Check for updates</a></div></div>
+    <div class="sg"><div class="sh">Daily digest</div>
+      <label class="srow"><span>Morning summary on weekdays</span><input type="checkbox" id="dgOn"></label>
+      <div class="srow"><span>Send at</span><input type="time" id="dgTime" aria-label="Digest time"></div>
+      <div class="srow"><span></span><a id="dgTest" href="#">Send a test now</a></div></div>
     <div class="sg"><div class="sh">Appearance</div><div class="sw" id="sw"><span>Accent</span></div></div>
     <div class="sg"><div class="sh">Shortcuts</div>
       <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> open<br><kbd>G</kbd> then <kbd>I</kbd> <kbd>T</kbd> <kbd>A</kbd> <kbd>P</kbd> go to<br><kbd>⌘</kbd><kbd>K</kbd> commands</div>
@@ -2197,6 +2201,40 @@ document.addEventListener('click', e => {
 $('q').addEventListener('input', e => { query = e.target.value; renderMain(); });
 $('refresh').addEventListener('click', () => { if (!mcpNS) return; loadInbox(true); loadAssets(true); scheduleProofThreads(true); setStatus('', 'Refreshing'); if (INPUT) mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {}); PROOFS.forEach(p => { if (p.input) mcpNS.invalidate(SERVER, TOOL, p.input).catch(() => {}); }); });
 // ---- settings pane ----
+
+// ---- daily digest (desktop notification; reads what is already loaded, writes nothing) ----
+const DGK = 'docket-digest', DGL = 'docket-digest-last';
+const dgGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(DGK) || '{}') || {}; } catch (e) {} return { on: o.on !== false, time: /^\d\d:\d\d$/.test(o.time || '') ? o.time : '08:30' }; };
+const dgSet = o => { try { localStorage.setItem(DGK, JSON.stringify(o)); } catch (e) {} };
+function digestText() {
+  const open = openTasks(), late = open.filter(t => dd(t.due) < 0).length, now = open.filter(t => dd(t.due) === 0).length, wk = open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length;
+  const bits = [];
+  if (late) bits.push(late + ' overdue'); if (now) bits.push(now + ' due today'); if (wk) bits.push(wk + ' more this week');
+  const need = inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : 0; if (need) bits.push(need + (need === 1 ? ' comment needs' : ' comments need') + ' a reply');
+  const live = assets.state === 'ok' ? assetList().filter(a => isOpenA(a) && a.live && dd(a.live) >= 0 && dd(a.live) <= 7).length : 0; if (live) bits.push(live + (live === 1 ? ' asset goes' : ' assets go') + ' live this week');
+  if (!bits.length) return null;
+  const first = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title))[0];
+  return { title: 'Good morning' + (ME.first ? ', ' + ME.first : ''), body: bits.join(' · ') + (first ? '\nFirst up: ' + first.title : '') };
+}
+function digestTick(force) {
+  if (!window.ss || !window.ss.notify || !loaded) return false;
+  const cfg = dgGet(), n = new Date(), ymd = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate();
+  if (!force) {
+    if (!cfg.on || n.getDay() % 6 === 0) return false;
+    const [h, m] = cfg.time.split(':').map(Number), at = new Date(n.getFullYear(), n.getMonth(), n.getDate(), h, m), late = (n - at) / 36e5;
+    if (late < 0 || late > 6) return false;
+    let last = ''; try { last = localStorage.getItem(DGL) || ''; } catch (e) {} if (last === ymd) return false;
+    try { localStorage.setItem(DGL, ymd); } catch (e) {}
+  }
+  const d = digestText(); if (!d) { if (force) window.ss.notify('My Docket', 'Nothing due. You are all caught up.'); return false; }
+  window.ss.notify(d.title, d.body); return true;
+}
+setInterval(() => digestTick(false), 60000); setTimeout(() => digestTick(false), 20000);
+function dgInit() { const c = dgGet(); $('dgOn').checked = c.on; $('dgTime').value = c.time; $('dgTime').disabled = !c.on; }
+$('dgOn').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time: $('dgTime').value || '08:30' }); $('dgTime').disabled = !$('dgOn').checked; });
+$('dgTime').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time: $('dgTime').value || '08:30' }); try { localStorage.removeItem(DGL); } catch (e) {} });
+$('dgTest').addEventListener('click', e => { e.preventDefault(); digestTick(true); });
+dgInit();
 function openSettings() { if (!$('connect').hidden) return; $('setp').hidden = false; $('sbk').hidden = false; $('wsOpen').setAttribute('aria-expanded', 'true'); }
 function closeSettings() { $('setp').hidden = true; $('sbk').hidden = true; $('wsOpen').setAttribute('aria-expanded', 'false'); }
 $('wsOpen').addEventListener('click', () => ($('setp').hidden ? openSettings() : closeSettings()));
