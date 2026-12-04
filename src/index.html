@@ -622,6 +622,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .fsel em{font-style:normal;color:var(--ink3)}
 .fsel select{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12px;padding:0;outline:none;cursor:pointer;max-width:170px}
 .fsel.on{border-color:var(--accent)}
+.teamw{overflow:auto}table.team{width:100%;border-collapse:collapse;font-size:13px}table.team th{font-weight:500;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}table.team td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}table.team tr.tr{cursor:pointer}table.team tr.tr:hover td,table.team tr.on td{background:var(--hover)}table.team td.nm{color:var(--ink);white-space:nowrap}.nmi{display:flex;align-items:center;gap:8px}.tx a{color:var(--accent)}table.team td.late{color:var(--h-red);font-weight:600}table.team .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:11px;color:#fff}table.team .te{font-style:normal;font-size:11px;color:var(--ink3);margin-left:6px}table.team td.w0{color:var(--ink3);text-align:center}table.team td.w{text-align:center;padding:6px 4px}table.team td.w span{display:block;border-radius:6px;padding:3px 0;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,transparent) var(--p),color-mix(in srgb,var(--c) 10%,transparent) var(--p));min-width:46px}.tx{padding:4px 6px 10px 38px}.txr{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px;color:var(--ink2)}.txr .hd{width:8px;height:8px;border-radius:50%;flex:none}.txr .tt{color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txr .tp{color:var(--ink3);white-space:nowrap}.txr .td{white-space:nowrap;width:64px;text-align:right}.txr .td.late{color:var(--h-red)}.txr.more{color:var(--ink3)}.tnote{color:var(--ink3);font-size:12px;margin:14px 2px}
 .vsave{display:inline-flex;align-items:center;gap:4px}.vsave input{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:0 8px;width:150px}.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
 
 /* ---- v9.3 proof viewer ---- */
@@ -921,6 +922,7 @@ function headFor(due) {
 // ---- v9 UI helpers ----
 const I16 = {
   inbox: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 9.5l1.6-5.2a1 1 0 0 1 1-.8h5.8a1 1 0 0 1 1 .8l1.6 5.2v2.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 9.5h3.2l.8 1.5h3l.8-1.5h3.2"/></svg>',
+  team: '<svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 12.5c.3-2.2 1.8-3.4 3.8-3.4s3.5 1.2 3.8 3.4"/><circle cx="11.2" cy="6.2" r="1.7"/><path d="M11.4 9.2c1.4.1 2.2 1.1 2.4 2.6"/></svg>',
   tasks: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.8 8.2l1.6 1.6 2.9-3.2"/></svg>',
   dash: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="5.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="3" rx="1.2"/><rect x="9" y="7.5" width="4.5" height="6" rx="1.2"/><rect x="2.5" y="10" width="4.5" height="3.5" rx="1.2"/></svg>',
   box: '<svg class="i" viewBox="0 0 16 16"><path d="M8 2l5 2.8v5.4L8 13l-5-2.8V4.8zM3 4.8l5 2.8 5-2.8M8 7.6V13"/></svg>',
@@ -1044,17 +1046,64 @@ function renderSide() {
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
-  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
 }
+
+// ---- team view: read-only, straight from each person's Smartsheet "Tasks" report ----
+const TEAM = { state: 'idle', people: [], rows: [], at: 0, tok: 0 }, teamOpen = new Set(), TEAM_WEEKS = 6, CAP_DAYS = 5;
+const durDays = v => { const m = /^\s*([\d.]+)\s*([a-z]*)/i.exec(String(v == null ? '' : v)); if (!m) return 1; const n = parseFloat(m[1]); if (isNaN(n)) return 1; const u = (m[2] || 'd').toLowerCase()[0]; return u === 'h' ? n / 8 : u === 'w' ? n * 5 : u === 'm' ? n / 480 : n; };
+const monOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+async function loadTeam(force) {
+  if (!mcpNS) return;
+  if (!force && TEAM.state === 'ok' && Date.now() - TEAM.at < 300000) return;
+  const tok = ++TEAM.tok; TEAM.state = TEAM.rows.length ? 'ok' : 'loading'; if (view === 'team') renderMain();
+  const ppl = TEAM.people.filter(p => p.tasks);
+  const rows = await Promise.all(ppl.map(async p => {
+    try { const res = await mcpNS.callTool(SERVER, TOOL, { tool_name: 'get_report', arguments: { report_id: p.tasks.id, page_size: 500 } }, { cache: false }); const t = parseReport(res); if (!t) throw new Error('unreadable'); return { name: p.name, url: p.tasks.url || '', tasks: t, err: '' }; }
+    catch (e) { return { name: p.name, url: p.tasks.url || '', tasks: [], err: e && e.code === 'needs_reauth' ? 'Reconnect needed' : 'No access' }; }
+  }));
+  if (tok !== TEAM.tok) return;
+  TEAM.rows = rows; TEAM.at = Date.now(); TEAM.state = rows.length ? 'ok' : 'empty'; if (view === 'team') renderMain();
+}
+function teamStats(tasksList) {
+  const mon = monOf(today), wk = new Array(TEAM_WEEKS).fill(0); let late = 0, lateDays = 0, now = 0, soon = 0;
+  tasksList.forEach(t => {
+    const d = dd(t.due); if (d < 0) { late++; lateDays += durDays(t.dur); } else if (d === 0) now++; else if (d <= 7) soon++;
+    const days = []; for (let x = new Date(t.start); x <= t.due; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) days.push(new Date(x));
+    const use = days.length ? days : [t.due], per = durDays(t.dur) / use.length;
+    use.forEach(x => { const w = Math.floor(Math.round((monOf(x) - mon) / DAY) / 7); if (w >= 0 && w < TEAM_WEEKS) wk[w] += per; });
+  });
+  return { open: tasksList.length, late, lateDays, now, soon, wk };
+}
+function renderTeam() {
+  $('col').classList.add('wide'); setTop('Team', 'Read-only, from each person’s Smartsheet Tasks report'); setTabs([], '');
+  $('topx').innerHTML = '<button class="btn" type="button" data-a="teamrefresh">Refresh</button>';
+  if (TEAM.state === 'idle' || (TEAM.state === 'loading' && !TEAM.rows.length)) { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (TEAM.state === 'idle') loadTeam(); return; }
+  if (!TEAM.rows.length) { $('list').innerHTML = '<div class="empty"><b>No team reports</b>No other Tasks reports are shared with you in Smartsheet.</div>'; return; }
+  const mon = monOf(today), heads = Array.from({ length: TEAM_WEEKS }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i * 7); return d; });
+  const rows = TEAM.rows.map(r => Object.assign({ r }, teamStats(r.tasks))).sort((a, b) => (b.late - a.late) || (b.open - a.open) || a.r.name.localeCompare(b.r.name));
+  const cell = v => { if (v <= 0.04) return '<td class="w0">·</td>'; const c = v > CAP_DAYS ? 'var(--h-red)' : v > CAP_DAYS * 0.8 ? 'var(--h-yel)' : 'var(--h-grn)'; return `<td class="w" title="${v.toFixed(1)} of ${CAP_DAYS} days"><span style="--c:${c};--p:${Math.min(100, Math.round(v / CAP_DAYS * 100))}%">${v.toFixed(1)}</span></td>`; };
+  let h = `<div class="teamw"><table class="team"><thead><tr><th>Person</th><th>Open</th><th>Overdue</th><th>Today</th><th>7 days</th>${heads.map((d, i) => `<th class="wh">${i === 0 ? 'This wk' : fmtShort(d)}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(x => {
+    const open = teamOpen.has(x.r.name);
+    h += `<tr class="tr${open ? ' on' : ''}" data-team="${esc(x.r.name)}" tabindex="0"><td class="nm"><div class="nmi"><i class="av" style="background:${colorFor(x.r.name)}">${esc(x.r.name[0] || '?')}</i>${esc(x.r.name)}${x.r.err ? `<em class="te">${esc(x.r.err)}</em>` : ''}</div></td><td>${x.open}</td><td class="${x.late ? 'late' : ''}">${x.late || '·'}</td><td>${x.now || '·'}</td><td>${x.soon || '·'}</td>${x.wk.map(cell).join('')}</tr>`;
+    if (open) {
+      const list = x.r.tasks.slice().sort((a, b) => (a.due - b.due) || a.title.localeCompare(b.title)).slice(0, 14);
+      h += `<tr class="trx"><td colspan="${5 + TEAM_WEEKS}"><div class="tx">${list.map(t => { const d = dd(t.due); return `<div class="txr"><i class="hd" style="background:${healthColor(t.health)}"></i><span class="tt">${esc(t.title)}</span><span class="tp">${esc(shortName(t.sheet))}</span><span class="td${d < 0 ? ' late' : ''}">${d < 0 ? Math.abs(d) + 'd late' : d === 0 ? 'Today' : fmtShort(t.due)}</span></div>`; }).join('')}${x.r.tasks.length > 14 ? `<div class="txr more">+${x.r.tasks.length - 14} more</div>` : ''}${x.r.url ? `<div class="txr"><a href="${esc(x.r.url)}" target="_blank" rel="noopener">Open ${esc(x.r.name)}’s report in Smartsheet</a></div>` : ''}</div></td></tr>`;
+    }
+  });
+  $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload spreads each task’s Duration evenly across its working days. A full week is ${CAP_DAYS} days. Tasks without a Duration count as 1 day. Updated ${clock(TEAM.at)}.</p>`;
+}
 function renderMain() {
-  { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') ? 'hidden' : ''; }
+  { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') || view === 'team' ? 'hidden' : ''; }
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
   if (view === 'dash') { $('col').classList.add('wide'); $('top').hidden = true; renderDash(); return; }
   if (view === 'comments') { renderInbox(); return; }
   if (isAssetView()) { view.startsWith('asset:') ? renderAssetDetail() : renderAssets(); return; }
+  if (view === 'team') { renderTeam(); return; }
   if (view === 'proofs') { renderProofs(); return; }
   if (view === 'projects') { renderProjects(); return; }
   if (view !== 'tasks' && !view.startsWith('p:')) view = 'tasks';
@@ -2129,6 +2178,8 @@ document.addEventListener('click', e => {
   const pvEl = e.target.closest('[data-pv]');
   if (pvEl) { const [m, i] = pvEl.dataset.pv.split('|'); const p = (m === 'wait' ? proofsWait : proofsReview || [])[Number(i)]; if (p) { if (p.proof) openProofViewer({ sid: p.sid, proof: p.proof, name: p.name, sheet: p.sheet, url: p.url }); else if (p.url) window.open(p.url, '_blank'); } return; }
   const jp = e.target.closest('[data-jump]'); if (jp) { const el = $(jp.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const tm = e.target.closest('[data-team]'); if (tm) { const n = tm.dataset.team; teamOpen.has(n) ? teamOpen.delete(n) : teamOpen.add(n); renderMain(); return; }
+  const tr = e.target.closest('[data-a="teamrefresh"]'); if (tr) { loadTeam(true); return; }
   const nv = e.target.closest('[data-view]'); if (nv) { view = nv.dataset.view; sel = null; render(); window.scrollTo(0, 0); return; }
   const gt = e.target.closest('[data-gantt="today"]'); if (gt) { const h = $('list'); h.scrollTo({ left: Math.max(0, h.querySelector('.g-today').offsetLeft - 160), behavior: 'smooth' }); return; }
   const row = e.target.closest('.task, .g-row[data-g]'); if (!row) return;
@@ -2671,7 +2722,7 @@ async function startApp() {
   let reports = [];
   try { reports = listFrom(await mcpNS.callTool(SERVER, TOOL, { tool_name: 'list_reports', arguments: { page_size: 100 } })); }
   catch (error) { onEvent({ type: 'error', error }); return; }
-  const people = groupPeople(reports);
+  const people = groupPeople(reports); TEAM.people = people;
   if (!people.length) { loaded = true; setStatus('warn', 'No reports found'); setNotice('I could not find any Smartsheet reports shared with you.'); render(); return; }
   let person = ME.name ? people.find(p => sameName(p.name, ME.name)) : null;
   if (person) { start(person, false); return; }
