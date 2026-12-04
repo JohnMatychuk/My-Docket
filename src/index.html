@@ -624,6 +624,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .fsel.on{border-color:var(--accent)}
 .teamw{overflow:auto}table.team{width:100%;border-collapse:collapse;font-size:13px}table.team th{font-weight:500;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}table.team td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}table.team tr.tr{cursor:pointer}table.team tr.tr:hover td,table.team tr.on td{background:var(--hover)}table.team td.nm{color:var(--ink);white-space:nowrap}.nmi{display:flex;align-items:center;gap:8px}.tx a{color:var(--accent)}table.team td.late{color:var(--h-red);font-weight:600}table.team .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:11px;color:#fff}table.team .te{font-style:normal;font-size:11px;color:var(--ink3);margin-left:6px}table.team td.w0{color:var(--ink3);text-align:center}table.team td.w{text-align:center;padding:6px 4px}table.team td.w span{display:block;border-radius:6px;padding:3px 0;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,transparent) var(--p),color-mix(in srgb,var(--c) 10%,transparent) var(--p));min-width:46px}.tx{padding:4px 6px 10px 38px}.txr{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px;color:var(--ink2)}.txr .hd{width:8px;height:8px;border-radius:50%;flex:none}.txr .tt{color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txr .tp{color:var(--ink3);white-space:nowrap}.txr .td{white-space:nowrap;width:64px;text-align:right}.txr .td.late{color:var(--h-red)}.txr.more{color:var(--ink3)}.tnote{color:var(--ink3);font-size:12px;margin:14px 2px}
 .cxs{margin-left:auto;display:none;gap:6px}.c:hover .cxs,.rbody .cm:hover .cxs{display:inline-flex}.cx{background:none;border:0;color:var(--ink3);font:inherit;font-size:11.5px;cursor:pointer;padding:0}.cx:hover{color:var(--ink)}.cx.danger{color:var(--h-red)}.c .who,.cm .h{display:flex;align-items:center;gap:8px}.cxta{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 8px;resize:vertical}.cxrow{display:flex;gap:6px;margin-top:6px}.atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip.att::before{content:"\1F4CE ";}.mnu{position:fixed;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-direction:column}.mni{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;border-radius:6px;cursor:pointer}.mni span{color:var(--ink3);font-size:11.5px}.mni.on,.mni:hover{background:var(--hover)}
+.hxlist{max-height:52vh;overflow:auto;margin:10px 0}.hxrow{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}.hxrow.un{opacity:.55}.hxrow .hxm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hxrow .hxm b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hxrow .hxm span{color:var(--ink3);font-size:12px}
 .vsave{display:inline-flex;align-items:center;gap:4px}.vsave input{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:0 8px;width:150px}.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
 
 /* ---- v9.3 proof viewer ---- */
@@ -715,7 +716,8 @@ body{font-size:13px;letter-spacing:-.003em}
       <a id="repLink" href="#" target="_blank" rel="noopener" hidden>Open report in Smartsheet</a>
       <a id="discLink" href="#" hidden>Disconnect Smartsheet</a></div>
     <div class="sg"><div class="sh">Updates</div>
-      <div class="srow"><span id="verTxt">My Docket</span><a id="updLink" href="#" hidden>Check for updates</a></div></div>
+      <div class="srow"><span id="verTxt">My Docket</span><a id="updLink" href="#" hidden>Check for updates</a></div>
+      <div class="srow"><span>Changes made from this app</span><a id="histLink" href="#">View history</a></div></div>
     <div class="sg"><div class="sh">Daily digest</div>
       <label class="srow"><span>Morning summary on weekdays</span><input type="checkbox" id="dgOn"></label>
       <div class="srow"><span>Send at</span><input type="time" id="dgTime" aria-label="Digest time"></div>
@@ -1469,6 +1471,7 @@ async function setProgress(g, pct) {
   try {
     const bySheet = new Map(); writable.forEach(it => { if (!bySheet.has(it.sid)) bySheet.set(it.sid, []); bySheet.get(it.sid).push(it); });
     for (const [sid, list] of bySheet) await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(sid), rows: list.map(it => ({ id: it.rid, cells: [{ columnId: it.cid, value: pct }] })) } }, { cache: false });
+    hlog({ k: 'pct', title: g.title, sheet: writable[0].sheet, to: Math.round(pct * 100) + '%', rows: writable.map((i, n) => ({ sid: i.sid, rid: i.rid, cid: i.cid, prev: prev[n] })) });
     toast(g.title + ': ' + Math.round(pct * 100) + '% complete', 'Undo', () => { $('toast').hidden = true; setProgress(g, prevNum); }, 6000);
     mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
   } catch (err) { writable.forEach((i, n) => { i.pctShown = prev[n]; }); renderMain(); toast(writeError(err), null, null, 8000); }
@@ -1482,7 +1485,7 @@ async function complete(items, title) {
   setTimeout(() => { writable.forEach(i => { completing.delete(i.key); completed.add(i.key); }); render(); }, 450);
   try {
     await job;
-    lastUndo = writable;
+    lastUndo = writable; hlog({ k: 'done', title, sheet: writable[0].sheet, rows: writable.map(i => ({ sid: i.sid, rid: i.rid, cid: i.cid, prev: i.prev })) });
     toast((writable.length > 1 ? `Completed ${writable.length} tasks` : 'Completed: ' + title) + ' · ' + shortName(writable[0].sheet), 'Undo', undoLast);
     mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
   } catch (err) {
@@ -1912,6 +1915,7 @@ async function toggleHot(a, quiet) {
   try {
     const cid = await colIdFor(a.sid, 'Hot change');
     await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
+    hlog({ k: 'hot', title: a.title, sheet: a.sheet, sid: a.sid, rid: a.rid, to: next });
     if (!quiet) toast(a.title + (next ? ' flagged as a hot change' : ' hot change cleared'), 'Undo', () => { $('toast').hidden = true; toggleHot(a, true); }, 8000);
   } catch (e) {
     a.hot = !next; renderMain();
@@ -1936,6 +1940,7 @@ async function setStatus_(a, next, quiet) {
     const opts = statusOpts.get(a.sid);
     if (opts && opts.length && !opts.includes(next)) throw Object.assign(new Error('not an option'), { bad: 1 });
     await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(a.sid), rows: [{ id: Number(a.rid), cells: [{ columnId: Number(cid), value: next }] }] } }, { cache: false });
+    hlog({ k: 'status', title: a.title, sheet: a.sheet, sid: a.sid, rid: a.rid, from: prev, to: next });
     if (!quiet) toast(a.title + ' → ' + next, 'Undo', () => { $('toast').hidden = true; setStatus_(a, prev, true); }, 8000);
   } catch (e) {
     a.status = prev; a.stage = stageOf(prev); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
@@ -2288,8 +2293,43 @@ $('dgOn').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time
 $('dgTime').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time: $('dgTime').value || '08:30' }); try { localStorage.removeItem(DGL); } catch (e) {} });
 $('dgTest').addEventListener('click', e => { e.preventDefault(); digestTick(true); });
 dgInit();
+
+// ---- change history: what this app wrote to Smartsheet on this Mac, with undo (tucked into Settings and Cmd+K) ----
+const HK = 'docket-history';
+const hGet = () => { try { const a = JSON.parse(localStorage.getItem(HK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const hPut = a => { try { localStorage.setItem(HK, JSON.stringify(a.slice(0, 40))); } catch (e) {} };
+function hlog(e) { try { const a = hGet(); a.unshift(Object.assign({ id: Date.now() + '' + Math.floor(Math.random() * 1000), at: Date.now(), who: ME.email || ME.name || '' }, e)); hPut(a); } catch (x) {} }
+const hLabel = e => e.k === 'done' ? 'Completed' : e.k === 'pct' ? 'Progress set to ' + e.to : e.k === 'status' ? (e.from || 'No status') + ' → ' + e.to : e.k === 'hot' ? (e.to ? 'Hot change flagged' : 'Hot change cleared') : 'Changed';
+function openHistory() {
+  closeSettings(); detailId = null;
+  const a = hGet().filter(e => !e.who || e.who === (ME.email || ME.name || ''));
+  $('dlg').innerHTML = `<div class="hd"><div><h2 style="margin:0;font-size:16px">Recent changes</h2><div class="small" style="margin-top:2px">What My Docket changed in Smartsheet on this Mac. Undo puts the earlier value back.</div></div></div>
+    <div class="hxlist">${a.length ? a.map(e => `<div class="hxrow${e.undone ? ' un' : ''}"><div class="hxm"><b>${esc(e.title || 'Item')}</b><span>${esc(hLabel(e))}${e.sheet ? ' · ' + esc(shortName(e.sheet)) : ''} · ${esc(relTime(new Date(e.at).toISOString()))}</span></div>${e.undone ? '<span class="small">Undone</span>' : `<button class="btn" type="button" data-h="undo" data-id="${esc(e.id)}">Undo</button>`}</div>`).join('') : '<p class="small" style="padding:12px 0">Nothing yet. Completing tasks, changing progress or status will show up here.</p>'}</div>
+    <div class="ft"><button class="btn" type="button" data-h="close">Close</button></div>`;
+  $('scrim').hidden = false;
+}
+async function hUndo(id, btn) {
+  const all = hGet(), e = all.find(x => x.id === id); if (!e || e.undone || !mcpNS) return;
+  btn.disabled = true; btn.textContent = 'Undoing…';
+  try {
+    if (e.k === 'done' || e.k === 'pct') {
+      const bySheet = new Map(); e.rows.forEach(r => { if (!bySheet.has(r.sid)) bySheet.set(r.sid, []); bySheet.get(r.sid).push(r); });
+      for (const [sid, list] of bySheet) await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(sid), rows: list.map(r => ({ id: r.rid, cells: [{ columnId: r.cid, value: r.prev != null ? r.prev : '' }] })) } }, { cache: false });
+      if (e.k === 'done') e.rows.forEach(r => { const t = tasks.find(x => String(x.rid) === String(r.rid)); if (t) completed.delete(t.key); });
+      mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {});
+    } else if (e.k === 'status' || e.k === 'hot') {
+      const cid = e.k === 'status' ? await statusColId(e.sid) : await colIdFor(e.sid, 'Hot change');
+      if (e.k === 'status') { const o = statusOpts.get(e.sid); if (e.from && o && o.length && !o.includes(e.from)) throw new Error('not an option'); }
+      await mcpNS.callTool(SERVER, 'execute_sheets_write', { tool_name: 'update_rows', arguments: { sheet_id: Number(e.sid), rows: [{ id: Number(e.rid), cells: [{ columnId: Number(cid), value: e.k === 'status' ? (e.from || '') : !e.to }] }] } }, { cache: false });
+      const a = assets.list.find(x => x.sid === String(e.sid) && String(x.rid) === String(e.rid)); if (a) { if (e.k === 'status') { a.status = e.from || ''; a.stage = stageOf(a.status); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage); } else a.hot = !e.to; }
+    }
+    e.undone = true; hPut(all); render(); toast('Undone: ' + (e.title || 'change'), null, null, 4000); openHistory();
+  } catch (x) { btn.disabled = false; btn.textContent = 'Undo'; toast('Couldn’t undo that. It may have changed in Smartsheet since, or you may not have edit access.', null, null, 6000); }
+}
+$('dlg').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'close') closeDetail(); else if (b.dataset.h === 'undo') hUndo(b.dataset.id, b); });
 function openSettings() { if (!$('connect').hidden) return; $('setp').hidden = false; $('sbk').hidden = false; $('wsOpen').setAttribute('aria-expanded', 'true'); }
 function closeSettings() { $('setp').hidden = true; $('sbk').hidden = true; $('wsOpen').setAttribute('aria-expanded', 'false'); }
+$('histLink').addEventListener('click', e => { e.preventDefault(); openHistory(); });
 $('wsOpen').addEventListener('click', () => ($('setp').hidden ? openSettings() : closeSettings()));
 $('sbk').addEventListener('click', closeSettings);
 $('discLink').addEventListener('click', closeSettings);
@@ -2859,6 +2899,7 @@ function kItems() {
     out.push({ t: 'Action', n: 'Nudge pending reviewers', sub: '', hay: 'nudge remind reviewers ' + lab, keys: 'N', run: () => nudgeAsset(A) });
     if (A.url) out.push({ t: 'Action', n: 'Open in Smartsheet', sub: '', hay: 'open smartsheet ' + lab, keys: 'O', run: () => window.open(A.url, '_blank') });
   }
+  out.push({ t: 'Action', n: 'Recent changes', sub: 'Undo history', hay: 'recent changes history undo log', keys: '', run: () => setTimeout(openHistory, 20) });
   out.push({ t: 'Action', n: 'Settings', sub: 'Version, Smartsheet, accent', hay: 'settings preferences version update smartsheet disconnect accent shortcuts', keys: '', run: () => setTimeout(openSettings, 20) });
   [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
   groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { view = 'tasks'; render(); openDetail(g.id); } }));
