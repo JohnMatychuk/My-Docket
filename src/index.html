@@ -984,7 +984,7 @@ async function loadRowProof(a) {
     const rec = info ? { state: 'ok', proof: info.proof, versions: info.versions, url: info.url, sid: a.sid, name: a.title, sheet: a.sheet, actions: null, threads: null } : { state: 'ok', proof: null };
     rowProofs.set(a.key, rec); if (ctxAsset() && ctxAsset().key === a.key) renderMain();
     if (info) {
-      mcpNS.proofLatestActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = actsFor(info.proof.original_id || info.proof.id, x); }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
+      mcpNS.proofLatestActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = (x || []); }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
       mcpNS.proofAttachments(a.sid, info.proof.id).then(async l => { const att = (l || []).find(isVid) || (l || [])[0]; if (!att) return; rec.media = { name: att.name || '' }; if (isImg(att)) { try { rec.media.img = att.url || await mcpNS.attachmentUrl(a.sid, att.id); } catch (e) {} } if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
       mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0], ver: t.ver || '' }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
     }
@@ -2228,7 +2228,7 @@ $('list').addEventListener('click', async e => {
     const orig = rp.proof.original_id || rp.proof.id;
     if (VIDEXT.test((rp.media && rp.media.name) || '') || rp.proof.type === 'VIDEO') {
       if (!window.confirm('Videos need Smartsheet to convert them, and that only starts when you upload inside Smartsheet.\n\nThis clears the current review requests, then opens the proof in Smartsheet. Add the new version there.')) return;
-      const cl = await clearProofRequests(rp.sid, orig); rp.actions = [];
+      const cl = await clearProofRequests(rp.sid, orig); try { rp.actions = await mcpNS.proofLatestActions(rp.sid, orig); } catch (e) {}
       toast(cl.ok ? 'Reviewers cleared. Add the new version in Smartsheet.' : 'Couldn’t clear the reviewers. Clear them in Smartsheet, then add the new version.', null, null, 9000);
       renderMain(); if (rp.url) window.open(rp.url, '_blank'); return;
     }
@@ -2518,7 +2518,7 @@ async function openProofViewer(ref) {
     my.original = info.original || my.proof.original_id || my.proof.id;
     my.cur = my.versions[my.versions.length - 1].id;
     Promise.all([mcpNS.proofGet(my.sid, my.original).then(r => r && (r.result || r), () => null), mcpNS.proofLatestActions(my.sid, my.original).catch(() => null)])
-      .then(([i, a]) => { if (pv === my) { my.info = i; my.actions = a && actsFor(my.original, a); renderPV(); } });
+      .then(([i, a]) => { if (pv === my) { my.info = i; my.actions = a; renderPV(); } });
     await loadPVVersion(my, my.cur);
     my.state = 'ok';
   } catch (e) { my.state = 'err'; my.err = apiMsg(e); }
@@ -2557,17 +2557,10 @@ function mediaFor(my, ver, idx) {
 }
 const ACT_LABEL = { APPROVED: 'Approved', REJECTED: 'Changes requested', PENDING: 'Pending' };
 
-// Smartsheet keeps returning old reviewers from the request-actions call after a clear, so the app remembers which proofs it cleared
-// and shows no reviewers for them until someone is invited again.
-const CLRK = 'docket-cleared', VIDEXT = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
-const clrGet = () => { try { return JSON.parse(localStorage.getItem(CLRK) || '{}') || {}; } catch (e) { return {}; } };
-function markCleared(orig) { const m = clrGet(); m[orig] = 1; try { localStorage.setItem(CLRK, JSON.stringify(m)); } catch (e) {} }
-function unmarkCleared(orig) { const m = clrGet(); delete m[orig]; try { localStorage.setItem(CLRK, JSON.stringify(m)); } catch (e) {} }
-const actsFor = (orig, list) => clrGet()[orig] ? [] : (list || []);
+const VIDEXT = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
 async function clearProofRequests(sid, original) {
   let ok = true;
   try { await mcpNS.proofDeleteRequests(sid, original); } catch (e) { ok = false; }
-  if (ok) markCleared(original);
   return { ok };
 }
 const leftNames = l => l.map(x => (x.user && (x.user.name || x.user.email)) || 'a reviewer').join(', ');
@@ -2740,7 +2733,7 @@ $('pvs').addEventListener('click', async e => {
   }
   else if (k === 'clearreq') {
     if (!confirm('Clear all review requests on this proof? Reviewers lose their review links. This cannot be undone.')) return;
-    try { const cl = await clearProofRequests(my.sid, my.original); my.actions = []; toast(cl.ok ? 'Review requests cleared.' : 'Couldn’t clear the requests. Try again or clear them in Smartsheet.', null, null, 7000); }
+    try { const cl = await clearProofRequests(my.sid, my.original); try { my.actions = await mcpNS.proofLatestActions(my.sid, my.original); } catch (e) {} toast(cl.ok ? 'Review requests cleared.' : 'Couldn’t clear the requests. Try again or clear them in Smartsheet.', null, null, 7000); }
     catch (err) { toast('Couldn’t clear the requests: ' + apiMsg(err), null, null, 8000); }
     if (pv === my) renderPV();
   }
@@ -2762,7 +2755,6 @@ $('pvs').addEventListener('click', async e => {
     my.drafts['iv-to'] = $('iv-to').value; my.drafts['iv-sub'] = $('iv-sub').value; my.drafts['iv-msg'] = $('iv-msg').value; my.drafts['iv-cc'] = $('iv-cc').checked;
     my.busy = true; renderPV();
     try {
-      unmarkCleared(my.original);
       await mcpNS.proofRequest(my.sid, my.original, { emails: to, subject: $('iv-sub') ? my.drafts['iv-sub'] : '', message: my.drafts['iv-msg'], ccMe: my.drafts['iv-cc'] });
       toast('Invited ' + to.length + (to.length > 1 ? ' reviewers' : ' reviewer'));
       my.inv = false; ['iv-to', 'iv-sub', 'iv-msg', 'iv-cc'].forEach(x => delete my.drafts[x]);
@@ -2780,7 +2772,7 @@ $('pvs').addEventListener('click', async e => {
       await mcpNS.proofRequest(my.sid, my.original, { emails: pend.map(u => u.email), subject: 'Reminder: please review ' + my.name, message: 'Quick reminder to review this proof when you get a chance. Thanks!', ccMe: false });
       try { const mm = JSON.parse(localStorage.getItem('docket-nudge') || '{}') || {}; mm[my.original] = Date.now(); localStorage.setItem('docket-nudge', JSON.stringify(mm)); } catch (x) {}
       toast('Reminder sent to ' + pend.length + (pend.length > 1 ? ' reviewers' : ' reviewer'));
-      mcpNS.proofLatestActions(my.sid, my.original).then(a => { if (pv === my) { my.actions = actsFor(my.original, a); renderPV(); } }, () => {});
+      mcpNS.proofLatestActions(my.sid, my.original).then(a => { if (pv === my) { my.actions = a; renderPV(); } }, () => {});
     } catch (err) { toast('Couldn’t send the reminder: ' + apiMsg(err), null, null, 9000); }
     my.busy = false; if (pv === my) renderPV();
   }
@@ -2790,7 +2782,8 @@ $('pvs').addEventListener('click', async e => {
       if (!window.confirm('Videos need Smartsheet to convert them, and that only starts when you upload inside Smartsheet.\n\nThis clears the current review requests, then opens the proof in Smartsheet. Add the new version there.')) return;
       my.busy = true; renderPV();
       const cl = await clearProofRequests(my.sid, my.original);
-      my.busy = false; my.actions = actsFor(my.original, my.actions); renderPV();
+      try { my.actions = await mcpNS.proofLatestActions(my.sid, my.original); } catch (e) {}
+      my.busy = false; renderPV();
       toast(cl.ok ? 'Reviewers cleared. Add the new version in Smartsheet.' : 'Couldn’t clear the reviewers. Clear them in Smartsheet, then add the new version.', null, null, 9000);
       if (my.url) window.open(my.url, '_blank');
       return;
@@ -2880,7 +2873,7 @@ $('cps').addEventListener('click', async e => {
     catch (err) { my.busy = false; renderCP(); toast('Couldn’t create the proof: ' + apiMsg(err), null, null, 14000); return; }
     const orig = (res && (res.originalId || res.id)) || null;
     let invited = '';
-    if (to.length && orig) { try { unmarkCleared(orig); await mcpNS.proofRequest(my.a.sid, orig, { emails: to, subject: 'Proof review: ' + ((res && res.name) || my.a.title), message: my.msg, ccMe: true }); invited = ' and invited ' + to.length; } catch (err) { invited = '. The invite did not send: ' + apiMsg(err); } }
+    if (to.length && orig) { try { await mcpNS.proofRequest(my.a.sid, orig, { emails: to, subject: 'Proof review: ' + ((res && res.name) || my.a.title), message: my.msg, ccMe: true }); invited = ' and invited ' + to.length; } catch (err) { invited = '. The invite did not send: ' + apiMsg(err); } }
     toast('Proof created' + invited, null, null, 9000);
     closeCP(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
     if (res && res.id) openProofViewer({ sid: my.a.sid, proof: { id: res.id, original_id: orig || res.id, all_ids: [res.id, orig].filter(Boolean), name: res.name || my.a.title, version: res.version || 1 }, name: res.name || my.a.title, sheet: my.a.sheet, url: res.proofRequestUrl || '' });
