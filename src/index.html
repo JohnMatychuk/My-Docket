@@ -622,7 +622,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .fsel em{font-style:normal;color:var(--ink3)}
 .fsel select{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12px;padding:0;outline:none;cursor:pointer;max-width:170px}
 .fsel.on{border-color:var(--accent)}
-.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
+.vsave{display:inline-flex;align-items:center;gap:4px}.vsave input{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:0 8px;width:150px}.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
 
 /* ---- v9.3 proof viewer ---- */
 .pv{align-items:stretch;background:var(--bg);border-radius:12px}
@@ -992,11 +992,43 @@ const tPass = t => {
   if (tFilt.due) { const d = dd(t.due), b = d < 0 ? 'late' : d === 0 ? 'today' : d < 7 ? 'week' : 'later'; if (b !== tFilt.due) return false; }
   return true;
 };
+
+// ---- saved views (local to this Mac; filters only, nothing written to Smartsheet) ----
+const VIEWK = 'docket-views', T0 = { proj: '', health: '', due: '', who: '' }, A0 = { channel: '', type: '', status: '', live: '', who: '', hot: '' };
+let vSaving = '';
+const vLoad = () => { try { return JSON.parse(localStorage.getItem(VIEWK) || '{}') || {}; } catch (e) { return {}; } };
+const vStore = o => { try { localStorage.setItem(VIEWK, JSON.stringify(o)); } catch (e) {} };
+function viewsHtml(kind) {
+  const list = vLoad()[kind] || [], f = kind === 't' ? tFilt : aFilt, cur = JSON.stringify(f);
+  if (vSaving === kind) return '<span class="vsave"><input id="vname" placeholder="Name this view" maxlength="30" autocomplete="off" aria-label="View name"><button class="fclear" type="button" data-v="ok">Save</button><button class="fclear" type="button" data-v="cancel">Cancel</button></span>';
+  const hit = list.findIndex(v => JSON.stringify(Object.assign({}, kind === 't' ? T0 : A0, v.f)) === cur), any = Object.values(f).some(Boolean);
+  let h = `<label class="fsel${hit >= 0 ? ' on' : ''}"><em>View</em><select data-v="pick" aria-label="Saved views"><option value="">${esc(hit >= 0 ? list[hit].n : any ? 'Custom' : 'Default')}</option>`;
+  if (any) h += '<option value="__all">Clear filters</option>';
+  h += list.map((v, i) => `<option value="${i}">${esc(v.n)}</option>`).join('');
+  if (any && hit < 0) h += '<option value="__save">Save current filters…</option>';
+  if (hit >= 0) h += `<option value="__del">Delete “${esc(list[hit].n)}”</option>`;
+  return h + '</select></label>';
+}
+function viewAct(kind, val) {
+  const all = vLoad(), list = all[kind] || [], set = kind === 't' ? v => { tFilt = Object.assign({}, T0, v); try { localStorage.setItem('docket-tfilt', JSON.stringify(tFilt)); } catch (e) {} } : v => { aFilt = Object.assign({}, A0, v); try { localStorage.setItem('docket-afilt', JSON.stringify(aFilt)); } catch (e) {} };
+  if (val === '__all') set({});
+  else if (val === '__save') { vSaving = kind; }
+  else if (val === '__del') { const f = kind === 't' ? tFilt : aFilt, i = list.findIndex(v => JSON.stringify(Object.assign({}, kind === 't' ? T0 : A0, v.f)) === JSON.stringify(f)); if (i >= 0) { list.splice(i, 1); all[kind] = list; vStore(all); } }
+  else if (list[+val]) set(list[+val].f);
+  renderMain();
+  if (vSaving) { const el = $('vname'); if (el) el.focus(); }
+}
+function viewSaveNow(kind) {
+  const el = $('vname'), n = el ? el.value.trim() : ''; if (!n) { vSaving = ''; renderMain(); return; }
+  const all = vLoad(), list = all[kind] || [], f = Object.assign({}, kind === 't' ? tFilt : aFilt), i = list.findIndex(v => v.n.toLowerCase() === n.toLowerCase());
+  if (i >= 0) list[i] = { n, f }; else list.push({ n, f });
+  all[kind] = list.slice(0, 20); vStore(all); vSaving = ''; renderMain(); toast('Saved view “' + n + '”');
+}
 function tasksFilterBar(base) {
   const fb = $('fbar'); fb.hidden = false;
   const projs = [...new Set(base.map(t => t.sheet))].sort(), people = [...new Set(base.flatMap(t => t.others || []))].sort();
   const sel = (key, label, opts) => `<label class="fsel${tFilt[key] ? ' on' : ''}"><em>${label}</em><select data-f="${key}" aria-label="${label}"><option value="">Any</option>${opts.map(([v, n]) => `<option value="${esc(v)}"${tFilt[key] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
-  fb.innerHTML = sel('proj', 'Project', projs.map(p => [p, shortName(p)])) + sel('health', 'Health', [['Red', 'Off track'], ['Yellow', 'At risk'], ['Green', 'On track'], ['None', 'No health']]) + sel('due', 'Due', [['late', 'Overdue'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + sel('who', 'With', people.map(p => [p, p]))
+  fb.innerHTML = viewsHtml('t') + sel('proj', 'Project', projs.map(p => [p, shortName(p)])) + sel('health', 'Health', [['Red', 'Off track'], ['Yellow', 'At risk'], ['Green', 'On track'], ['None', 'No health']]) + sel('due', 'Due', [['late', 'Overdue'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + sel('who', 'With', people.map(p => [p, p]))
     + (Object.values(tFilt).some(Boolean) ? '<button class="fclear" type="button" data-f="clear">Clear</button>' : '');
 }
 try { tMode = localStorage.getItem('docket-tmode') || 'list'; } catch (e) {}
@@ -1946,7 +1978,7 @@ function renderAssets() {
   const fb = $('fbar'); fb.hidden = false;
   const base = assetPool(q, true), uniq = k => [...new Set(base.map(a => a[k]).filter(Boolean))].sort();
   const fsel = (key, label, opts) => `<label class="fsel${aFilt[key] ? ' on' : ''}"><em>${label}</em><select data-af="${key}" aria-label="${label}"><option value="">Any</option>${opts.map(([v, n]) => `<option value="${esc(v)}"${aFilt[key] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
-  fb.innerHTML = fsel('channel', 'Channel', uniq('channel').map(v => [v, v])) + fsel('type', 'Type', uniq('type').map(v => [v, v])) + fsel('status', 'Status', STATUSES.map(v => [v, v])) + fsel('live', 'Live', [['late', 'Past due'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + fsel('who', 'With', [...new Set(base.flatMap(a => a.who))].sort().map(v => [v, v])) + fsel('hot', 'Hot change', [['1', 'Only hot']])
+  fb.innerHTML = viewsHtml('a') + fsel('channel', 'Channel', uniq('channel').map(v => [v, v])) + fsel('type', 'Type', uniq('type').map(v => [v, v])) + fsel('status', 'Status', STATUSES.map(v => [v, v])) + fsel('live', 'Live', [['late', 'Past due'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + fsel('who', 'With', [...new Set(base.flatMap(a => a.who))].sort().map(v => [v, v])) + fsel('hot', 'Hot change', [['1', 'Only hot']])
     + (Object.values(aFilt).some(Boolean) ? '<button class="fclear" type="button" data-af="clear">Clear</button>' : '') + `<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
   setTabs([['open', 'Open', all.filter(isOpenA).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
   if (aMode === 'board') {
@@ -2045,9 +2077,10 @@ $('tabs').addEventListener('click', e => {
   renderMain();
 });
 $('wsSearch').addEventListener('click', () => openK());
-$('fbar').addEventListener('change', e => { const ak = e.target.dataset && e.target.dataset.af; if (ak && ak in aFilt) { aFilt[ak] = e.target.value; try { localStorage.setItem('docket-afilt', JSON.stringify(aFilt)); } catch (x) {} renderMain(); return; }
+$('fbar').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.v === 'pick') { viewAct(isAssetView() ? 'a' : 't', e.target.value); return; } const ak = e.target.dataset && e.target.dataset.af; if (ak && ak in aFilt) { aFilt[ak] = e.target.value; try { localStorage.setItem('docket-afilt', JSON.stringify(aFilt)); } catch (x) {} renderMain(); return; }
   const k = e.target.dataset && e.target.dataset.f; if (!k || !(k in tFilt)) return; tFilt[k] = e.target.value; try { localStorage.setItem('docket-tfilt', JSON.stringify(tFilt)); } catch (x) {} renderMain(); });
-$('fbar').addEventListener('click', e => { if (e.target.dataset && e.target.dataset.af === 'clear') { aFilt = { channel: '', type: '', status: '', live: '', who: '', hot: '' }; try { localStorage.removeItem('docket-afilt'); } catch (x) {} renderMain(); return; }
+$('fbar').addEventListener('keydown', e => { if (e.target.id === 'vname') { if (e.key === 'Enter') { e.preventDefault(); viewSaveNow(isAssetView() ? 'a' : 't'); } else if (e.key === 'Escape') { e.stopPropagation(); vSaving = ''; renderMain(); } } });
+$('fbar').addEventListener('click', e => { const vb = e.target.dataset && e.target.dataset.v; if (vb === 'ok') { viewSaveNow(isAssetView() ? 'a' : 't'); return; } if (vb === 'cancel') { vSaving = ''; renderMain(); return; } if (e.target.dataset && e.target.dataset.af === 'clear') { aFilt = { channel: '', type: '', status: '', live: '', who: '', hot: '' }; try { localStorage.removeItem('docket-afilt'); } catch (x) {} renderMain(); return; }
   if (e.target.dataset && e.target.dataset.f === 'clear') { tFilt = { proj: '', health: '', due: '', who: '' }; try { localStorage.removeItem('docket-tfilt'); } catch (x) {} renderMain(); } });
 $('title').addEventListener('click', e => { if (e.target.closest('[data-crumb]')) { view = 'assets'; render(); } });
 $('topx').addEventListener('click', e => {
