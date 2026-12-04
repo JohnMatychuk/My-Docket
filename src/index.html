@@ -191,7 +191,13 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .dgear .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .dctl{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--ink3)}
 .dctl .grow{flex:1}
-.dctl:has(.chip){position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
+.hctl{display:flex;align-items:center;gap:8px;flex:none;margin-top:4px}
+.hctl .dgear{margin-top:0}
+.dbtn{font:inherit;font-size:13px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--hover);color:var(--ink);cursor:pointer}
+.dbtn:hover{border-color:var(--accent)}
+.dbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.dhint{margin-top:4px}
+.col.wide .hrow:has(.dbtn){position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:10px}
 .s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}
 .card .task{margin:0 -18px;padding-left:18px;padding-right:18px}
 .card .task:last-child{border-bottom:0}
@@ -229,12 +235,12 @@ a.pr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .prj .tr{height:5px;background:var(--hover);border-radius:3px;overflow:hidden}
 .prj .tr b{display:block;height:100%;background:var(--accent);opacity:.75}
 .prj .cn{text-align:right;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12.5px}
-.links{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px}
-.lk{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.links{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
+.lk{min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px}
 .lk:hover{background:var(--hover)}
 .lk svg{width:16px;height:16px;color:var(--ink3);flex:none}
 .lk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lk small{color:var(--ink3);font-size:12px}
+.lk small{color:var(--ink3);font-size:12px;flex:none;white-space:nowrap}
 .muted{color:var(--ink3);font-size:13px;padding:6px 0 12px}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.s7,.s5,.s6,.dgrid>.pz{grid-column:span 12}}
 @media (max-width:760px){.hello h1{font-size:24px}.prj{grid-template-columns:10px minmax(0,1fr) 24px}.prj .tr{display:none}}
@@ -1097,8 +1103,8 @@ function renderDash() {
   $('sub').textContent = '';
   const late = open.filter(t => dd(t.due) < 0).length, tod = open.filter(t => dd(t.due) === 0).length, wk = open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length;
   const tile = (k, v, cls, view_, jump) => `<button class="tile" type="button" ${view_ ? `data-view="${view_}"` : `data-jump="${jump}"`}><span class="k">${k}</span><span class="v ${v ? cls : 'zero'}">${v == null ? '–' : v}</span></button>`;
-  const gear = `<button type="button" class="dgear${dashEdit ? ' on' : ''}" data-dp="${dashEdit ? 'done' : 'edit'}" aria-label="${dashEdit ? 'Done customizing' : 'Customize dashboard'}" title="${dashEdit ? 'Done' : 'Customize dashboard'}"><svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
-  const hello = `<div class="hello hrow"><div><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${ME.first ? ', ' + esc(ME.first) : ''}</h1><div class="subtitle">${esc(fmtLong(today))}${late ? ' · ' + late + ' overdue' : ''}</div></div>${gear}</div>`;
+  const gear = (dashEdit ? `<button type="button" class="dbtn" data-dp="reset">Reset</button><button type="button" class="dbtn pri" data-dp="done">Done</button>` : '') + `<button type="button" class="dgear${dashEdit ? ' on' : ''}" data-dp="${dashEdit ? 'done' : 'edit'}" aria-label="${dashEdit ? 'Done customizing' : 'Customize dashboard'}" title="${dashEdit ? 'Done' : 'Customize dashboard'}"><svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
+  const hello = `<div class="hello hrow"><div><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${ME.first ? ', ' + esc(ME.first) : ''}</h1><div class="subtitle">${esc(fmtLong(today))}${late ? ' · ' + late + ' overdue' : ''}</div>${dashEdit ? '<div class="subtitle dhint">Use the arrows to reorder and the menu to resize. Saved on this computer.</div>' : ''}</div><div class="hctl">${gear}</div></div>`;
   if (!loaded && !tasks.length) { $('list').innerHTML = hello + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
   const tiles = `<div class="tiles">${tile('Overdue', late, 'late', 'tasks')}${tile('Due today', tod, 'today', 'tasks')}${tile('Next 7 days', wk, '', 'tasks')}${tile('Proofs waiting on others', proofsWait ? proofsWait.length : null, '', null, 'proofsWait')}${tile('Proofs for me to review', proofsReview ? proofsReview.length : null, '', null, 'proofsReview')}</div>`;
 
@@ -1147,7 +1153,7 @@ function renderDash() {
   };
   const shown = ids.filter(id => !cfg.hide.includes(id)), hidden = ids.filter(id => cfg.hide.includes(id));
   const grid = (dashEdit ? ids : shown).map((id, i) => wrap(id, P[id][1], i, !cfg.hide.includes(id))).join('');
-  const ctl = dashEdit ? `<div class="dctl"><span>Use the arrows to reorder and the menu to resize. Saved on this computer.</span><span class="grow"></span><button type="button" class="chip" data-dp="reset">Reset</button><button type="button" class="chip on" data-dp="done">Done</button></div>` : '';
+  const ctl = '';
   $('list').innerHTML = hello + tiles + ctl + `<div class="dgrid">${grid}</div>`;
 }
 const DASH_SIZES = [[4, 'One third'], [6, 'Half'], [8, 'Two thirds'], [12, 'Full width']];
