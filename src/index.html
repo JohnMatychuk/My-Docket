@@ -2228,7 +2228,7 @@ $('list').addEventListener('click', async e => {
     const orig = rp.proof.original_id || rp.proof.id;
     if (VIDEXT.test((rp.media && rp.media.name) || '') || rp.proof.type === 'VIDEO') {
       if (!window.confirm('Videos have to be added inside Smartsheet so it can convert them. Smartsheet clears the reviewers for you.\n\nOpen the proof in Smartsheet?')) return;
-      if (rp.url) window.open(rp.url, '_blank'); return;
+      const lk = proofLink(Object.assign({}, rp.proof, { id: orig })) || rp.url; if (lk) window.open(lk, '_blank'); return;
     }
     const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
     try { await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
@@ -2778,7 +2778,7 @@ $('pvs').addEventListener('click', async e => {
     const isVid = (my.info && my.info.type === 'VIDEO') || VIDEXT.test(((((my.atts[my.cur] || {}).list || [])[0]) || {}).name || '');
     if (isVid) {
       if (!window.confirm('Videos have to be added inside Smartsheet so it can convert them. Smartsheet clears the reviewers for you.\n\nOpen the proof in Smartsheet?')) return;
-      if (my.url) window.open(my.url, '_blank');
+      const lk = proofLink(Object.assign({}, my.info || {}, { id: my.original })) || my.url; if (lk) window.open(lk, '_blank');
       return;
     }
     const f = await window.ss.pickFile(); if (!f) return;
