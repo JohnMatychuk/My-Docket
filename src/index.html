@@ -649,11 +649,25 @@ body{font-size:13px;letter-spacing:-.003em}
 .props .pvr .pvn{white-space:normal;line-height:1.35}
 .chart{container-type:inline-size}
 @container (max-width:440px){.chart h3 .c{display:none}.chart .bars{gap:2px}.chart .bars .bar:nth-child(n+4):nth-child(even) .dn{visibility:hidden}}
+
+.wsb{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;padding:3px 6px;margin:-3px -6px;border-radius:7px;cursor:pointer;text-align:left}
+.wsb:hover,.wsb[aria-expanded="true"]{background:var(--hover)}
+.wsb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wsb b{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsb .wsc{width:14px;height:14px;color:var(--ink3);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sbk{position:fixed;inset:0;z-index:45}
+.setp{position:fixed;left:10px;top:46px;width:min(300px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto;z-index:46;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.35);font-size:13px}
+.setp .sg{padding:12px 16px 14px;border-top:1px solid var(--line)}.setp .sg:first-child{border-top:0}
+.setp .sh{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);margin-bottom:6px}
+.setp a:not([hidden]){display:block;padding:4px 0;color:var(--ink2);text-decoration:none}.setp a:hover{color:var(--ink);text-decoration:underline}
+.setp #discLink{color:var(--late)}
+.setp .srow{display:flex;align-items:center;gap:10px;min-height:28px;color:var(--ink2)}.setp .srow span{flex:1}.setp .srow a:not([hidden]){padding:0}
+.setp .sw{color:var(--ink2)}.setp .keys{font-size:12px;color:var(--ink3);line-height:2}
 </style>
 
 <div class="app">
   <aside class="side" aria-label="Views">
-    <div class="ws"><span class="lg">M</span><b>Milan Laser</b><button class="ib" id="wsSearch" type="button" title="Search and commands (Cmd K)" aria-label="Search and commands"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3 3"/></svg></button></div>
+    <div class="ws"><button class="wsb" id="wsOpen" type="button" aria-haspopup="dialog" aria-expanded="false" title="Settings"><span class="lg">M</span><b>Milan Laser</b><svg class="i wsc" viewBox="0 0 16 16"><path d="M5 6.5l3 3 3-3"/></svg></button><button class="ib" id="wsSearch" type="button" title="Search and commands (Cmd K)" aria-label="Search and commands"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3 3"/></svg></button></div>
     <div id="views"></div>
     <div class="sec" id="projHead">Media plans</div>
     <div id="projects"></div>
@@ -661,14 +675,21 @@ body{font-size:13px;letter-spacing:-.003em}
     <div class="foot">
       <div class="stat" id="stat"><i></i><span id="statTxt">Connecting to Smartsheet</span><span class="sp"></span>
         <button class="icon" id="refresh" type="button" title="Refresh from Smartsheet" aria-label="Refresh from Smartsheet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
-      <a id="repLink" href="#" target="_blank" rel="noopener" hidden>Open report in Smartsheet</a>
       <div id="who" class="stat" hidden></div>
-      <a id="discLink" href="#" hidden>Disconnect Smartsheet</a>
-      <a id="updLink" href="#" hidden><span id="verTxt">Check for updates</span></a>
-      <div class="sw" id="sw"><span>Accent</span></div>
-      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> open<br><kbd>G</kbd> then <kbd>I</kbd> <kbd>T</kbd> <kbd>A</kbd> <kbd>P</kbd> go to<br><kbd>⌘</kbd><kbd>K</kbd> commands</div>
     </div>
   </aside>
+  <div class="sbk" id="sbk" hidden></div>
+  <div class="setp" id="setp" role="dialog" aria-label="Settings" hidden>
+    <div class="sg"><div class="sh">Smartsheet</div>
+      <a id="repLink" href="#" target="_blank" rel="noopener" hidden>Open report in Smartsheet</a>
+      <a id="discLink" href="#" hidden>Disconnect Smartsheet</a></div>
+    <div class="sg"><div class="sh">Updates</div>
+      <div class="srow"><span id="verTxt">My Docket</span><a id="updLink" href="#" hidden>Check for updates</a></div></div>
+    <div class="sg"><div class="sh">Appearance</div><div class="sw" id="sw"><span>Accent</span></div></div>
+    <div class="sg"><div class="sh">Shortcuts</div>
+      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>X</kbd> complete &nbsp; <kbd>↵</kbd> open<br><kbd>G</kbd> then <kbd>I</kbd> <kbd>T</kbd> <kbd>A</kbd> <kbd>P</kbd> go to<br><kbd>⌘</kbd><kbd>K</kbd> commands</div>
+    </div>
+  </div>
   <main class="main">
     <div class="col" id="col">
       <div class="top" id="top">
@@ -1954,8 +1975,15 @@ document.addEventListener('click', e => {
 });
 $('q').addEventListener('input', e => { query = e.target.value; renderMain(); });
 $('refresh').addEventListener('click', () => { if (!mcpNS) return; loadInbox(true); loadAssets(true); scheduleProofThreads(true); setStatus('', 'Refreshing'); if (INPUT) mcpNS.invalidate(SERVER, TOOL, INPUT).catch(() => {}); PROOFS.forEach(p => { if (p.input) mcpNS.invalidate(SERVER, TOOL, p.input).catch(() => {}); }); });
+// ---- settings pane ----
+function openSettings() { if (!$('connect').hidden) return; $('setp').hidden = false; $('sbk').hidden = false; $('wsOpen').setAttribute('aria-expanded', 'true'); }
+function closeSettings() { $('setp').hidden = true; $('sbk').hidden = true; $('wsOpen').setAttribute('aria-expanded', 'false'); }
+$('wsOpen').addEventListener('click', () => ($('setp').hidden ? openSettings() : closeSettings()));
+$('sbk').addEventListener('click', closeSettings);
+$('discLink').addEventListener('click', closeSettings);
 let gPend = false, gT = null;
 document.addEventListener('keydown', e => {
+  if (!$('setp').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeSettings(); $('wsOpen').focus(); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (pv || cp) { if (e.key === 'Escape') { if (cp) closeCP(); else closePV(); } return; }
   if (detailId) { if (e.key === 'Escape') closeDetail(); return; }
@@ -2519,6 +2547,7 @@ function kItems() {
     out.push({ t: 'Action', n: 'Nudge pending reviewers', sub: '', hay: 'nudge remind reviewers ' + lab, keys: 'N', run: () => nudgeAsset(A) });
     if (A.url) out.push({ t: 'Action', n: 'Open in Smartsheet', sub: '', hay: 'open smartsheet ' + lab, keys: 'O', run: () => window.open(A.url, '_blank') });
   }
+  out.push({ t: 'Action', n: 'Settings', sub: 'Version, Smartsheet, accent', hay: 'settings preferences version update smartsheet disconnect accent shortcuts', keys: '', run: () => setTimeout(openSettings, 20) });
   [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
   groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { view = 'tasks'; render(); openDetail(g.id); } }));
   if (assets.state === 'ok') assetList().forEach(a => out.push({ t: 'Asset', n: a.title, sub: [a.channel, a.status].filter(Boolean).join(' · '), hay: [a.title, a.channel, a.type, a.campaign, a.status].join(' '),
@@ -2584,10 +2613,10 @@ function cacheLoad() {
 // ---- in-place updates ----
 if (window.ss && window.ss.version) {
   const updReady = v => toast('My Docket ' + v + ' is ready', 'Restart now', () => window.ss.restart(), 60000);
-  window.ss.version().then(v => { $('updLink').hidden = false; $('verTxt').textContent = 'Version ' + v + ' · check for updates'; }).catch(() => {});
+  window.ss.version().then(v => { $('updLink').hidden = false; $('verTxt').textContent = 'Version ' + v; }).catch(() => {});
   if (window.ss.onUpdateReady) window.ss.onUpdateReady(updReady);
   $('updLink').addEventListener('click', async e => {
-    e.preventDefault(); const t = $('verTxt'), old = t.textContent; t.textContent = 'Checking…';
+    e.preventDefault(); const t = $('updLink'), old = t.textContent; t.textContent = 'Checking…';
     try {
       const r = await window.ss.checkUpdate();
       if (r.state === 'ready') updReady(r.version);
