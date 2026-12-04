@@ -986,7 +986,7 @@ async function loadRowProof(a) {
     if (info) {
       mcpNS.proofLatestActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = x || []; }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
       mcpNS.proofAttachments(a.sid, info.proof.id).then(async l => { const att = (l || []).find(isVid) || (l || [])[0]; if (!att) return; rec.media = { name: att.name || '' }; if (isImg(att)) { try { rec.media.img = att.url || await mcpNS.attachmentUrl(a.sid, att.id); } catch (e) {} } if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
-      mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0] }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
+      mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0], ver: t.ver || '' }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
     }
   } catch (e) { rowProofs.set(a.key, { state: 'ok', proof: null }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }
 }
@@ -1868,6 +1868,7 @@ $('list').addEventListener('click', e => {
   const a = e.target.closest('[data-i]'); if (!a) return; const k = a.dataset.i;
   if (k === 'pick') { sel = a.dataset.did; renderInbox(); }
   else if (k === 'snooze') { const x = inboxThreads().find(y => String(y.d.id) === String(a.dataset.did)); if (x) snoozeThread(x); }
+  else if (k === 'actall') { const kk = a.dataset.k; if (ACT_ALL.has(kk)) ACT_ALL.delete(kk); else ACT_ALL.add(kk); renderMain(); }
   else if (k === 'inboxgo') { view = 'comments'; sel = a.dataset.did; render(); }
   else if (k === 'send') sendInboxReply(a.dataset.did, a);
   else if (k === 'done' || k === 'undone') {
@@ -1933,7 +1934,7 @@ async function statusColId(sid) {
   const c = arr.find(x => x.title === 'Production Status'); if (!c || !c.id) throw new Error('no column');
   statusCols.set(sid, String(c.id)); statusOpts.set(sid, Array.isArray(c.options) ? c.options : null); return String(c.id);
 }
-const statusOpts = new Map();
+const statusOpts = new Map(), ACT_ALL = new Set();
 async function setStatus_(a, next, quiet) {
   const prev = a.status; if (prev === next) return;
   a.status = next; a.stage = stageOf(next); a.open = ['todo', 'prod', 'review', 'changes'].includes(a.stage);
@@ -2140,8 +2141,11 @@ function renderAssetDetail() {
   if (!rp && mcpNS && mcpNS.assetProofs) loadRowProof(a);
   const names = new Set(rp && rp.proof ? [rp.proof.name] : []);
   const thr = inboxThreads().filter(x => (x.d.parentType === 'ROW' && String(x.d.parentId) === String(a.rid) && String(x.sid) === String(a.sid)) || (x.proof && names.has(x.proof.name)));
-  const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id) })));
-  ((rp && rp.threads) || []).forEach(t => t.d.comments.forEach(c => { if (!cms.some(o => String(o.c.id) === String(c.id) && o.c.text === c.text)) cms.push({ c, did: '' }); }));
+  const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id), ver: x.ver || '' })));
+  ((rp && rp.threads) || []).forEach(t => t.d.comments.forEach(c => { if (!cms.some(o => String(o.c.id) === String(c.id) && o.c.text === c.text)) cms.push({ c, did: '', ver: t.ver || '' }); }));
+  const curV = rp && rp.proof ? 'v' + Math.max(rp.versions || 1, Number(rp.proof.version) || 1) : '';
+  const showAll = ACT_ALL.has(a.key), hid = curV ? cms.filter(o => o.ver && o.ver !== curV).length : 0;
+  if (curV && !showAll) { for (let i = cms.length - 1; i >= 0; i--) if (cms[i].ver && cms[i].ver !== curV) cms.splice(i, 1); }
   cms.sort((p, q) => (Date.parse(q.c.at) || 0) - (Date.parse(p.c.at) || 0));
   const SKIPD = new Set(['Asset', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date']), flat = v => String(v).replace(/\s+/g, ' ').trim();
   const desc = a.det.filter(([k, v]) => !SKIPD.has(k) && flat(v).length > 60).map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
@@ -2162,7 +2166,8 @@ function renderAssetDetail() {
       <div class="small" style="margin-top:10px">Nudge re-sends the review request to pending reviewers only. Approved reviewers are skipped.</div></div></div></div>`;
   }
   else proofH = `<div class="pcard"><div class="pbody"><div class="rv"><div class="small">No proof on this row yet.</div><div class="acts" style="margin-top:8px"><button class="btn pri" type="button" data-a="mkproof" data-k="${esc(a.key)}">${I16.plus}Create proof</button><span class="small">or drop a file on the asset in the list</span></div></div></div></div>`;
-  const act = cms.slice(0, 6).map(({ c }) => `<div class="cm"><div class="h"><span class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</span><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div>`).join('')
+  const act = cms.slice(0, showAll ? 40 : 6).map(({ c, ver }) => { c = Object.assign({}, c, { ver: ver || c.ver }); return `<div class="cm"><div class="h"><span class="a" style="background:${colorFor(c.name)}">${esc(initials(c.name))}</span><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div>`; }).join('')
+    + (curV && (hid || showAll) ? `<div style="margin-top:8px"><button class="btn" type="button" data-a="actall" data-k="${esc(a.key)}">${showAll ? 'Show ' + curV + ' only' : 'Show earlier versions (' + hid + ')'}</button></div>` : '')
     + (cms.length && cms.find(x => x.did) ? `<div style="margin-top:8px"><button class="btn" type="button" data-a="inboxgo" data-did="${esc(cms.find(x => x.did).did)}">Reply in Inbox</button></div>` : '') || '';
   const pvr = (k, v) => v ? `<div class="pv3"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
   const stOpts = STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]);
