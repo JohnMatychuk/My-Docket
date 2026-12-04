@@ -663,6 +663,28 @@ body{font-size:13px;letter-spacing:-.003em}
 .setp #discLink{color:var(--late)}
 .setp .srow{display:flex;align-items:center;gap:10px;min-height:28px;color:var(--ink2)}.setp .srow span{flex:1}.setp .srow a:not([hidden]){padding:0}
 .setp .sw{color:var(--ink2)}.setp .keys{font-size:12px;color:var(--ink3);line-height:2}
+
+/* gantt */
+#list.gantt-host{overflow:auto;display:block;padding:0}
+.gantt{position:relative;min-width:100%;font-size:13px}
+.g-head{position:sticky;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid var(--line)}
+.g-lab{width:var(--lw);flex:none;position:sticky;left:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;min-width:0;border-right:1px solid var(--line)}
+.g-corner{height:46px;z-index:6}.g-corner .chip{margin-left:auto}
+.g-cal{flex:none}.g-m{display:flex;height:22px;color:var(--ink3);font-size:11.5px}.g-m .gm{padding:5px 0 0 6px;box-shadow:inset 1px 0 var(--line);overflow:hidden;white-space:nowrap}
+.g-d{display:flex;height:24px}.g-d .gd{width:var(--dw);flex:none;display:grid;place-items:center;font-size:11px;color:var(--ink3)}.g-d .gd.we{opacity:.55}
+.g-d .gd.now span{background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center;font-weight:600}
+.g-body{position:relative}
+.g-grp{display:flex;height:30px;align-items:center;background:var(--bg);position:relative;z-index:1}.g-grp .g-lab{height:100%;font-weight:500;font-size:12px;color:var(--ink2)}.g-grp .g-lab i{width:8px;height:8px;border-radius:50%;flex:none}.g-grp .c{color:var(--ink3);font-weight:400}
+.g-row{display:flex;height:38px;align-items:center;cursor:pointer;position:relative;z-index:1;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.g-row:hover .g-lab,.g-row.sel .g-lab{background:var(--hover)}.g-row.sel{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.g-row .g-lab{height:100%}.g-row .ring{flex:none;margin-top:0}.gt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-track{position:relative;flex:none;height:100%;width:calc(100% - var(--lw))}
+.g-bar{position:absolute;top:8px;height:22px;border-radius:6px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg));overflow:hidden;display:flex;align-items:center}
+.g-bar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--c) 38%,transparent)}
+.g-bar span{position:relative;padding:0 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.g-bar.late{box-shadow:0 0 0 1px color-mix(in srgb,var(--late) 40%,transparent)}
+.g-wk{position:absolute;inset:0;pointer-events:none;z-index:0}.g-wk i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.g-today{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.75;pointer-events:none;z-index:2}
 </style>
 
 <div class="app">
@@ -903,6 +925,7 @@ const I16 = {
   proof: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="8" rx="1.5"/><path d="M6.9 5.4l2.5 1.6-2.5 1.6zM5.5 13.5h5"/></svg>',
   folder: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 5a1 1 0 0 1 1-1h3l1.2 1.5h4.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>',
   list: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.1M2.5 8h.1M2.5 11.5h.1"/></svg>',
+  gantt: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3.2" width="6" height="2.4" rx="1"/><rect x="5.5" y="6.8" width="8" height="2.4" rx="1"/><rect x="3.5" y="10.4" width="5" height="2.4" rx="1"/></svg>',
   board: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="3.2" height="10" rx="1"/><rect x="6.4" y="3" width="3.2" height="6.5" rx="1"/><rect x="10.3" y="3" width="3.2" height="8" rx="1"/></svg>',
   ext: '<svg class="i" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5"/></svg>',
   clock: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/></svg>',
@@ -1013,8 +1036,9 @@ function renderMain() {
       : `<div class="empty"><div class="big">${CHECK}</div><b>${tTab === 'late' ? 'Nothing overdue' : 'You are all caught up'}</b>${tTab === 'late' ? 'No overdue tasks.' : 'No open tasks in this view.'}</div>`;
     return;
   }
-  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${tMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${tMode === 'board'}">${I16.board}</button></div>`;
+  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${tMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${tMode === 'board'}">${I16.board}</button><button type="button" data-a="mode" data-mode="gantt" aria-label="Gantt view" aria-pressed="${tMode === 'gantt'}">${I16.gantt}</button></div>`;
   if (tMode === 'board') { renderTaskBoard(groups); return; }
+  if (tMode === 'gantt') { renderTaskGantt(groups); return; }
   const bucket = due => { const d = dd(due); return d < 0 ? ['late', 'Overdue', 'late'] : d === 0 ? ['today', 'Today', ''] : d < 7 ? ['week', 'This week', ''] : ['later', 'Later', '']; };
   const cnt = new Map(); groups.forEach(g => { const b = bucket(g.due)[0]; cnt.set(b, (cnt.get(b) || 0) + g.items.length); });
   let html = '', last = null;
@@ -1042,6 +1066,44 @@ function ringHtml(g, item) {
 function taskCard(g) {
   const m = dueMeta(g), d = dd(g.due), dl = d < 0 ? fmtShort(g.due) : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(g.due);
   return `<article class="task kc tk${g.id === sel ? ' sel' : ''}" draggable="true" data-g="${esc(g.id)}" data-tg="${esc(g.id)}" tabindex="0"><div class="t1">${ringHtml(g, null)}<span class="rid">#${esc(g.items[0].rowNumber || '')}</span><span class="grow"></span>${avs(g.others, 3)}</div><div class="ttl">${esc(g.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(g.sheet)}"></i><span>${esc(shortName(g.sheet))}</span><span class="grow"></span>${prioHtml(g.health)}<span class="due ${m.cls}">${esc(dl)}</span></div></article>`;
+}
+// ---- Gantt view for My tasks ----
+let ganttFresh = true;
+function renderTaskGantt(groups) {
+  const host = $('list'), prev = host.classList.contains('gantt-host') ? { x: host.scrollLeft, y: host.scrollTop } : null;
+  host.className = 'gantt-host'; $('tabs').hidden = false;
+  const DW = 26, LW = 280;
+  let lo = Math.min(...groups.map(g => +g.start)), hi = Math.max(...groups.map(g => +g.due));
+  lo = Math.max(lo, +today - 45 * DAY); hi = Math.min(hi, +today + 75 * DAY);
+  lo = Math.min(lo, +today - 7 * DAY) - 2 * DAY; hi = Math.max(hi, +today + 24 * DAY) + 3 * DAY;
+  const d0 = startOfDay(new Date(lo)), N = Math.round((hi - +d0) / DAY) + 1, ix = d => Math.round((+d - +d0) / DAY);
+  const ti = ix(today), col = h => h === 'Red' ? 'var(--h-red)' : h === 'Yellow' ? 'var(--h-yel)' : h === 'Green' ? 'var(--h-grn)' : 'var(--accent)';
+  let months = '', days = '', wk = '', i = 0;
+  while (i < N) {
+    const d = new Date(+d0 + i * DAY); let j = i; while (j < N && new Date(+d0 + j * DAY).getMonth() === d.getMonth()) j++;
+    months += `<div class="gm" style="width:${(j - i) * DW}px">${d.toLocaleDateString('en-US', { month: 'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' })}</div>`; i = j;
+  }
+  for (let k = 0; k < N; k++) {
+    const d = new Date(+d0 + k * DAY), w = d.getDay();
+    days += `<div class="gd${w === 0 || w === 6 ? ' we' : ''}${k === ti ? ' now' : ''}"><span>${d.getDate()}</span></div>`;
+    if (w === 6 || w === 0) wk += `<i style="left:${LW + k * DW}px;width:${DW}px"></i>`;
+  }
+  const byProj = new Map(); groups.forEach(g => { if (!byProj.has(g.sheet)) byProj.set(g.sheet, []); byProj.get(g.sheet).push(g); });
+  let rows = '';
+  [...byProj.entries()].sort((a, b) => Math.min(...a[1].map(g => +g.start)) - Math.min(...b[1].map(g => +g.start)) || a[0].localeCompare(b[0])).forEach(([sh, gs]) => {
+    rows += `<div class="g-grp"><div class="g-lab"><i style="background:${colorFor(sh)}"></i>${esc(shortName(sh))} <span class="c">${gs.length}</span></div></div>`;
+    gs.forEach(g => {
+      const a = Math.max(0, ix(g.start)), b = Math.min(N - 1, ix(g.due)), late = dd(g.due) < 0, pc = pctOf(g.items[0]), c = col(g.health);
+      const tip = `${g.title} · ${fmtShort(g.start)}${+g.start !== +g.due ? ' to ' + fmtShort(g.due) : ''}${pc ? ' · ' + Math.round(pc * 100) + '%' : ''}`;
+      rows += `<div class="g-row${g.id === sel ? ' sel' : ''}" data-g="${esc(g.id)}" role="listitem"><div class="g-lab">${ringHtml(g, null)}<span class="gt">${esc(g.title)}</span></div>
+        <div class="g-track"><div class="g-bar${late ? ' late' : ''}" title="${esc(tip)}" style="left:${a * DW + 2}px;width:${Math.max(DW - 4, (b - a + 1) * DW - 4)}px;--c:${c}"><i style="width:${Math.round(pc * 100)}%"></i><span>${esc(g.title)}</span></div></div></div>`;
+    });
+  });
+  host.innerHTML = `<div class="gantt" style="--dw:${DW}px;--lw:${LW}px;width:${LW + N * DW}px">
+    <div class="g-head"><div class="g-lab g-corner"><button class="chip" type="button" data-gantt="today">Today</button></div><div class="g-cal"><div class="g-m">${months}</div><div class="g-d">${days}</div></div></div>
+    <div class="g-body" role="list">${rows}<div class="g-wk">${wk}</div><div class="g-today" style="left:${LW + ti * DW + DW / 2}px"></div></div></div>`;
+  if (prev) { host.scrollLeft = prev.x; host.scrollTop = prev.y; }
+  else if (ganttFresh) { host.scrollLeft = Math.max(0, ti * DW - 140); ganttFresh = false; }
 }
 function renderTaskBoard(groups) {
   $('list').className = 'board-host'; $('tabs').innerHTML = '';
@@ -1950,7 +2012,7 @@ $('topx').addEventListener('click', e => {
   const nv = e.target.closest('[data-nav]'); if (nv) { if (nv.dataset.nav) { view = 'asset:' + nv.dataset.nav; render(); $('list').scrollTop = 0; } return; }
   const b = e.target.closest('[data-a="mode"]'); if (!b) return;
   if (isAssetView()) { aMode = b.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (x) {} }
-  else { tMode = b.dataset.mode; try { localStorage.setItem('docket-tmode', tMode); } catch (x) {} }
+  else { tMode = b.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-tmode', tMode); } catch (x) {} }
   renderMain();
 });
 $('list').addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kc'); if (!c || !(c.dataset.ak || c.dataset.tg)) return; dragged = c.dataset.ak || ('T:' + c.dataset.tg); c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', dragged); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} });
@@ -1993,7 +2055,8 @@ document.addEventListener('click', e => {
   if (pvEl) { const [m, i] = pvEl.dataset.pv.split('|'); const p = (m === 'wait' ? proofsWait : proofsReview || [])[Number(i)]; if (p) { if (p.proof) openProofViewer({ sid: p.sid, proof: p.proof, name: p.name, sheet: p.sheet, url: p.url }); else if (p.url) window.open(p.url, '_blank'); } return; }
   const jp = e.target.closest('[data-jump]'); if (jp) { const el = $(jp.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const nv = e.target.closest('[data-view]'); if (nv) { view = nv.dataset.view; sel = null; render(); window.scrollTo(0, 0); return; }
-  const row = e.target.closest('.task'); if (!row) return;
+  const gt = e.target.closest('[data-gantt="today"]'); if (gt) { const h = $('list'); h.scrollTo({ left: Math.max(0, h.querySelector('.g-today').offsetLeft - 160), behavior: 'smooth' }); return; }
+  const row = e.target.closest('.task, .g-row'); if (!row) return;
   const gid = row.dataset.g, g = groupTasks(openTasks()).find(x => x.id === gid) || null;
   if (gid) sel = gid;
   const act = e.target.closest('[data-act]');
