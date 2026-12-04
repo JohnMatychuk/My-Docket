@@ -2227,10 +2227,8 @@ $('list').addEventListener('click', async e => {
   else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) {
     const orig = rp.proof.original_id || rp.proof.id;
     if (VIDEXT.test((rp.media && rp.media.name) || '') || rp.proof.type === 'VIDEO') {
-      if (!window.confirm('Videos need Smartsheet to convert them, and that only starts when you upload inside Smartsheet.\n\nThis clears the current review requests, then opens the proof in Smartsheet. Add the new version there.')) return;
-      const cl = await clearProofRequests(rp.sid, orig); try { rp.actions = await mcpNS.proofLatestActions(rp.sid, orig); } catch (e) {}
-      toast(cl.ok ? 'Reviewers cleared. Add the new version in Smartsheet.' : 'Couldn’t clear the reviewers. Clear them in Smartsheet, then add the new version.', null, null, 9000);
-      renderMain(); if (rp.url) window.open(rp.url, '_blank'); return;
+      if (!window.confirm('Videos have to be added inside Smartsheet so it can convert them. Smartsheet clears the reviewers for you.\n\nOpen the proof in Smartsheet?')) return;
+      if (rp.url) window.open(rp.url, '_blank'); return;
     }
     const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
     try { await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
@@ -2779,12 +2777,7 @@ $('pvs').addEventListener('click', async e => {
   else if (k === 'newver') {
     const isVid = (my.info && my.info.type === 'VIDEO') || VIDEXT.test(((((my.atts[my.cur] || {}).list || [])[0]) || {}).name || '');
     if (isVid) {
-      if (!window.confirm('Videos need Smartsheet to convert them, and that only starts when you upload inside Smartsheet.\n\nThis clears the current review requests, then opens the proof in Smartsheet. Add the new version there.')) return;
-      my.busy = true; renderPV();
-      const cl = await clearProofRequests(my.sid, my.original);
-      try { my.actions = await mcpNS.proofLatestActions(my.sid, my.original); } catch (e) {}
-      my.busy = false; renderPV();
-      toast(cl.ok ? 'Reviewers cleared. Add the new version in Smartsheet.' : 'Couldn’t clear the reviewers. Clear them in Smartsheet, then add the new version.', null, null, 9000);
+      if (!window.confirm('Videos have to be added inside Smartsheet so it can convert them. Smartsheet clears the reviewers for you.\n\nOpen the proof in Smartsheet?')) return;
       if (my.url) window.open(my.url, '_blank');
       return;
     }
