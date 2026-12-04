@@ -685,6 +685,13 @@ body{font-size:13px;letter-spacing:-.003em}
 .g-bar.late{box-shadow:0 0 0 1px color-mix(in srgb,var(--late) 40%,transparent)}
 .g-wk{position:absolute;inset:0;pointer-events:none;z-index:0}.g-wk i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
 .g-today{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.75;pointer-events:none;z-index:2}
+
+.g-ms{position:absolute;top:0;height:100%;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.g-ms b{width:12px;height:12px;margin-left:7px;transform:rotate(45deg);border-radius:2px;background:var(--c);flex:none}
+.g-ms span{font-size:11.5px;color:var(--ink3)}.g-ms.late b{box-shadow:0 0 0 2px color-mix(in srgb,var(--late) 45%,transparent)}
+.g-nodate{position:sticky;left:var(--lw);width:max-content;padding-left:12px;color:var(--ink3);font-size:12px;font-style:italic}
+.g-row.ga:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.g-lab .i,.g-lab .st{flex:none}
 </style>
 
 <div class="app">
@@ -1069,15 +1076,7 @@ function taskCard(g) {
 }
 // ---- Gantt view for My tasks ----
 let ganttFresh = true;
-function renderTaskGantt(groups) {
-  const host = $('list'), prev = host.classList.contains('gantt-host') ? { x: host.scrollLeft, y: host.scrollTop } : null;
-  host.className = 'gantt-host'; $('tabs').hidden = false;
-  const DW = 26, LW = 280;
-  let lo = Math.min(...groups.map(g => +g.start)), hi = Math.max(...groups.map(g => +g.due));
-  lo = Math.max(lo, +today - 45 * DAY); hi = Math.min(hi, +today + 75 * DAY);
-  lo = Math.min(lo, +today - 7 * DAY) - 2 * DAY; hi = Math.max(hi, +today + 24 * DAY) + 3 * DAY;
-  const d0 = startOfDay(new Date(lo)), N = Math.round((hi - +d0) / DAY) + 1, ix = d => Math.round((+d - +d0) / DAY);
-  const ti = ix(today), col = h => h === 'Red' ? 'var(--h-red)' : h === 'Yellow' ? 'var(--h-yel)' : h === 'Green' ? 'var(--h-grn)' : 'var(--accent)';
+function ganttCal(d0, N, DW, LW, ti) {
   let months = '', days = '', wk = '', i = 0;
   while (i < N) {
     const d = new Date(+d0 + i * DAY); let j = i; while (j < N && new Date(+d0 + j * DAY).getMonth() === d.getMonth()) j++;
@@ -1088,6 +1087,18 @@ function renderTaskGantt(groups) {
     days += `<div class="gd${w === 0 || w === 6 ? ' we' : ''}${k === ti ? ' now' : ''}"><span>${d.getDate()}</span></div>`;
     if (w === 6 || w === 0) wk += `<i style="left:${LW + k * DW}px;width:${DW}px"></i>`;
   }
+  return { months, days, wk };
+}
+function renderTaskGantt(groups) {
+  const host = $('list'), prev = host.classList.contains('gantt-host') ? { x: host.scrollLeft, y: host.scrollTop } : null;
+  host.className = 'gantt-host'; $('tabs').hidden = false;
+  const DW = 26, LW = 280;
+  let lo = Math.min(...groups.map(g => +g.start)), hi = Math.max(...groups.map(g => +g.due));
+  lo = Math.max(lo, +today - 45 * DAY); hi = Math.min(hi, +today + 75 * DAY);
+  lo = Math.min(lo, +today - 7 * DAY) - 2 * DAY; hi = Math.max(hi, +today + 24 * DAY) + 3 * DAY;
+  const d0 = startOfDay(new Date(lo)), N = Math.round((hi - +d0) / DAY) + 1, ix = d => Math.round((+d - +d0) / DAY);
+  const ti = ix(today), col = h => h === 'Red' ? 'var(--h-red)' : h === 'Yellow' ? 'var(--h-yel)' : h === 'Green' ? 'var(--h-grn)' : 'var(--accent)';
+  const { months, days, wk } = ganttCal(d0, N, DW, LW, ti);
   const byProj = new Map(); groups.forEach(g => { if (!byProj.has(g.sheet)) byProj.set(g.sheet, []); byProj.get(g.sheet).push(g); });
   let rows = '';
   [...byProj.entries()].sort((a, b) => Math.min(...a[1].map(g => +g.start)) - Math.min(...b[1].map(g => +g.start)) || a[0].localeCompare(b[0])).forEach(([sh, gs]) => {
@@ -1099,6 +1110,33 @@ function renderTaskGantt(groups) {
         <div class="g-track"><div class="g-bar${late ? ' late' : ''}" title="${esc(tip)}" style="left:${a * DW + 2}px;width:${Math.max(DW - 4, (b - a + 1) * DW - 4)}px;--c:${c}"><i style="width:${Math.round(pc * 100)}%"></i><span>${esc(g.title)}</span></div></div></div>`;
     });
   });
+  host.innerHTML = `<div class="gantt" style="--dw:${DW}px;--lw:${LW}px;width:${LW + N * DW}px">
+    <div class="g-head"><div class="g-lab g-corner"><button class="chip" type="button" data-gantt="today">Today</button></div><div class="g-cal"><div class="g-m">${months}</div><div class="g-d">${days}</div></div></div>
+    <div class="g-body" role="list">${rows}<div class="g-wk">${wk}</div><div class="g-today" style="left:${LW + ti * DW + DW / 2}px"></div></div></div>`;
+  if (prev) { host.scrollLeft = prev.x; host.scrollTop = prev.y; }
+  else if (ganttFresh) { host.scrollLeft = Math.max(0, ti * DW - 140); ganttFresh = false; }
+}
+function renderAssetGantt(pool) {
+  const host = $('list'), prev = host.classList.contains('gantt-host') ? { x: host.scrollLeft, y: host.scrollTop } : null;
+  host.className = 'gantt-host';
+  const DW = 26, LW = 300, dated = pool.filter(a => a.live);
+  let lo = dated.length ? Math.min(...dated.map(a => +a.live)) : +today, hi = dated.length ? Math.max(...dated.map(a => +a.live)) : +today;
+  lo = Math.max(lo, +today - 30 * DAY); hi = Math.min(hi, +today + 90 * DAY);
+  lo = Math.min(lo, +today - 7 * DAY) - 2 * DAY; hi = Math.max(hi, +today + 24 * DAY) + 8 * DAY;
+  const d0 = startOfDay(new Date(lo)), N = Math.round((hi - +d0) / DAY) + 1, ix = d => Math.round((+d - +d0) / DAY), ti = ix(today);
+  const col = a => a.stage === 'done' ? 'var(--h-grn)' : a.stage === 'review' ? 'var(--h-yel)' : a.stage === 'changes' ? 'var(--h-red)' : a.stage === 'prod' ? 'var(--accent)' : 'var(--h-none)';
+  const { months, days, wk } = ganttCal(d0, N, DW, LW, ti);
+  const first = {}; pool.forEach(a => { const t = a.live ? +a.live : Infinity; if (!(a.sheet in first) || t < first[a.sheet]) first[a.sheet] = t; });
+  const sorted = pool.slice().sort((a, b) => (first[a.sheet] === first[b.sheet] ? 0 : first[a.sheet] < first[b.sheet] ? -1 : 1) || a.sheet.localeCompare(b.sheet));
+  let rows = '', last = null;
+  sorted.forEach(a => {
+    if (a.sheet !== last) { rows += `<div class="g-grp"><div class="g-lab">${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))} <span class="c">${sorted.filter(x => x.sheet === a.sheet).length}</span></div></div>`; last = a.sheet; }
+    const late = a.open && a.live && dd(a.live) < 0, x = a.live ? ix(a.live) : -1;
+    const meta = [a.channel, a.type].filter(Boolean).join(' · ');
+    const mark = a.live && x >= 0 && x < N ? `<div class="g-ms${late ? ' late' : ''}" style="left:${x * DW}px;--c:${col(a)}" title="${esc(a.title + ' · ' + a.status + ' · ' + aDate(a))}"><b></b><span>${esc(meta || a.status || '')}</span></div>` : `<div class="g-nodate">${a.live ? '' : 'No date'}</div>`;
+    rows += `<div class="g-row ga${a.key === sel ? ' sel' : ''}" role="listitem" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="g-lab">${stIcon(a.status)}<span class="gt">${esc(a.title)}</span></div><div class="g-track">${mark}</div></div>`;
+  });
+  if (!sorted.length) rows = '<div class="empty" style="padding:40px 0"><b>No assets in this view</b></div>';
   host.innerHTML = `<div class="gantt" style="--dw:${DW}px;--lw:${LW}px;width:${LW + N * DW}px">
     <div class="g-head"><div class="g-lab g-corner"><button class="chip" type="button" data-gantt="today">Today</button></div><div class="g-cal"><div class="g-m">${months}</div><div class="g-d">${days}</div></div></div>
     <div class="g-body" role="list">${rows}<div class="g-wk">${wk}</div><div class="g-today" style="left:${LW + ti * DW + DW / 2}px"></div></div></div>`;
@@ -1896,7 +1934,7 @@ function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
   const mp = view.startsWith('mp:') ? (assets.sheets || []).find(x => String(x.id) === view.slice(3)) : null;
   setTop(mp ? mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '') : 'Assets', '');
-  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${aMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${aMode === 'board'}">${I16.board}</button></div>`;
+  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${aMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${aMode === 'board'}">${I16.board}</button><button type="button" data-a="mode" data-mode="gantt" aria-label="Timeline view" aria-pressed="${aMode === 'gantt'}">${I16.gantt}</button></div>`;
   if (assets.state === 'idle' || assets.state === 'loading') { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
   if (assets.state === 'err') { $('list').className = 'pad'; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
   const q = query.trim().toLowerCase();
@@ -1919,6 +1957,7 @@ function renderAssets() {
     return;
   }
   const sheetFirst = {}; all.forEach(a => { const t = a.live ? +a.live : Infinity; if (!(a.sheet in sheetFirst) || t < sheetFirst[a.sheet]) sheetFirst[a.sheet] = t; });
+  if (aMode === 'gantt') { renderAssetGantt(aTab === 'open' ? all.filter(isOpenA) : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all); return; }
   const pool = (aTab === 'open' ? all.filter(isOpenA) : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all).slice().sort((a, b) => (sheetFirst[a.sheet] === sheetFirst[b.sheet] ? 0 : sheetFirst[a.sheet] < sheetFirst[b.sheet] ? -1 : 1) || a.sheet.localeCompare(b.sheet));
   let h = '';
   if (assets.sampled) h += '<div class="notice"><span>One of the media plans is too big to load fully, so some rows may be missing.</span></div>';
@@ -2011,7 +2050,7 @@ $('title').addEventListener('click', e => { if (e.target.closest('[data-crumb]')
 $('topx').addEventListener('click', e => {
   const nv = e.target.closest('[data-nav]'); if (nv) { if (nv.dataset.nav) { view = 'asset:' + nv.dataset.nav; render(); $('list').scrollTop = 0; } return; }
   const b = e.target.closest('[data-a="mode"]'); if (!b) return;
-  if (isAssetView()) { aMode = b.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (x) {} }
+  if (isAssetView()) { aMode = b.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (x) {} }
   else { tMode = b.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-tmode', tMode); } catch (x) {} }
   renderMain();
 });
@@ -2032,7 +2071,7 @@ $('list').addEventListener('click', async e => {
   else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
   else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; try { await mcpNS.proofDeleteRequests(rp.sid, orig); } catch (e) {} const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
-  else if (k === 'mode') { aMode = a.dataset.mode; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
+  else if (k === 'mode') { aMode = a.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
   else if (k === 'reload') loadAssets();
   else if (k === 'hot') { const x = assets.list.find(y => y.key === a.dataset.k); if (x) toggleHot(x); }
@@ -2056,7 +2095,7 @@ document.addEventListener('click', e => {
   const jp = e.target.closest('[data-jump]'); if (jp) { const el = $(jp.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const nv = e.target.closest('[data-view]'); if (nv) { view = nv.dataset.view; sel = null; render(); window.scrollTo(0, 0); return; }
   const gt = e.target.closest('[data-gantt="today"]'); if (gt) { const h = $('list'); h.scrollTo({ left: Math.max(0, h.querySelector('.g-today').offsetLeft - 160), behavior: 'smooth' }); return; }
-  const row = e.target.closest('.task, .g-row'); if (!row) return;
+  const row = e.target.closest('.task, .g-row[data-g]'); if (!row) return;
   const gid = row.dataset.g, g = groupTasks(openTasks()).find(x => x.id === gid) || null;
   if (gid) sel = gid;
   const act = e.target.closest('[data-act]');
