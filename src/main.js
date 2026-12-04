@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, net, safeStorage, shell, nativeTheme, dialog, protocol, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, net, safeStorage, shell, nativeTheme, dialog, protocol, Notification, Tray, Menu, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -148,6 +148,53 @@ function createWindow() {
   w.webContents.setWindowOpenHandler(({ url }) => { openInApp(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', (e, url) => { if (url !== w.webContents.getURL()) { e.preventDefault(); if (!url.startsWith('file://')) openInApp(url); } });
 }
+
+// ---- menu bar item: a read-only list of your next tasks ----
+let tray = null, trayData = null;
+const showApp = () => { let w = BrowserWindow.getAllWindows().find(x => !x.isDestroyed() && /index\.html$/.test(x.webContents.getURL())) || BrowserWindow.getAllWindows()[0]; if (!w) { createWindow(); return null; } if (w.isMinimized()) w.restore(); w.show(); w.focus(); return w; };
+const toApp = (channel, arg) => { const w = showApp(); if (!w) { setTimeout(() => { const n = BrowserWindow.getAllWindows()[0]; if (n) try { n.webContents.send(channel, arg); } catch (x) {} }, 2500); return; } try { w.webContents.send(channel, arg); } catch (x) {} };
+function buildTrayMenu() {
+  const d = trayData, items = [];
+  if (!d) {
+    items.push({ label: token ? 'Loading your tasks…' : 'Not connected to Smartsheet', enabled: false });
+  } else {
+    items.push({ label: d.overdue + ' overdue · ' + d.today + ' due today · ' + d.week + ' next 7 days', enabled: false });
+    items.push({ type: 'separator' });
+    if (!d.items.length) items.push({ label: 'No open tasks. Nice.', enabled: false });
+    d.items.forEach(t => items.push({ label: (t.due ? t.due + '  ' : '') + t.title, sublabel: t.project, toolTip: t.project + (t.title ? ' · ' + t.title : ''), click: () => toApp('ss:openTask', t.id) }));
+    if (d.more > 0) items.push({ label: d.more + ' more in My tasks…', click: () => toApp('ss:goTasks') });
+  }
+  items.push({ type: 'separator' });
+  items.push({ label: 'Open My Docket', click: () => showApp() });
+  items.push({ label: 'Refresh', click: () => toApp('ss:trayRefresh') });
+  items.push({ type: 'separator' });
+  items.push({ label: 'Quit My Docket', role: 'quit' });
+  return Menu.buildFromTemplate(items);
+}
+function updateTray() {
+  if (!tray) return;
+  try {
+    tray.setContextMenu(buildTrayMenu());
+    const n = trayData ? trayData.overdue + trayData.today : 0;
+    if (process.platform === 'darwin') tray.setTitle(n ? ' ' + n : '');
+    tray.setToolTip('My Docket' + (trayData ? ' · ' + trayData.overdue + ' overdue, ' + trayData.today + ' due today' : ''));
+  } catch (x) {}
+}
+function makeTray() {
+  try {
+    const img = nativeImage.createFromPath(path.join(__dirname, 'trayTemplate.png')); img.setTemplateImage(true);
+    tray = new Tray(img); updateTray();
+  } catch (x) { tray = null; }
+}
+ipcMain.handle('ss:tray', (_e, d) => {
+  try {
+    if (!d || typeof d !== 'object') { trayData = null; updateTray(); return false; }
+    const num = v => Math.max(0, Math.min(9999, Number(v) || 0));
+    trayData = { overdue: num(d.overdue), today: num(d.today), week: num(d.week), more: num(d.more),
+      items: (Array.isArray(d.items) ? d.items : []).slice(0, 10).map(t => ({ id: String(t.id || '').slice(0, 400), title: String(t.title || '').slice(0, 70), project: String(t.project || '').slice(0, 60), due: String(t.due || '').slice(0, 14) })) };
+    updateTray(); return true;
+  } catch (x) { return false; }
+});
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 else {
@@ -206,7 +253,8 @@ else {
     setTimeout(() => upd.check().then(announce), 20000);
     setInterval(() => upd.check().then(announce), 6 * 3600 * 1000);
     createWindow();
+    if (process.platform === 'darwin') makeTray();
   });
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => { if (!(tray && process.platform === 'darwin')) app.quit(); });
 }

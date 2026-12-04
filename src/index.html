@@ -1209,7 +1209,30 @@ $('list').addEventListener('click', e => {
   dashSave(c);
 });
 $('list').addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.dpsize; if (!id) return; const c = dashCfg(); c.size[id] = +e.target.value; dashSave(c); });
-function render() { renderSide(); renderMain(); }
+function render() { renderSide(); renderMain(); syncTray(); }
+// ---- menu bar quick list ----
+let trayT = null;
+function syncTray() {
+  if (!window.ss || !window.ss.tray) return;
+  clearTimeout(trayT);
+  trayT = setTimeout(() => {
+    try {
+      if (!loaded && !tasks.length) return;
+      const open = openTasks();
+      const gs = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
+      const lab = g => { const d = dd(g.due); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(g.due); };
+      window.ss.tray({
+        overdue: open.filter(t => dd(t.due) < 0).length, today: open.filter(t => dd(t.due) === 0).length, week: open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length,
+        items: gs.slice(0, 8).map(g => ({ id: g.id, title: g.title, project: shortName(g.sheet), due: lab(g) })), more: Math.max(0, gs.length - 8)
+      }).catch(() => {});
+    } catch (e) {}
+  }, 400);
+}
+if (window.ss && window.ss.onOpenTask) {
+  window.ss.onOpenTask(id => { closePV(); closeCP(); closeDetail(); view = 'tasks'; sel = null; render(); if (groupTasks(openTasks()).some(g => g.id === id)) { sel = id; renderMain(); openDetail(id); } });
+  window.ss.onGoTasks(() => { closePV(); closeCP(); closeDetail(); view = 'tasks'; sel = null; render(); });
+  window.ss.onTrayRefresh(() => { const r = $('refresh'); if (r && !r.hidden) r.click(); });
+}
 
 function setStatus(kind, msg) { $('stat').className = 'stat ' + kind; $('statTxt').textContent = msg; }
 function setNotice(msg, btnLabel, fn) {
