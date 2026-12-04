@@ -1210,7 +1210,7 @@ $('list').addEventListener('click', e => {
 });
 $('list').addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.dpsize; if (!id) return; const c = dashCfg(); c.size[id] = +e.target.value; dashSave(c); });
 function render() { renderSide(); renderMain(); syncTray(); }
-// ---- menu bar quick list ----
+// ---- menu bar popover data ----
 let trayT = null;
 function syncTray() {
   if (!window.ss || !window.ss.tray) return;
@@ -1221,17 +1221,25 @@ function syncTray() {
       const open = openTasks();
       const gs = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
       const lab = g => { const d = dd(g.due); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(g.due); };
+      const need = inbox.state === 'ok' ? inboxThreads().filter(x => x.needs) : [];
       window.ss.tray({
         overdue: open.filter(t => dd(t.due) < 0).length, today: open.filter(t => dd(t.due) === 0).length, week: open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length,
-        items: gs.slice(0, 8).map(g => ({ id: g.id, title: g.title, project: shortName(g.sheet), due: lab(g) })), more: Math.max(0, gs.length - 8)
+        accent: (getComputedStyle(document.documentElement).getPropertyValue('--acc-base') || '').trim(),
+        items: gs.slice(0, 8).map(g => ({ id: g.id, title: g.title, project: shortName(g.sheet), color: colorFor(g.sheet), due: lab(g), cls: dueMeta(g).cls, health: g.health || '', pct: pctOf(g.items[0]), locked: g.items.every(i => i.locked) })), more: Math.max(0, gs.length - 8),
+        inboxCount: need.length,
+        inbox: need.slice(0, 4).map(x => ({ id: String(x.d.id), title: x.title, who: x.last.name || 'Someone', text: String(x.last.text || '').replace(/\s+/g, ' ').slice(0, 110), when: relTime(x.last.at), color: colorFor(x.last.name || '') }))
       }).catch(() => {});
     } catch (e) {}
   }, 400);
 }
 if (window.ss && window.ss.onOpenTask) {
-  window.ss.onOpenTask(id => { closePV(); closeCP(); closeDetail(); view = 'tasks'; sel = null; render(); if (groupTasks(openTasks()).some(g => g.id === id)) { sel = id; renderMain(); openDetail(id); } });
-  window.ss.onGoTasks(() => { closePV(); closeCP(); closeDetail(); view = 'tasks'; sel = null; render(); });
+  const calm = () => { closePV(); closeCP(); closeDetail(); };
+  window.ss.onOpenTask(id => { calm(); view = 'tasks'; sel = null; render(); if (groupTasks(openTasks()).some(g => g.id === id)) { sel = id; renderMain(); openDetail(id); } });
+  window.ss.onGoTasks(() => { calm(); view = 'tasks'; sel = null; render(); });
   window.ss.onTrayRefresh(() => { const r = $('refresh'); if (r && !r.hidden) r.click(); });
+  window.ss.onCompleteTask(id => { const g = groupTasks(openTasks()).find(x => x.id === id); if (g) complete(g.items, g.title); });
+  window.ss.onUndoComplete(() => undoLast());
+  window.ss.onOpenThread(id => { calm(); view = 'comments'; sel = id || null; render(); });
 }
 
 function setStatus(kind, msg) { $('stat').className = 'stat ' + kind; $('statTxt').textContent = msg; }
@@ -1541,6 +1549,7 @@ function inboxThreads() {
 const SEENK = 'docket-seen'; let seen = null;
 function seenSet() { if (!seen) { try { const a = JSON.parse(localStorage.getItem(SEENK) || 'null'); seen = Array.isArray(a) ? new Set(a) : null; } catch (e) { seen = null; } } return seen; }
 function syncAlerts() {
+  syncTray();
   if (inbox.state !== 'ok' || !inbox.scan) return;
   const need = inboxThreads().filter(x => x.needs);
   try { if (window.ss.badge) window.ss.badge(need.length); } catch (e) {}
