@@ -131,6 +131,8 @@ ipcMain.handle('ss:upload', async (_e, method, p, file) => {
 // ---- links open in an in-app window that remembers your Smartsheet / Figma / Google sign-ins ----
 function openInApp(url) {
   if (!/^https:\/\//.test(url)) return;
+  // Smartsheet links go to the default browser, where the person is already signed in.
+  try { if (new URL(url).hostname === 'app.smartsheet.com') { shell.openExternal(url); return; } } catch (e) {}
   const w = new BrowserWindow({ width: 1240, height: 860, title: 'My Docket', backgroundColor: '#ffffff',
     webPreferences: { partition: 'persist:web', contextIsolation: true, nodeIntegration: false, sandbox: true } });
   w.webContents.setWindowOpenHandler(({ url: u }) => { openInApp(u); return { action: 'deny' }; });
