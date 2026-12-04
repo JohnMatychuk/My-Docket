@@ -1053,7 +1053,7 @@ function renderMain() {
 }
 const pctOf = i => { const raw = String(i && i.pctShown != null ? i.pctShown : ''); let n = parseFloat(raw); if (isNaN(n)) return 0; if (raw.includes('%')) n /= 100; return Math.max(0, Math.min(1, n)); };
 function prioHtml(h) {
-  const n = h === 'Red' ? 3 : h === 'Yellow' ? 2 : h === 'Green' ? 1 : 0, c = n === 3 ? 'var(--p-hi)' : 'var(--ink2)';
+  const n = h === 'Red' ? 3 : h === 'Yellow' ? 2 : h === 'Green' ? 1 : 0, c = healthColor(h);
   const bar = (x, y, w, hh, on) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx=".8" fill="currentColor" opacity="${on ? 1 : .25}"/>`;
   return `<svg class="prio" viewBox="0 0 16 16" style="color:${c}" role="img" aria-label="Health: ${esc(h || 'none')}">${bar(2, 9.5, 2.6, 4.5, n >= 1)}${bar(6.7, 6.5, 2.6, 7.5, n >= 2)}${bar(11.4, 3, 2.6, 11, n >= 3)}</svg>`;
 }
@@ -1095,7 +1095,7 @@ function renderTaskGantt(groups) {
     gs.forEach(g => {
       const a = Math.max(0, ix(g.start)), b = Math.min(N - 1, ix(g.due)), late = dd(g.due) < 0, pc = pctOf(g.items[0]), c = col(g.health);
       const tip = `${g.title} · ${fmtShort(g.start)}${+g.start !== +g.due ? ' to ' + fmtShort(g.due) : ''}${pc ? ' · ' + Math.round(pc * 100) + '%' : ''}`;
-      rows += `<div class="g-row${g.id === sel ? ' sel' : ''}" data-g="${esc(g.id)}" role="listitem"><div class="g-lab">${ringHtml(g, null)}<span class="gt">${esc(g.title)}</span></div>
+      rows += `<div class="g-row${g.id === sel ? ' sel' : ''}" data-g="${esc(g.id)}" role="listitem"><div class="g-lab">${prioHtml(g.health)}${ringHtml(g, null)}<span class="gt">${esc(g.title)}</span></div>
         <div class="g-track"><div class="g-bar${late ? ' late' : ''}" title="${esc(tip)}" style="left:${a * DW + 2}px;width:${Math.max(DW - 4, (b - a + 1) * DW - 4)}px;--c:${c}"><i style="width:${Math.round(pc * 100)}%"></i><span>${esc(g.title)}</span></div></div></div>`;
     });
   });
