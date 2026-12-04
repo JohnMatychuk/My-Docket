@@ -175,17 +175,26 @@
   async function listDiscussions(a) {
     const sid = Number(a.sheet_id);
     if (a.target_type === 'ROW') {
-      const r = await rest('GET', '/sheets/' + sid + '/rows/' + Number(a.row_id) + '/discussions?include=comments&includeAll=true');
+      const r = await rest('GET', '/sheets/' + sid + '/rows/' + Number(a.row_id) + '/discussions?include=comments,attachments&includeAll=true');
       return r;
     }
     const page = Number(a.page) || 1, size = Math.min(Number(a.page_size) || 100, 100);
-    return rest('GET', '/sheets/' + sid + '/discussions?include=comments&pageSize=' + size + '&page=' + page);
+    return rest('GET', '/sheets/' + sid + '/discussions?include=comments,attachments&pageSize=' + size + '&page=' + page);
   }
   async function writeDiscussion(tool, a) {
     const sid = Number(a.sheet_id);
     if (tool === 'add_comment') return rest('POST', '/sheets/' + sid + '/discussions/' + Number(a.discussion_id) + '/comments', { text: a.comment.text });
     if (tool === 'create_discussion') return rest('POST', '/sheets/' + sid + '/rows/' + Number(a.row_id) + '/discussions', { comment: { text: a.discussion.comment.text } });
+    if (tool === 'edit_comment') return rest('PUT', '/sheets/' + sid + '/comments/' + Number(a.comment_id), { text: a.text });
+    if (tool === 'delete_comment') return rest('DELETE', '/sheets/' + sid + '/comments/' + Number(a.comment_id));
     throw new ApiError(400, { message: 'Unsupported action' });
+  }
+  const peopleCache = new Map();
+  async function sheetPeople(sid) {
+    const c = peopleCache.get(String(sid)); if (c && Date.now() - c.t < 600000) return c.list;
+    const r = await rest('GET', '/sheets/' + Number(sid) + '/shares?includeAll=true');
+    const list = ((r && r.data) || []).filter(x => x && x.email && x.type !== 'GROUP').map(x => ({ email: x.email, name: x.name || nameFromEmail(x.email) }));
+    peopleCache.set(String(sid), { t: Date.now(), list }); return list;
   }
 
   // ---- proofs: versions, files, comments, reviewers ----
@@ -343,7 +352,7 @@
     const name = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ');
     return { email: u.email || '', name: name || nameFromEmail(u.email) };
   }
-  window.mcpShim = { proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
+  window.mcpShim = { sheetPeople, proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
     saveFile: (url, name) => window.ss.saveFile(url, name),
     media: (url, name, key) => window.ss.media(url, name, key), mediaConvert: (id, key) => window.ss.mediaConvert(id, key), mediaOpen: id => window.ss.mediaOpen(id), onMediaProgress: cb => window.ss.onMediaProgress(cb) };
 })();

@@ -623,6 +623,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .fsel select{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12px;padding:0;outline:none;cursor:pointer;max-width:170px}
 .fsel.on{border-color:var(--accent)}
 .teamw{overflow:auto}table.team{width:100%;border-collapse:collapse;font-size:13px}table.team th{font-weight:500;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}table.team td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}table.team tr.tr{cursor:pointer}table.team tr.tr:hover td,table.team tr.on td{background:var(--hover)}table.team td.nm{color:var(--ink);white-space:nowrap}.nmi{display:flex;align-items:center;gap:8px}.tx a{color:var(--accent)}table.team td.late{color:var(--h-red);font-weight:600}table.team .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:11px;color:#fff}table.team .te{font-style:normal;font-size:11px;color:var(--ink3);margin-left:6px}table.team td.w0{color:var(--ink3);text-align:center}table.team td.w{text-align:center;padding:6px 4px}table.team td.w span{display:block;border-radius:6px;padding:3px 0;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,transparent) var(--p),color-mix(in srgb,var(--c) 10%,transparent) var(--p));min-width:46px}.tx{padding:4px 6px 10px 38px}.txr{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px;color:var(--ink2)}.txr .hd{width:8px;height:8px;border-radius:50%;flex:none}.txr .tt{color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txr .tp{color:var(--ink3);white-space:nowrap}.txr .td{white-space:nowrap;width:64px;text-align:right}.txr .td.late{color:var(--h-red)}.txr.more{color:var(--ink3)}.tnote{color:var(--ink3);font-size:12px;margin:14px 2px}
+.cxs{margin-left:auto;display:none;gap:6px}.c:hover .cxs,.rbody .cm:hover .cxs{display:inline-flex}.cx{background:none;border:0;color:var(--ink3);font:inherit;font-size:11.5px;cursor:pointer;padding:0}.cx:hover{color:var(--ink)}.cx.danger{color:var(--h-red)}.c .who,.cm .h{display:flex;align-items:center;gap:8px}.cxta{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 8px;resize:vertical}.cxrow{display:flex;gap:6px;margin-top:6px}.atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip.att::before{content:"\1F4CE ";}.mnu{position:fixed;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-direction:column}.mni{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;border-radius:6px;cursor:pointer}.mni span{color:var(--ink3);font-size:11.5px}.mni.on,.mni:hover{background:var(--hover)}
 .vsave{display:inline-flex;align-items:center;gap:4px}.vsave input{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:0 8px;width:150px}.fclear{background:none;border:0;color:var(--ink3);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}.fclear:hover{color:var(--ink)}
 
 /* ---- v9.3 proof viewer ---- */
@@ -1575,6 +1576,57 @@ function fmtText(s) {
     .replace(/https?:\/\/[^\s<]+/g, u => { const clean = u.replace(/[.,;:!?)]+$/, ''), tail = u.slice(clean.length); return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer">' + (clean.length > 60 ? clean.slice(0, 57) + '…' : clean) + '</a>' + tail; })
     .replace(/(^|\s)(@[\w.+-]+@[\w.-]+|@[A-Za-z][\w.-]*)/g, '$1<span class="at">$2</span>');
 }
+
+// ---- comment tools: attachments, edit/delete your own, @mention picker (all native Smartsheet features) ----
+const cmIsMine = c => !!c && ((ME.email && String(c.email || '').toLowerCase() === ME.email.toLowerCase()) || isMeName(c.name));
+const attsHtml = (sid, c) => (c.atts && c.atts.length) ? '<div class="atts">' + c.atts.map(a => `<button class="chip att" type="button" data-cx="att" data-sid="${esc(String(sid))}" data-aid="${esc(String(a.id))}" title="Open ${esc(a.name)}">${esc(a.name.length > 34 ? a.name.slice(0, 31) + '…' : a.name)}</button>`).join('') + '</div>' : '';
+const cxHtml = (sid, c, first, n) => cmIsMine(c) ? `<span class="cxs"><button class="cx" type="button" data-cx="edit" data-sid="${esc(String(sid))}" data-cid="${esc(String(c.id))}" data-text="${esc(c.text)}">Edit</button><button class="cx" type="button" data-cx="del" data-sid="${esc(String(sid))}" data-cid="${esc(String(c.id))}" data-first="${first && n > 1 ? 1 : ''}">Delete</button></span>` : '';
+async function cmRefresh(sid) {
+  if (view === 'comments') { try { inbox.by.set(String(sid), await fetchSheetThreads(sid)); } catch (e) {} renderSide(); renderInbox(); }
+  else { const g = groupTasks(openTasks()).find(x => x.id === detailId); if (g) { const keep = cmt.drafts; await loadComments(g.items[0]); cmt.drafts = keep; renderCmt(); } }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-cx]'); if (!b) return; e.stopPropagation(); const k = b.dataset.cx, sid = b.dataset.sid;
+  if (k === 'att') { b.disabled = true; try { const u = await mcpNS.attachmentUrl(sid, b.dataset.aid, true); if (u) window.open(u, '_blank'); else toast('Couldn’t open that file.'); } catch (x) { toast('Couldn’t open that file.'); } b.disabled = false; return; }
+  const box = b.closest('.c,.cm');
+  if (k === 'edit') { const tx = box && box.querySelector('.tx'); if (!tx) return; tx.dataset.old = tx.innerHTML; tx.innerHTML = `<textarea class="cxta" rows="3" data-sid="${esc(sid)}" aria-label="Edit comment">${esc(b.dataset.text)}</textarea><div class="cxrow"><button class="btn pri" type="button" data-cx="save" data-sid="${esc(sid)}" data-cid="${esc(b.dataset.cid)}">Save</button><button class="btn" type="button" data-cx="cancel">Cancel</button></div>`; const ta = tx.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); return; }
+  if (k === 'cancel') { const tx = box && box.querySelector('.tx'); if (tx && tx.dataset.old != null) tx.innerHTML = tx.dataset.old; return; }
+  if (k === 'save') { const ta = box && box.querySelector('.cxta'), text = ta ? ta.value.trim() : ''; if (!text) { if (ta) ta.focus(); return; } b.disabled = true; b.textContent = 'Saving…';
+    try { await mcpNS.callTool(SERVER, DISC_W, { tool_name: 'edit_comment', arguments: { sheet_id: Number(sid), comment_id: Number(b.dataset.cid), text } }, { cache: false }); toast('Comment updated'); await cmRefresh(sid); }
+    catch (x) { b.disabled = false; b.textContent = 'Save'; toast('Couldn’t save the edit. You can only edit your own comments.', null, null, 6000); } return; }
+  if (k === 'del') {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = b.dataset.first ? 'Delete whole thread?' : 'Confirm delete'; b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Delete'; b.classList.remove('danger'); } }, 4000); return; }
+    b.disabled = true;
+    try { await mcpNS.callTool(SERVER, DISC_W, { tool_name: 'delete_comment', arguments: { sheet_id: Number(sid), comment_id: Number(b.dataset.cid) } }, { cache: false }); toast('Comment deleted'); await cmRefresh(sid); }
+    catch (x) { b.disabled = false; toast('Couldn’t delete that comment.', null, null, 6000); } }
+}, true);
+// @mention picker: people who have access to this sheet
+let mnBox = null, mnList = [], mnSel = 0, mnTa = null;
+const mnClose = () => { if (mnBox) { mnBox.remove(); mnBox = null; } mnList = []; mnTa = null; };
+function mnSheetId(ta) {
+  if (ta.dataset.sid) return ta.dataset.sid;
+  if (view === 'comments') { const x = inboxThreads().find(y => String(y.d.id) === String(ta.dataset.did)); return x && !x.proof ? x.sid : null; }
+  const g = groupTasks(openTasks()).find(x => x.id === detailId); return g ? g.items[0].sid : null;
+}
+function mnPick(i) { const p = mnList[i], ta = mnTa; if (!p || !ta) return; const pos = ta.selectionStart, before = ta.value.slice(0, pos).replace(/@[\w.+-]*$/, ''), after = ta.value.slice(pos); ta.value = before + '@' + p.email + ' ' + after; const np = (before + '@' + p.email + ' ').length; ta.setSelectionRange(np, np); ta.focus(); mnClose(); }
+document.addEventListener('input', async e => {
+  const ta = e.target; if (!ta.matches || !ta.matches('.cm textarea, .ib textarea, .cxta, #cm textarea')) return;
+  const m = /(^|\s)@([\w.+-]*)$/.exec(ta.value.slice(0, ta.selectionStart)); if (!m) { mnClose(); return; }
+  const sid = mnSheetId(ta); if (!sid || !mcpNS.sheetPeople) return;
+  let ppl = []; try { ppl = await mcpNS.sheetPeople(sid); } catch (x) { return; }
+  const q = m[2].toLowerCase(); mnList = ppl.filter(p => !q || p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
+  if (!mnList.length) { mnClose(); return; }
+  mnTa = ta; mnSel = 0; if (!mnBox) { mnBox = document.createElement('div'); mnBox.className = 'mnu'; mnBox.setAttribute('role', 'listbox'); document.body.appendChild(mnBox); }
+  const r = ta.getBoundingClientRect(); mnBox.style.left = Math.round(r.left) + 'px'; mnBox.style.top = Math.round(r.bottom + 4) + 'px'; mnBox.style.minWidth = Math.min(300, Math.round(r.width)) + 'px';
+  mnBox.innerHTML = mnList.map((p, i) => `<button type="button" class="mni${i === mnSel ? ' on' : ''}" data-mn="${i}" role="option"><b>${esc(p.name)}</b><span>${esc(p.email)}</span></button>`).join('');
+});
+document.addEventListener('mousedown', e => { const b = e.target.closest && e.target.closest('[data-mn]'); if (b) { e.preventDefault(); mnPick(+b.dataset.mn); } else if (mnBox && !e.target.closest('.mnu')) mnClose(); });
+document.addEventListener('keydown', e => {
+  if (!mnBox) return;
+  if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); mnClose(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mnSel = (mnSel + (e.key === 'ArrowDown' ? 1 : mnList.length - 1)) % mnList.length; mnBox.querySelectorAll('.mni').forEach((el, i) => el.classList.toggle('on', i === mnSel)); return; }
+  if ((e.key === 'Enter' || e.key === 'Tab') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopPropagation(); mnPick(mnSel); }
+}, true);
 function renderCmt() {
   const el = $('cm'); if (!el) return;
   const keep = {}; el.querySelectorAll('textarea').forEach(a => { keep[a.dataset.did || 'new'] = a.value; });
@@ -1587,8 +1639,9 @@ function renderCmt() {
     const people = new Map();
     cmt.threads.forEach(d => d.comments.forEach(c => { if (c.email && !isMeName(c.name)) people.set(c.email, c.name); }));
     const chips = ph => [...people].slice(0, 5).map(([em, nm]) => `<button class="chip" type="button" data-c="mention" data-at="${esc(em)}" data-for="${ph}">@${esc(nm.split(' ')[0])}</button>`).join('');
+    const cmtSid = (() => { const g = groupTasks(openTasks()).find(x => x.id === detailId); return g ? g.items[0].sid : ''; })();
     cmt.threads.forEach(d => {
-      h += '<div class="thr">' + d.comments.map(c => `<div class="c"><div class="av" style="background:${colorFor(c.name)}">${esc(c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div class="cb"><div class="who">${esc(c.name)}<span>${esc(relTime(c.at))}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('');
+      h += '<div class="thr">' + d.comments.map((c, ci) => `<div class="c"><div class="av" style="background:${colorFor(c.name)}">${esc(c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div class="cb"><div class="who">${esc(c.name)}<span>${esc(relTime(c.at))}</span>${cxHtml(cmtSid, c, ci === 0, d.comments.length)}</div><div class="tx">${fmtText(c.text)}</div>${attsHtml(cmtSid, c)}</div></div>`).join('');
       h += d.ro ? '<div class="lock">This thread is locked.</div>'
         : `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${d.id}" placeholder="Reply…" aria-label="Reply">${esc(cmt.drafts[d.id] || '')}</textarea><button class="btn" type="button" data-c="send" data-did="${d.id}">Reply</button></div>${people.size ? '<div class="chips">' + chips(d.id) + '</div>' : ''}`;
       h += '</div>';
@@ -1781,7 +1834,7 @@ function renderInbox() {
       ${x.needs ? `<button class="btn" type="button" data-i="snooze" data-did="${esc(id)}">${I16.clock}Snooze <kbd>H</kbd></button>` : ''}
       ${x.proof ? `<button class="btn pri" type="button" data-i="proof" data-did="${esc(id)}">${I16.ext}Open proof</button>` : ''}${x.g ? `<button class="btn pri" type="button" data-i="task" data-g="${esc(x.g.id)}">${I16.ext}Open task</button>` : ''}</div>
       <div class="rbody"><div class="rin"><h2 class="rt">${esc(x.title)}</h2><div class="sub2">${tags}<span>${esc(shortName(x.sheet))}</span></div>${proofCardH}
-      ${d.comments.map(c => `<div class="cm">${av(c)}<div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span></div><div class="tx">${fmtText(c.text)}</div></div></div>`).join('')}
+      ${d.comments.map((c, ci) => `<div class="cm">${av(c)}<div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span>${x.proof ? '' : cxHtml(x.sid, c, ci === 0, d.comments.length)}</div><div class="tx">${fmtText(c.text)}</div>${x.proof ? '' : attsHtml(x.sid, c)}</div></div>`).join('')}
       ${d.ro ? '<div class="lock">This thread is locked.</div>' : `<div class="ib ibx comp"><textarea rows="2" data-did="${esc(id)}" placeholder="Reply…" aria-label="Reply">${esc(ibDrafts[id] || '')}</textarea><button class="btn pri" type="button" data-i="send" data-did="${esc(id)}">Reply</button></div>`}</div></div>`;
   }
   const note = inbox.scan && inbox.scan.proofs && !(inbox.proofs || []).length ? `<div class="notice" style="margin:8px 12px"><span>Checked ${inbox.scan.proofs} proof${inbox.scan.proofs > 1 ? 's' : ''}. Smartsheet returned no proof comments.</span></div>` : '';
