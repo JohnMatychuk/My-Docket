@@ -112,22 +112,20 @@ ipcMain.handle('ss:upload', async (_e, method, p, file) => {
   const mime = MIME[path.extname(name).slice(1).toLowerCase()] || 'application/octet-stream';
   const ascii = name.replace(/[^\x20-\x7e]+/g, '_').replace(/["\\]/g, '_');
   const cd = 'attachment; filename="' + ascii + '"' + (ascii !== name ? "; filename*=UTF-8''" + encodeURIComponent(name) : '');
-  const fails = [];
-  const b = '----docket' + Date.now().toString(16);
-  const mbody = Buffer.concat([Buffer.from('--' + b + '\r\nContent-Disposition: form-data; name="file"; filename="' + ascii + '"\r\nContent-Type: ' + mime + '\r\n\r\n'), buf, Buffer.from('\r\n--' + b + '--\r\n')]);
-  const mp = await net.fetch(API + p, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': 'multipart/form-data; boundary=' + b }, body: mbody });
-  const mpText = await mp.text();
-  if (mp.status >= 200 && mp.status < 300) return { status: mp.status, text: mpText, mode: 'multipart' };
-  fails.push('multipart ' + mp.status + ': ' + mpText.slice(0, 140));
-  if (mp.status === 401 || mp.status === 403 || mp.status === 404 || mp.status === 413) return { status: mp.status, text: mpText, mode: 'multipart' };
-  let last = null;
-  for (const [ct, label] of [[mime, 'raw'], ['application/octet-stream', 'raw-octet']]) {
+  const tries = [[mime, 'raw'], ['application/octet-stream', 'raw-octet']], fails = [];
+  for (const [ct, label] of tries) {
     const r = await net.fetch(API + p, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': ct, 'Content-Disposition': cd }, body: buf });
-    const t = await r.text(); last = { status: r.status, text: t };
+    const t = await r.text();
     if (r.status >= 200 && r.status < 300) return { status: r.status, text: t, mode: label };
     fails.push(label + ' ' + r.status + ': ' + t.slice(0, 140));
+    if (r.status === 401 || r.status === 403 || r.status === 404 || r.status === 413) return { status: r.status, text: t, mode: label };
   }
-  return { status: last.status, text: last.text, mode: 'all failed (' + fails.join(' | ') + ')' };
+  const b = '----docket' + Date.now().toString(16);
+  const body = Buffer.concat([Buffer.from('--' + b + '\r\nContent-Disposition: form-data; name="file"; filename="' + ascii + '"\r\nContent-Type: ' + mime + '\r\n\r\n'), buf, Buffer.from('\r\n--' + b + '--\r\n')]);
+  const mp = await net.fetch(API + p, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': 'multipart/form-data; boundary=' + b, 'Content-Disposition': cd }, body });
+  const mpText = await mp.text();
+  if (mp.status >= 200 && mp.status < 300) return { status: mp.status, text: mpText, mode: 'multipart' };
+  return { status: mp.status, text: mpText, mode: 'all failed (' + fails.join(' | ') + ')' };
 });
 
 // ---- links open in an in-app window that remembers your Smartsheet / Figma / Google sign-ins ----
