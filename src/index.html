@@ -641,6 +641,14 @@ body{font-size:13px;letter-spacing:-.003em}
 .pv .side2 h3{font-size:13px;font-weight:500}
 .pv .side2 .cm{border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:10px 12px;margin-bottom:10px}
 .pv .pvh .ibtabs button{border-radius:6px}
+
+/* v9.6.4 */
+.board .lane{flex:1 1 248px;width:auto;min-width:248px;max-width:460px}
+.pvr{min-height:34px;padding:2px 0}.pv3{min-height:34px;padding:2px 0}
+.lab{margin:18px 0 6px}
+.props .pvr .pvn{white-space:normal;line-height:1.35}
+.chart{container-type:inline-size}
+@container (max-width:440px){.chart h3 .c{display:none}.chart .bars{gap:2px}.chart .bars .bar:nth-child(n+4):nth-child(even) .dn{visibility:hidden}}
 </style>
 
 <div class="app">
@@ -952,13 +960,14 @@ function renderSide() {
   const needN = inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : 0;
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
-  const openA = assets.state === 'ok' ? assetList().filter(a => a.open).length : '';
+  const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
   $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
-  $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && a.open).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
+  $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
 }
 function renderMain() {
+  { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') ? 'hidden' : ''; }
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
   if (view === 'dash') { $('col').classList.add('wide'); $('top').hidden = true; renderDash(); return; }
   if (view === 'comments') { renderInbox(); return; }
@@ -1736,12 +1745,15 @@ async function loadAssets(silent) {
   if (!fails && !sampled) hotCheck(out);
   renderSide(); if (isAssetView()) renderMain(); cacheSave(); loadProofIdx();
 }
-const assetList = () => assets.list.slice().sort((a, b) => ((a.live || 0) - (b.live || 0)) || a.title.localeCompare(b.title));
+const assetList = () => assets.list.slice().sort((a, b) => (a.live ? +a.live : Infinity) === (b.live ? +b.live : Infinity) ? a.title.localeCompare(b.title) : ((a.live ? +a.live : Infinity) < (b.live ? +b.live : Infinity) ? -1 : 1));
+const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
+const isOpenA = a => !DONEISH.includes(a.status) && !PARKED.includes(a.status) && (!a.status || STATUSES.includes(a.status));
+const LANE_LABEL = { 'Approved - Ready for trafficking': 'Approved' };
 const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
 function assetRow(a) {
   const open = assetOpen.has(a.key), late = a.open && a.live && dd(a.live) < 0;
   const meta = [a.channel, a.type, a.campaign].filter(Boolean).join(' · ') + (a.who.length ? ' · with ' + a.who.join(', ') : '');
-  let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="toggle" data-k="${esc(a.key)}" aria-expanded="${open}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
+  let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="open" data-k="${esc(a.key)}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
   if (open) h += `<div class="asx"><dl><dt>Hot change</dt><dd><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On. Click to clear' : 'Off. Click to flag'}</button></dd><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
   return h + '</div>';
 }
@@ -1780,19 +1792,19 @@ function renderAssets() {
   const fsel = (key, label, opts) => `<label class="fsel${aFilt[key] ? ' on' : ''}"><em>${label}</em><select data-af="${key}" aria-label="${label}"><option value="">Any</option>${opts.map(([v, n]) => `<option value="${esc(v)}"${aFilt[key] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
   fb.innerHTML = fsel('channel', 'Channel', uniq('channel').map(v => [v, v])) + fsel('type', 'Type', uniq('type').map(v => [v, v])) + fsel('status', 'Status', STATUSES.map(v => [v, v])) + fsel('live', 'Live', [['late', 'Past due'], ['today', 'Today'], ['week', 'This week'], ['later', 'Later']]) + fsel('who', 'With', [...new Set(base.flatMap(a => a.who))].sort().map(v => [v, v])) + fsel('hot', 'Hot change', [['1', 'Only hot']])
     + (Object.values(aFilt).some(Boolean) ? '<button class="fclear" type="button" data-af="clear">Clear</button>' : '') + `<span class="grow"></span><span class="hint">${aMode === 'board' ? '<kbd>Drag</kbd> a card to change Production Status' : ''}</span>`;
-  const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
-  setTabs([['open', 'Open', all.filter(a => !DONEISH.includes(a.status)).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
+  setTabs([['open', 'Open', all.filter(isOpenA).length], ['done', 'Done', all.filter(a => DONEISH.includes(a.status)).length], ['all', 'All', all.length]], aTab);
   if (aMode === 'board') {
     const parked = all.filter(a => PARKED.includes(a.status) || (a.status && !STATUSES.includes(a.status))).length;
     if (parked) fb.querySelector('.hint').insertAdjacentHTML('afterbegin', `Hidden: ${parked} on hold, paused or carryover &nbsp; `);
-    const shown = aTab === 'all' ? all : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all.filter(a => !DONEISH.includes(a.status));
+    const shown = aTab === 'all' ? all : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all.filter(isOpenA);
     const by = st => shown.filter(a => (a.status || STATUSES[0]) === st || (st === STATUSES[0] && !a.status));
     let h = '<div class="board">';
-    LANES.filter(st => aTab === 'all' || (aTab === 'done') === DONEISH.includes(st)).forEach(st => { const cs = by(st); h += `<section class="lane" data-status="${esc(st)}" aria-label="${esc(st)}"><div class="lh">${stIcon(st)}<span class="ln">${esc(st)}</span><span class="c">${cs.length}</span></div>${cs.map(assetCard).join('')}</section>`; });
+    LANES.filter(st => aTab === 'all' || (aTab === 'done') === DONEISH.includes(st)).forEach(st => { const cs = by(st); h += `<section class="lane" data-status="${esc(st)}" aria-label="${esc(st)}"><div class="lh">${stIcon(st)}<span class="ln" title="${esc(st)}">${esc(LANE_LABEL[st] || st)}</span><span class="c">${cs.length}</span></div>${cs.map(assetCard).join('')}</section>`; });
     $('list').innerHTML = h + '</div>';
     return;
   }
-  const pool = aTab === 'open' ? all.filter(a => a.open) : aTab === 'done' ? all.filter(a => a.stage === 'done') : all;
+  const sheetFirst = {}; all.forEach(a => { const t = a.live ? +a.live : Infinity; if (!(a.sheet in sheetFirst) || t < sheetFirst[a.sheet]) sheetFirst[a.sheet] = t; });
+  const pool = (aTab === 'open' ? all.filter(isOpenA) : aTab === 'done' ? all.filter(a => DONEISH.includes(a.status)) : all).slice().sort((a, b) => (sheetFirst[a.sheet] === sheetFirst[b.sheet] ? 0 : sheetFirst[a.sheet] < sheetFirst[b.sheet] ? -1 : 1) || a.sheet.localeCompare(b.sheet));
   let h = '';
   if (assets.sampled) h += '<div class="notice"><span>One of the media plans is too big to load fully, so some rows may be missing.</span></div>';
   if (!pool.length) h += `<div class="empty"><div class="big">${CHECK}</div><b>${aTab === 'open' ? 'No open assets' : 'Nothing here'}</b>${aTab === 'open' ? 'Every asset assigned to you is approved or live.' : 'No assets in this view.'}</div>`;
@@ -1828,7 +1840,8 @@ function renderAssetDetail() {
   const cms = []; thr.forEach(x => x.d.comments.forEach(c => cms.push({ c, did: String(x.d.id) })));
   ((rp && rp.threads) || []).forEach(t => t.d.comments.forEach(c => { if (!cms.some(o => String(o.c.id) === String(c.id) && o.c.text === c.text)) cms.push({ c, did: '' }); }));
   cms.sort((p, q) => (Date.parse(q.c.at) || 0) - (Date.parse(p.c.at) || 0));
-  const desc = a.det.filter(([k]) => k !== 'Asset').map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
+  const SKIPD = new Set(['Asset', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date']), flat = v => String(v).replace(/\s+/g, ' ').trim();
+  const desc = a.det.filter(([k, v]) => !SKIPD.has(k) && flat(v).length > 60).map(([k, v]) => `<b>${esc(k)}</b> ${esc(String(v).replace(/\s+/g, ' ').slice(0, 220))}.`).join(' ');
   let proofH = '';
   if (!rp || rp.state === 'loading') proofH = '<div class="pcard"><div class="pbody"><div class="small">Checking for a proof…</div></div></div>';
   else if (rp.proof) {
@@ -1851,7 +1864,7 @@ function renderAssetDetail() {
   const pvr = (k, v) => v ? `<div class="pv3"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
   const stOpts = STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]);
   const skip = new Set(['Asset', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date']);
-  const extra = a.det.filter(([k]) => !skip.has(k)).slice(0, 8).map(([k, v]) => pvr(k, String(v).replace(/\s+/g, ' ').slice(0, 60))).join('');
+  const extra = a.det.filter(([k, v]) => !skip.has(k) && flat(v).length <= 60).slice(0, 8).map(([k, v]) => pvr(k, flat(v))).join('');
   $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h1 class="h1">${esc(a.title)}</h1><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}, ${esc(sn)}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h2 class="h2">Proof</h2>${proofH}<h2 class="h2">Activity</h2>${act || '<div class="small">No comments yet.</div>'}</div></div>
     <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:2px">Properties</div>
       <label class="pvr sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></label>
@@ -1863,7 +1876,7 @@ function renderAssetDetail() {
 }
 function assetsDashCard() {
   if (assets.state !== 'ok') return `<section class="card s12 pad" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">from the media plans</span></h3><div class="muted">${assets.state === 'err' ? 'Couldn’t load the media plans.' : 'Loading…'}</div></section>`;
-  const open = assetList().filter(a => a.open), top = open.slice(0, 6);
+  const open = assetList().filter(isOpenA), top = open.slice(0, 6);
   const c = st => open.filter(a => a.stage === st).length;
   const chips = [['todo', 'To do'], ['prod', 'In production'], ['review', 'In review'], ['changes', 'Changes required']].map(([k, l]) => `<span class="as" style="border:0"><span class="st ${k}" style="width:auto;margin-right:14px">${l} ${c(k)}</span></span>`).join('');
   return `<section class="card s12 dash-as" style="grid-column:1/-1"><h3>Assets to deliver <span class="c">${open.length} open from the media plans</span><button class="more" type="button" data-view="assets">All assets</button></h3><div style="display:flex;flex-wrap:wrap;padding:0 4px 6px">${chips}</div>${top.length ? '<div role="list">' + top.map(assetRow).join('') + '</div>' : '<div class="muted">No open assets.</div>'}</section>`;
