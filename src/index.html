@@ -984,7 +984,7 @@ async function loadRowProof(a) {
     const rec = info ? { state: 'ok', proof: info.proof, versions: info.versions, url: info.url, sid: a.sid, name: a.title, sheet: a.sheet, actions: null, threads: null } : { state: 'ok', proof: null };
     rowProofs.set(a.key, rec); if (ctxAsset() && ctxAsset().key === a.key) renderMain();
     if (info) {
-      mcpNS.proofActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = x || []; }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
+      mcpNS.proofLatestActions(a.sid, info.proof.original_id || info.proof.id).then(x => { rec.actions = x || []; }, () => { rec.actions = []; }).then(() => { if (ctxAsset() && ctxAsset().key === a.key) renderMain(); });
       mcpNS.proofAttachments(a.sid, info.proof.id).then(async l => { const att = (l || []).find(isVid) || (l || [])[0]; if (!att) return; rec.media = { name: att.name || '' }; if (isImg(att)) { try { rec.media.img = att.url || await mcpNS.attachmentUrl(a.sid, att.id); } catch (e) {} } if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
       mcpNS.proofThreads(a.sid, info.proof).then(r => { rec.threads = []; r.threads.forEach(t => { const th = normThreads({ data: [t.d] }); if (th && th.length) rec.threads.push({ d: th[0] }); }); if (ctxAsset() && ctxAsset().key === a.key) renderMain(); }, () => {});
     }
@@ -2219,7 +2219,7 @@ $('list').addEventListener('click', async e => {
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
   else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
-  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); let aft = []; try { aft = await mcpNS.proofActions(rp.sid, orig); } catch (e) {} toast(aft.length ? 'Uploaded ' + fl.name + ', but Smartsheet still lists ' + leftNames(aft) + ' as a reviewer. Remove them in Smartsheet.' : 'Uploaded ' + fl.name + ' as a new version.', null, null, aft.length ? 20000 : 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
+  else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) { const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return; try { const orig = rp.proof.original_id || rp.proof.id; await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); let aft = []; try { aft = await mcpNS.proofLatestActions(rp.sid, orig); } catch (e) {} toast(aft.length ? 'Uploaded ' + fl.name + ', but Smartsheet still lists ' + leftNames(aft) + ' as a reviewer. Remove them in Smartsheet.' : 'Uploaded ' + fl.name + ' as a new version.', null, null, aft.length ? 20000 : 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
@@ -2503,7 +2503,7 @@ async function openProofViewer(ref) {
     my.versions = info.versions.length ? info.versions : [{ id: my.proof.id, version: my.proof.version }];
     my.original = info.original || my.proof.original_id || my.proof.id;
     my.cur = my.versions[my.versions.length - 1].id;
-    Promise.all([mcpNS.proofGet(my.sid, my.original).then(r => r && (r.result || r), () => null), mcpNS.proofActions(my.sid, my.original).catch(() => null)])
+    Promise.all([mcpNS.proofGet(my.sid, my.original).then(r => r && (r.result || r), () => null), mcpNS.proofLatestActions(my.sid, my.original).catch(() => null)])
       .then(([i, a]) => { if (pv === my) { my.info = i; my.actions = a; renderPV(); } });
     await loadPVVersion(my, my.cur);
     my.state = 'ok';
@@ -2548,7 +2548,7 @@ async function clearProofRequests(sid, original) {
   let left = [];
   for (let i = 0; i < 2; i++) {
     try { await mcpNS.proofDeleteRequests(sid, original); } catch (e) { /* checked below */ }
-    try { left = await mcpNS.proofActions(sid, original); } catch (e) { return { ok: null, left: [] }; }
+    try { left = await mcpNS.proofLatestActions(sid, original); } catch (e) { return { ok: null, left: [] }; }
     if (!left.length) return { ok: true, left: [] };
     await new Promise(r => setTimeout(r, 1500));
   }
@@ -2763,7 +2763,7 @@ $('pvs').addEventListener('click', async e => {
       await mcpNS.proofRequest(my.sid, my.original, { emails: pend.map(u => u.email), subject: 'Reminder: please review ' + my.name, message: 'Quick reminder to review this proof when you get a chance. Thanks!', ccMe: false });
       try { const mm = JSON.parse(localStorage.getItem('docket-nudge') || '{}') || {}; mm[my.original] = Date.now(); localStorage.setItem('docket-nudge', JSON.stringify(mm)); } catch (x) {}
       toast('Reminder sent to ' + pend.length + (pend.length > 1 ? ' reviewers' : ' reviewer'));
-      mcpNS.proofActions(my.sid, my.original).then(a => { if (pv === my) { my.actions = a; renderPV(); } }, () => {});
+      mcpNS.proofLatestActions(my.sid, my.original).then(a => { if (pv === my) { my.actions = a; renderPV(); } }, () => {});
     } catch (err) { toast('Couldn’t send the reminder: ' + apiMsg(err), null, null, 9000); }
     my.busy = false; if (pv === my) renderPV();
   }
@@ -2775,7 +2775,7 @@ $('pvs').addEventListener('click', async e => {
       const cl = await clearProofRequests(my.sid, my.original);
       const up = await mcpNS.addVersion(my.sid, my.original, f.path);
       await verifyUpload(my.sid, up, f);
-      let after = []; try { after = await mcpNS.proofActions(my.sid, my.original); } catch (e) {}
+      let after = []; try { after = await mcpNS.proofLatestActions(my.sid, my.original); } catch (e) {}
       if (after.length) toast('Uploaded ' + f.name + ', but Smartsheet still lists ' + leftNames(after) + ' as a reviewer. Remove them in Smartsheet (Share, then the review requests).', null, null, 20000);
       else toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
       closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);

@@ -268,6 +268,11 @@
     const r = await rest('GET', '/sheets/' + sid + '/proofs/' + original + '/requestactions?includeAll=true');
     return (r && (r.data || r.result)) || [];
   }
+  async function proofLatestActions(sid, original) {
+    let id = original;
+    try { const info = await proofVersions(sid, original); const v = info && info.versions; if (v && v.length) id = v[v.length - 1].id; } catch (e) {}
+    return proofActions(sid, id);
+  }
   const proofDeleteRequests = (sid, original) => rest('DELETE', '/sheets/' + sid + '/proofs/' + original + '/requests');
   const proofDeleteVersion = (sid, currentVersionId) => rest('DELETE', '/sheets/' + sid + '/proofs/' + currentVersionId + '/versions');
   const proofDelete = (sid, original) => rest('DELETE', '/sheets/' + sid + '/proofs/' + original);
@@ -353,7 +358,7 @@
     const name = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ');
     return { email: u.email || '', name: name || nameFromEmail(u.email) };
   }
-  window.mcpShim = { sheetPeople, proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
+  window.mcpShim = { sheetPeople, proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofLatestActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
     saveFile: (url, name) => window.ss.saveFile(url, name),
     media: (url, name, key) => window.ss.media(url, name, key), mediaConvert: (id, key) => window.ss.mediaConvert(id, key), mediaOpen: id => window.ss.mediaOpen(id), onMediaProgress: cb => window.ss.onMediaProgress(cb) };
 })();
