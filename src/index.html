@@ -1079,8 +1079,10 @@ function teamStats(tasksList) {
   const mon = monOf(today), wk = new Array(TEAM_WEEKS).fill(0); let late = 0, lateDays = 0, now = 0, soon = 0;
   tasksList.forEach(t => {
     const d = dd(t.due); if (d < 0) { late++; lateDays += durDays(t.dur); } else if (d === 0) now++; else if (d <= 7) soon++;
-    const days = []; for (let x = new Date(t.start); x <= t.due; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) days.push(new Date(x));
-    const use = days.length ? days : [t.due], per = durDays(t.dur) / use.length;
+    if (d < 0) return;
+    const days = []; for (let x = new Date(Math.max(+t.start, +today)); x <= t.due; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) days.push(new Date(x));
+    const hrs = parseFloat(t.hours), eff = hrs > 0 ? hrs / 8 : durDays(t.dur), whole = []; for (let x = new Date(t.start); x <= t.due; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) whole.push(1);
+    const use = days.length ? days : [t.due], per = eff / Math.max(1, whole.length);
     use.forEach(x => { const w = Math.floor(Math.round((monOf(x) - mon) / DAY) / 7); if (w >= 0 && w < TEAM_WEEKS) wk[w] += per; });
   });
   return { open: tasksList.length, late, lateDays, now, soon, wk };
@@ -1092,8 +1094,9 @@ function renderTeam() {
   if (!TEAM.rows.length) { $('list').innerHTML = '<div class="empty"><b>No team reports</b>No other Tasks reports are shared with you in Smartsheet.</div>'; return; }
   const mon = monOf(today), heads = Array.from({ length: TEAM_WEEKS }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i * 7); return d; });
   const rows = TEAM.rows.map(r => Object.assign({ r }, teamStats(r.tasks))).sort((a, b) => (b.late - a.late) || (b.open - a.open) || a.r.name.localeCompare(b.r.name));
-  const cell = v => { if (v <= 0.04) return '<td class="w0">·</td>'; const c = v > CAP_DAYS ? 'var(--h-red)' : v > CAP_DAYS * 0.8 ? 'var(--h-yel)' : 'var(--h-grn)'; return `<td class="w" title="${v.toFixed(1)} of ${CAP_DAYS} days"><span style="--c:${c};--p:${Math.min(100, Math.round(v / CAP_DAYS * 100))}%">${v.toFixed(1)}</span></td>`; };
-  let h = `<div class="teamw"><table class="team"><thead><tr><th>Person</th><th>Open</th><th>Overdue</th><th>Today</th><th>7 days</th>${heads.map((d, i) => `<th class="wh">${i === 0 ? 'This wk' : fmtShort(d)}</th>`).join('')}</tr></thead><tbody>`;
+  const left = (() => { let n = 0; for (let x = new Date(today); x <= new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4); x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return n; })();
+  const cell = (v, i) => { if (v <= 0.04) return '<td class="w0">·</td>'; const cap = i === 0 ? Math.max(1, left) : CAP_DAYS, c = v > cap ? 'var(--h-red)' : v > cap * 0.8 ? 'var(--h-yel)' : 'var(--h-grn)'; return `<td class="w" title="${v.toFixed(1)} of ${cap} days"><span style="--c:${c};--p:${Math.min(100, Math.round(v / cap * 100))}%">${v.toFixed(1)}</span></td>`; };
+  let h = `<div class="teamw"><table class="team"><thead><tr><th>Person</th><th>Open</th><th>Overdue</th><th>Today</th><th>7 days</th>${heads.map((d, i) => `<th class="wh">${i === 0 ? 'Rest of wk' : fmtShort(d)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(x => {
     const open = teamOpen.has(x.r.name);
     h += `<tr class="tr${open ? ' on' : ''}" data-team="${esc(x.r.name)}" tabindex="0"><td class="nm"><div class="nmi"><i class="av" style="background:${colorFor(x.r.name)}">${esc(x.r.name[0] || '?')}</i>${esc(x.r.name)}${x.r.err ? `<em class="te">${esc(x.r.err)}</em>` : ''}</div></td><td>${x.open}</td><td class="${x.late ? 'late' : ''}">${x.late || '·'}</td><td>${x.now || '·'}</td><td>${x.soon || '·'}</td>${x.wk.map(cell).join('')}</tr>`;
@@ -1102,7 +1105,7 @@ function renderTeam() {
       h += `<tr class="trx"><td colspan="${5 + TEAM_WEEKS}"><div class="tx">${list.map(t => { const d = dd(t.due); return `<div class="txr"><i class="hd" style="background:${healthColor(t.health)}"></i><span class="tt">${esc(t.title)}</span><span class="tp">${esc(shortName(t.sheet))}</span><span class="td${d < 0 ? ' late' : ''}">${d < 0 ? Math.abs(d) + 'd late' : d === 0 ? 'Today' : fmtShort(t.due)}</span></div>`; }).join('')}${x.r.tasks.length > 14 ? `<div class="txr more">+${x.r.tasks.length - 14} more</div>` : ''}${x.r.url ? `<div class="txr"><a href="${esc(x.r.url)}" target="_blank" rel="noopener">Open ${esc(x.r.name)}’s report in Smartsheet</a></div>` : ''}</div></td></tr>`;
     }
   });
-  $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload spreads each task’s Duration evenly across its working days. A full week is ${CAP_DAYS} days. Tasks without a Duration count as 1 day. Updated ${clock(TEAM.at)}.</p>`;
+  $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload counts only open tasks that are not yet overdue, from today forward. Each task’s effort (Allocated Hours when filled in, otherwise Duration) is spread evenly across its working days. A full week is ${CAP_DAYS} days. Overdue work is in the Overdue column, not the weekly load. Updated ${clock(TEAM.at)}.</p>`;
 }
 function renderMain() {
   { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') || view === 'team' ? 'hidden' : ''; }
