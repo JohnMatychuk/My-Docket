@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('ss', {
   badge: n => ipcRenderer.invoke('ss:badge', n),
   notify: (title, body) => ipcRenderer.invoke('ss:notify', title, body),
   onNotifyClick: cb => { ipcRenderer.on('ss:notifyClick', () => cb()); },
+  getLogin: () => ipcRenderer.invoke('ss:getLogin'),
+  setLogin: on => ipcRenderer.invoke('ss:setLogin', !!on),
   tray: d => ipcRenderer.invoke('ss:tray', d),
   onOpenTask: cb => { ipcRenderer.on('ss:openTask', (_e, id) => cb(id)); },
   onCompleteTask: cb => { ipcRenderer.on('ss:completeTask', (_e, id) => cb(id)); },

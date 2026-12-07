@@ -721,6 +721,7 @@ body{font-size:13px;letter-spacing:-.003em}
       <div class="srow"><span>Changes made from this app</span><a id="histLink" href="#">View history</a></div></div>
     <div class="sg"><div class="sh">Daily digest</div>
       <label class="srow"><span>Morning summary on weekdays</span><input type="checkbox" id="dgOn"></label>
+      <label class="srow" id="dgLoginRow" hidden><span>Open at login (digest needs the app running)</span><input type="checkbox" id="dgLogin"></label>
       <div class="srow"><span>Send at</span><input type="time" id="dgTime" aria-label="Digest time"></div>
       <div class="srow"><span></span><a id="dgTest" href="#">Send a test now</a></div></div>
     <div class="sg"><div class="sh">Appearance</div><div class="sw" id="sw"><span>Accent</span></div></div>
@@ -2296,7 +2297,7 @@ function digestTick(force) {
   if (!force) {
     if (!cfg.on || n.getDay() % 6 === 0) return false;
     const [h, m] = cfg.time.split(':').map(Number), at = new Date(n.getFullYear(), n.getMonth(), n.getDate(), h, m), late = (n - at) / 36e5;
-    if (late < 0 || late > 6) return false;
+    if (late < 0 || late > 10) return false;
     let last = ''; try { last = localStorage.getItem(DGL) || ''; } catch (e) {} if (last === ymd) return false;
     try { localStorage.setItem(DGL, ymd); } catch (e) {}
   }
@@ -2309,6 +2310,7 @@ $('dgOn').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time
 $('dgTime').addEventListener('change', () => { dgSet({ on: $('dgOn').checked, time: $('dgTime').value || '08:30' }); try { localStorage.removeItem(DGL); } catch (e) {} });
 $('dgTest').addEventListener('click', e => { e.preventDefault(); digestTick(true); });
 dgInit();
+if (window.ss && window.ss.getLogin) { window.ss.getLogin().then(v => { $('dgLogin').checked = !!v; $('dgLoginRow').hidden = false; }); $('dgLogin').addEventListener('change', () => { window.ss.setLogin($('dgLogin').checked).then(v => { $('dgLogin').checked = !!v; }); }); }
 
 // ---- change history: what this app wrote to Smartsheet on this Mac, with undo (tucked into Settings and Cmd+K) ----
 const HK = 'docket-history';

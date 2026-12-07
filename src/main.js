@@ -83,6 +83,8 @@ ipcMain.handle('ss:dropFile', async (_e, f) => {
   } catch (x) { return { error: 'Could not read that file.' }; }
 });
 ipcMain.handle('ss:badge', (_e, n) => { try { n = Math.max(0, Math.min(999, Number(n) || 0)); if (process.platform === 'darwin' && app.dock) app.dock.setBadge(n ? String(n) : ''); else app.setBadgeCount(n); } catch (x) {} return true; });
+ipcMain.handle('ss:getLogin', () => { try { return process.platform === 'darwin' ? !!app.getLoginItemSettings().openAtLogin : false; } catch (x) { return false; } });
+ipcMain.handle('ss:setLogin', (_e, on) => { try { app.setLoginItemSettings({ openAtLogin: !!on, openAsHidden: true }); return !!app.getLoginItemSettings().openAtLogin; } catch (x) { return false; } });
 ipcMain.handle('ss:notify', (e, title, body) => {
   try {
     if (!Notification.isSupported()) return false;
