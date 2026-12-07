@@ -2154,8 +2154,8 @@ function renderAssetDetail() {
   if (!rp || rp.state === 'loading') proofH = '<div class="pcard"><div class="pbody"><div class="small">Checking for a proof…</div></div></div>';
   else if (rp.proof) {
     const pr = rp.proof, nver = Math.max(rp.versions || 1, Number(pr.version) || 1);
-    const acts = (rp.actions || []).slice().reverse().filter((x, i, arr) => x.user && arr.findIndex(y => y.user && (y.user.email || y.user.name) === (x.user.email || x.user.name)) === i);
-    const pend = pendingReviewers({ actions: rp.actions || [] });
+    const acts = nver > 1 ? [] : (rp.actions || []).slice().reverse().filter((x, i, arr) => x.user && arr.findIndex(y => y.user && (y.user.email || y.user.name) === (x.user.email || x.user.name)) === i);
+    const pend = nver > 1 ? [] : pendingReviewers({ actions: rp.actions || [] });
     const pills = Array.from({ length: Math.min(nver, 8) }, (_, i) => `<span class="vp${i + 1 === nver ? ' on' : ''}">v${i + 1}</span>`).join('');
     const pillOf = st => st === 'PENDING' ? ['warn', 'Pending', '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M8 8V5.3"/></svg>'] : st === 'APPROVED' ? ['ok', 'Approved', '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M5.6 8.2l1.7 1.7 3-3.2"/></svg>'] : ['bad', ACT_LABEL[st] || st, '<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg>'];
     const med = rp.media; const poster = med && med.img ? `style="background-image:url('${esc(med.img)}');background-size:cover;background-position:center"` : '';
@@ -2607,8 +2607,8 @@ function renderPV() {
     const th = my.th[cur] || { list: [] };
     const n = th.list.reduce((a, d) => a + d.comments.length, 0);
     const acts = []; const seen = new Set();
-    (my.actions || []).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seen.has(key)) return; seen.add(key); acts.push(a); });
-    let c = ''; const pendN = pendingReviewers(my).length;
+    (vi > 0 ? [] : (my.actions || [])).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seen.has(key)) return; seen.add(key); acts.push(a); });
+    let c = ''; const pendN = vi > 0 ? 0 : pendingReviewers(my).length;
     if (acts.length) c += '<h3 style="margin:0 0 8px">Reviewers</h3><div class="rvs">' + acts.reverse().map(a => `<span class="rv ${esc(a.actionStatus || '')}">${esc((a.user && (a.user.name || a.user.email)) || 'Someone')} · ${esc(ACT_LABEL[a.actionStatus] || a.actionStatus || '')}</span>`).join('') + '</div>' + (pendN ? '<div style="margin:-6px 0 14px"><button class="chip" type="button" data-pv2="nudge"' + (my.busy ? ' disabled' : '') + '>Nudge ' + pendN + ' pending</button></div>' : '');
     else if (my.actions) c += '<h3 style="margin:0 0 8px">Reviewers</h3><p class="muted" style="margin:0 0 14px;font-size:13px">No one has been asked to review yet.</p>';
     c += `<section class="cm"><h3>Comments${n ? ' <span>' + n + '</span>' : ''}</h3>`;
