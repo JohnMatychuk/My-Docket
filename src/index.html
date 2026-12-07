@@ -364,10 +364,10 @@ body{font-size:13px;letter-spacing:-.003em}
 .sec{font-size:12px;font-weight:500;padding:16px 8px 5px}
 .main{padding:0 0 80px}
 .col:not(.wide){max-width:none;margin:0}
-.col:not(.wide)>.top{height:44px;margin:0;padding:0 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap}
-.col:not(.wide)>.top h1{font-size:14px;font-weight:500;letter-spacing:0}
-.col:not(.wide)>.top .subtitle{margin:0;font-size:12px}
-.col:not(.wide)>.top>div:first-child{display:flex;align-items:baseline;gap:10px}
+.col>.top{height:44px;margin:0;padding:0 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap}
+.col>.top h1{font-size:14px;font-weight:500;letter-spacing:0}
+.col>.top .subtitle{margin:0;font-size:12px}
+.col>.top>div:first-child{display:flex;align-items:baseline;gap:10px}
 .col:not(.wide)>.notice,.col:not(.wide) .ibtabs,.col:not(.wide)>#list>.notice{margin-left:16px;margin-right:16px}
 .col:not(.wide) .ibtabs{margin-top:12px}
 .grp{background:var(--side);margin:0;padding:0 16px;height:34px;align-items:center;font-size:13px;font-weight:500;border-bottom:1px solid var(--line)}
@@ -398,7 +398,7 @@ body{font-size:13px;letter-spacing:-.003em}
 /* ---- v9 structure ---- */
 .main{padding:0;display:flex;flex-direction:column;min-height:0}
 .col:not(.wide){display:flex;flex-direction:column;flex:1;min-height:0;height:100%}
-.col:not(.wide)>.top{flex:none;gap:12px}
+.col>.top{flex:none;gap:12px}
 .crumb{display:flex;align-items:baseline;gap:10px;min-width:0}
 .crumb h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
 .grow{flex:1}
@@ -567,7 +567,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .pf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
 .pf .i{width:14px;height:14px;color:inherit}
 .pf.warn{color:var(--s-prog)}.pf.bad{color:var(--s-chg)}.pf.ok{color:var(--s-rev)}
-.col:not(.wide)>.top h1{display:flex;align-items:center;gap:8px;overflow:visible;max-width:none}
+.col>.top h1{display:flex;align-items:center;gap:8px;overflow:visible;max-width:none}
 .crl{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);cursor:pointer;font-weight:400}.crl:hover{color:var(--ink)}
 #title .i{color:var(--ink3)}#title .crt{color:var(--ink2);font-weight:400}#title b{font-weight:500}
 .ib[disabled]{opacity:.35;cursor:default}
@@ -597,6 +597,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .rv .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .btn[disabled]{opacity:.45;cursor:default}
 .cm{display:block;margin:14px 0}
+.cm.cmr{display:flex;margin:14px 0}
 .cm .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .cm .a{width:22px;height:22px;font-size:9.5px}
 .cm .tx{border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:10px 12px}
@@ -1840,7 +1841,7 @@ function renderInbox() {
       ${x.needs ? `<button class="btn" type="button" data-i="snooze" data-did="${esc(id)}">${I16.clock}Snooze <kbd>H</kbd></button>` : ''}
       ${x.proof ? `<button class="btn pri" type="button" data-i="proof" data-did="${esc(id)}">${I16.ext}Open proof</button>` : ''}${x.g ? `<button class="btn pri" type="button" data-i="task" data-g="${esc(x.g.id)}">${I16.ext}Open task</button>` : ''}</div>
       <div class="rbody"><div class="rin"><h2 class="rt">${esc(x.title)}</h2><div class="sub2">${tags}<span>${esc(shortName(x.sheet))}</span></div>${proofCardH}
-      ${d.comments.map((c, ci) => `<div class="cm">${av(c)}<div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span>${x.proof ? '' : cxHtml(x.sid, c, ci === 0, d.comments.length)}</div><div class="tx">${fmtText(c.text)}</div>${x.proof ? '' : attsHtml(x.sid, c)}</div></div>`).join('')}
+      ${d.comments.map((c, ci) => `<div class="cm cmr">${av(c)}<div class="bx"><div class="h"><b>${esc(c.name)}</b><span class="small">${esc(relTime(c.at))}${c.ver ? ' · ' + esc(c.ver) : ''}</span>${x.proof ? '' : cxHtml(x.sid, c, ci === 0, d.comments.length)}</div><div class="tx">${fmtText(c.text)}</div>${x.proof ? '' : attsHtml(x.sid, c)}</div></div>`).join('')}
       ${d.ro ? '<div class="lock">This thread is locked.</div>' : `<div class="ib ibx comp"><textarea rows="2" data-did="${esc(id)}" placeholder="Reply…" aria-label="Reply">${esc(ibDrafts[id] || '')}</textarea><button class="btn pri" type="button" data-i="send" data-did="${esc(id)}">Reply</button></div>`}</div></div>`;
   }
   const note = inbox.scan && inbox.scan.proofs && !(inbox.proofs || []).length ? `<div class="notice" style="margin:8px 12px"><span>Checked ${inbox.scan.proofs} proof${inbox.scan.proofs > 1 ? 's' : ''}. Smartsheet returned no proof comments.</span></div>` : '';
