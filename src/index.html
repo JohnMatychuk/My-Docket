@@ -508,6 +508,10 @@ body{font-size:13px;letter-spacing:-.003em}
 .kc .meta{display:flex;gap:6px;flex-wrap:wrap}
 .kc .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink2)}
 .tag.hot{color:#e5484d;border-color:#e5484d55}
+.as .tag.risk,.tag.risk{background:#e5484d22;color:#e5484d;border-color:#e5484d55}
+.as .tag.q{background:var(--hover);color:var(--ink2)}
+.feed .fr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit}
+.feed .fr:first-of-type{border-top:0}.feed .fr b{font-weight:600}.feed .fr .w{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}.feed .fr .k{color:var(--ink2)}
 .kc .ft{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .kc .late{color:#e5484d}
 /* detail */
@@ -1098,13 +1102,13 @@ function renderTeam() {
   const rows = TEAM.rows.map(r => Object.assign({ r }, teamStats(r.tasks))).sort((a, b) => (b.late - a.late) || (b.open - a.open) || a.r.name.localeCompare(b.r.name));
   const left = (() => { let n = 0; for (let x = new Date(today); x <= new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4); x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return n; })();
   const cell = (v, i) => { if (v <= 0.04) return '<td class="w0">·</td>'; const cap = i === 0 ? Math.max(1, left) : CAP_DAYS, c = v > cap ? 'var(--h-red)' : v > cap * 0.8 ? 'var(--h-yel)' : 'var(--h-grn)'; return `<td class="w" title="${v.toFixed(1)} of ${cap} days"><span style="--c:${c};--p:${Math.min(100, Math.round(v / cap * 100))}%">${v.toFixed(1)}</span></td>`; };
-  let h = `<div class="teamw"><table class="team"><thead><tr><th>Person</th><th>Open</th><th>Overdue</th><th>Today</th><th>7 days</th>${heads.map((d, i) => `<th class="wh">${i === 0 ? 'Rest of wk' : fmtShort(d)}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<div class="teamw"><table class="team"><thead><tr><th>Person</th><th>Open</th><th>Overdue</th><th>Today</th><th>7 days</th><th title="Open assets in the Asset Tracker">Assets</th><th title="Assets going live in the next 7 days">Live 7d</th>${heads.map((d, i) => `<th class="wh">${i === 0 ? 'Rest of wk' : fmtShort(d)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(x => {
     const open = teamOpen.has(x.r.name);
-    h += `<tr class="tr${open ? ' on' : ''}" data-team="${esc(x.r.name)}" tabindex="0"><td class="nm"><div class="nmi"><i class="av" style="background:${colorFor(x.r.name)}">${esc(x.r.name[0] || '?')}</i>${esc(x.r.name)}${x.r.err ? `<em class="te">${esc(x.r.err)}</em>` : ''}</div></td><td>${x.open}</td><td class="${x.late ? 'late' : ''}">${x.late || '·'}</td><td>${x.now || '·'}</td><td>${x.soon || '·'}</td>${x.wk.map(cell).join('')}</tr>`;
+    h += `<tr class="tr${open ? ' on' : ''}" data-team="${esc(x.r.name)}" tabindex="0"><td class="nm"><div class="nmi"><i class="av" style="background:${colorFor(x.r.name)}">${esc(x.r.name[0] || '?')}</i>${esc(x.r.name)}${x.r.err ? `<em class="te">${esc(x.r.err)}</em>` : ''}</div></td><td>${x.open}</td><td class="${x.late ? 'late' : ''}">${x.late || '·'}</td><td>${x.now || '·'}</td><td>${x.soon || '·'}</td>${(() => { const s = teamAssetStats(x.r.name); return s.ok ? `<td>${s.open || '·'}</td><td class="${s.soon >= 3 ? 'late' : ''}">${s.soon || '·'}</td>` : '<td>·</td><td>·</td>'; })()}${x.wk.map(cell).join('')}</tr>`;
     if (open) {
       const list = x.r.tasks.slice().sort((a, b) => (a.due - b.due) || a.title.localeCompare(b.title)).slice(0, 14);
-      h += `<tr class="trx"><td colspan="${5 + TEAM_WEEKS}"><div class="tx">${list.map(t => { const d = dd(t.due); return `<div class="txr"><i class="hd" style="background:${healthColor(t.health)}"></i><span class="tt">${esc(t.title)}</span><span class="tp">${esc(shortName(t.sheet))}</span><span class="td${d < 0 ? ' late' : ''}">${d < 0 ? Math.abs(d) + 'd late' : d === 0 ? 'Today' : fmtShort(t.due)}</span></div>`; }).join('')}${x.r.tasks.length > 14 ? `<div class="txr more">+${x.r.tasks.length - 14} more</div>` : ''}${x.r.url ? `<div class="txr"><a href="${esc(x.r.url)}" target="_blank" rel="noopener">Open ${esc(x.r.name)}’s report in Smartsheet</a></div>` : ''}</div></td></tr>`;
+      h += `<tr class="trx"><td colspan="${7 + TEAM_WEEKS}"><div class="tx">${list.map(t => { const d = dd(t.due); return `<div class="txr"><i class="hd" style="background:${healthColor(t.health)}"></i><span class="tt">${esc(t.title)}</span><span class="tp">${esc(shortName(t.sheet))}</span><span class="td${d < 0 ? ' late' : ''}">${d < 0 ? Math.abs(d) + 'd late' : d === 0 ? 'Today' : fmtShort(t.due)}</span></div>`; }).join('')}${x.r.tasks.length > 14 ? `<div class="txr more">+${x.r.tasks.length - 14} more</div>` : ''}${x.r.url ? `<div class="txr"><a href="${esc(x.r.url)}" target="_blank" rel="noopener">Open ${esc(x.r.name)}’s report in Smartsheet</a></div>` : ''}</div></td></tr>`;
     }
   });
   $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload counts only open tasks that are not yet overdue, from today forward. Each task’s effort (Allocated Hours when filled in, otherwise Duration) is spread evenly across its working days. A full week is ${CAP_DAYS} days. Overdue work is in the Overdue column, not the weekly load. Updated ${clock(TEAM.at)}.</p>`;
@@ -1365,7 +1369,15 @@ function renderDash() {
   const links = `<section class="card s5 pad"><h3>Quick links</h3><div class="links">${(REPORT_URL ? [{ label: 'My tasks report', sub: 'Smartsheet report', url: REPORT_URL }] : []).concat(QUICK).map(l => `<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${LINK}<span>${esc(l.label)}</span><small>${esc(l.sub)}</small></a>`).join('')}</div></section>`;
 
   const assetsCard = assetsDashCard();
-  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by project', projCard], links: ['Quick links', links] };
+  const feedCard = (() => {
+    const since = Date.now() - 3 * DAY, ev = [];
+    if (inbox.state === 'ok') inboxThreads().forEach(x => { if (x.last && x.at >= since && !((ME.email && x.last.email && x.last.email.toLowerCase() === ME.email.toLowerCase()) || isMeName(x.last.name))) ev.push({ at: x.at, who: x.last.name || 'Someone', what: 'commented on', on: x.title, go: 'comments' }); });
+    const seenP = new Set(); (proofsReview || []).concat(proofsWait || []).forEach(p => { const t = p.upd ? +p.upd : 0, pk = p.sid + '|' + p.name; if (t >= since && !seenP.has(pk)) { seenP.add(pk); ev.push({ at: t, who: p.ver ? 'v' + p.ver : 'New version', what: 'proof updated:', on: p.name, go: 'proofs' }); } });
+    ev.sort((a, b) => b.at - a.at);
+    const rows = ev.slice(0, 8).map(e => `<button class="fr" type="button" data-view="${e.go}"><span><b>${esc(e.who)}</b> <span class="k">${esc(e.what)}</span> ${esc(e.on)}</span><span class="w">${esc(relTime(new Date(e.at).toISOString()))}</span></button>`).join('');
+    return `<section class="card s6 feed"><h3>New in the last 3 days <span class="c">from Smartsheet</span></h3>${rows || '<div class="muted">Nothing new from other people.</div>'}</section>`;
+  })();
+  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], feed: ['New in the last 3 days', feedCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by project', projCard], links: ['Quick links', links] };
   const cfg = dashCfg(); const ids = cfg.order.filter(id => P[id]);
   const wrap = (id, html, i, vis) => {
     let h = html.replace(/^<section class="card ([^"]*)"( style="[^"]*")?/, (m, cl) => `<section class="card pz ${cl.replace(/\bs\d+\b/g, '').trim()}${vis ? '' : ' off'}" data-pid="${id}" style="--sp:${cfg.size[id] || DASH_DEF[id]}"`);
@@ -1380,8 +1392,8 @@ function renderDash() {
   $('list').innerHTML = hello + tiles + ctl + `<div class="dgrid">${grid}</div>`;
 }
 const DASH_SIZES = [[4, 'One third'], [6, 'Half'], [8, 'Two thirds'], [12, 'Full width']];
-const DASH_DEF = { next: 8, chart: 4, assets: 12, proofsWait: 6, proofsReview: 6, projects: 8, links: 4 };
-const DASH_ORDER = ['next', 'chart', 'assets', 'proofsWait', 'proofsReview', 'projects', 'links'];
+const DASH_DEF = { feed: 6, next: 8, chart: 4, assets: 12, proofsWait: 6, proofsReview: 6, projects: 8, links: 4 };
+const DASH_ORDER = ['next', 'feed', 'chart', 'assets', 'proofsWait', 'proofsReview', 'projects', 'links'];
 let dashEdit = false;
 function dashCfg() {
   let c = {}; try { c = JSON.parse(localStorage.getItem('docket-dash') || '{}') || {}; } catch (e) {}
@@ -2004,11 +2016,11 @@ async function loadAssets(silent) {
   const em = (ME.email || '').toLowerCase();
   let sheets;
   try { sheets = await findMediaSheets(); } catch (e) { if (tok === assets.tok) { assets.state = 'err'; renderSide(); if (isAssetView()) renderMain(); } return; }
-  const out = []; let fails = 0, sampled = false; const diag = { found: sheets.map(x => x.name), sheets: [] };
+  const out = [], teamAssets = []; let fails = 0, sampled = false; const diag = { found: sheets.map(x => x.name), sheets: [] };
   await Promise.all(sheets.map(async sh => {
     try {
       // 1) read only the Assigned To column to learn which people combinations include me (cheap, fits very large sheets)
-      const S1 = sheetRows(await mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sh.id), columns: ['Assigned To'] }, { cache: false }));
+      const S1 = sheetRows(await mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sh.id), columns: ['Assigned To', 'Production Status', 'Live/Send Date', 'Start Date'] }, { cache: false }));
       if (!S1) throw new Error('unreadable');
       if (S1.sampled) sampled = true;
       // "Assigned To" can arrive as "Name <email>" (contact column) or as plain names (text / dropdown column)
@@ -2021,7 +2033,10 @@ async function loadAssets(silent) {
       const isMe = ps => ps.some(p => (em && p.email === em) || isMeName(p.name));
       const comboKey = (raw, ps) => /<[^>]+>/.test(String(raw)) ? ps.map(p => p.name).join(', ') : String(raw).trim();
       const combos = new Set();
-      S1.rows.forEach(r => { const raw = r.cells[S1.idx['Assigned To']], ps = parsePeople(raw); if (ps.length && isMe(ps)) combos.add(comboKey(raw, ps)); });
+      S1.rows.forEach(r => {
+        const raw = r.cells[S1.idx['Assigned To']], ps = parsePeople(raw); if (ps.length && isMe(ps)) combos.add(comboKey(raw, ps));
+        if (ps.length) { const st = normStatus(r.cells[S1.idx['Production Status']]); teamAssets.push({ people: ps.map(p => p.name.toLowerCase()), emails: ps.map(p => p.email).filter(Boolean), open: ['todo', 'prod', 'review', 'changes'].includes(stageOf(st)), live: parseISO(r.cells[S1.idx['Live/Send Date']]) || parseISO(r.cells[S1.idx['Start Date']]) }); }
+      });
       diag.sheets.push({ name: sh.name, rows: S1.rows.length, combos: combos.size, sample: S1.rows.slice(0, 2).map(r => String(r.cells[S1.idx['Assigned To']] || '').slice(0, 70)) });
       if (!combos.size) return;
       // 2) fetch full details only for rows assigned to those combinations
@@ -2049,7 +2064,7 @@ async function loadAssets(silent) {
   }));
   if (tok !== assets.tok) return;
   assets.diag = diag;
-  assets.list = out; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
+  assets.list = out; assets.team = teamAssets; assets.sheets = sheets; assets.fails = fails; assets.sampled = sampled; assets.at = Date.now();
   assets.state = out.length || !fails ? 'ok' : 'err';
   if (!fails && !sampled) hotCheck(out);
   renderSide(); if (isAssetView()) renderMain(); cacheSave(); loadProofIdx();
@@ -2057,12 +2072,32 @@ async function loadAssets(silent) {
 const assetList = () => assets.list.slice().sort((a, b) => (a.live ? +a.live : Infinity) === (b.live ? +b.live : Infinity) ? a.title.localeCompare(b.title) : ((a.live ? +a.live : Infinity) < (b.live ? +b.live : Infinity) ? -1 : 1));
 const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
 const isOpenA = a => !DONEISH.includes(a.status) && !PARKED.includes(a.status) && (!a.status || STATUSES.includes(a.status));
+const aKey = a => a.sid + '|' + a.title.toLowerCase();
+function proofOf(a) {
+  const k = aKey(a), f = l => (l || []).find(p => p.sid && String(p.sid) + '|' + String(p.name || '').toLowerCase() === k);
+  const w = f(proofsWait); if (w) return { kind: 'wait', pending: (w.pending || []).slice() };
+  return f(proofsReview) ? { kind: 'review', pending: [] } : null;
+}
+function riskOf(a) {
+  if (!a.open || !a.live || !['todo', 'prod'].includes(a.stage)) return '';
+  const d = dd(a.live); if (d < 0 || d > 3) return '';
+  return 'Live ' + (d === 0 ? 'today' : 'in ' + d + 'd') + ' and still ' + (a.status || 'not started');
+}
+function aTags(a) {
+  const p = proofOf(a), r = riskOf(a);
+  return (r ? `<span class="tag risk" title="${esc(r)}">At risk</span>` : '') + (p ? `<span class="tag q" title="From your Smartsheet proofs">${p.kind === 'wait' ? 'Waiting on ' + esc(p.pending.length ? p.pending.map(n => n.split(' ')[0]).slice(0, 2).join(', ') + (p.pending.length > 2 ? ' +' + (p.pending.length - 2) : '') : 'reviewers') : 'You review'}</span>` : '');
+}
+function teamAssetStats(name) {
+  const n = String(name || '').trim().toLowerCase(); let open = 0, soon = 0;
+  ((assets && assets.team) || []).forEach(x => { if (!x.open || !x.people.includes(n)) return; open++; if (x.live) { const d = dd(x.live); if (d >= 0 && d <= 7) soon++; } });
+  return { open, soon, ok: !!(assets && assets.team && assets.team.length) };
+}
 const LANE_LABEL = { 'Approved - Ready for trafficking': 'Approved', 'Approved - Creative in Folder': 'In folder', 'Ready to Build': 'Ready to build' };
 const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
 function assetRow(a) {
   const open = assetOpen.has(a.key), late = a.open && a.live && dd(a.live) < 0;
   const meta = [a.channel, a.type, a.campaign].filter(Boolean).join(' · ') + (a.who.length ? ' · with ' + a.who.join(', ') : '');
-  let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="open" data-k="${esc(a.key)}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
+  let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="open" data-k="${esc(a.key)}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}${aTags(a)}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
   if (open) h += `<div class="asx"><dl><dt>Hot change</dt><dd><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On. Click to clear' : 'Off. Click to flag'}</button></dd><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
   return h + '</div>';
 }
@@ -2084,7 +2119,7 @@ function assetPool(q, noFilt) {
 }
 function assetCard(a) {
   const late = a.open && a.live && dd(a.live) < 0, pr = '';
-  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
+  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}${aTags(a)}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
 }
 function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
