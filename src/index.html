@@ -1765,6 +1765,8 @@ async function loadInbox(silent) {
 function inboxThreads() {
   const mineRows = new Map(); groupTasks(openTasks()).forEach(g => g.items.forEach(it => mineRows.set(String(it.rid), g)));
   const em = (ME.email || '').toLowerCase(), sheets = mySheets(), cutoff = Date.now() - 60 * DAY, out = [];
+  const closedR = new Set(), closedT = new Set(), openT = new Set();
+  if (assets.state === 'ok') assets.list.forEach(x => { const tk = x.sid + '|' + x.title.toLowerCase(); if (isOpenA(x)) openT.add(tk); else { closedR.add(x.sid + ':' + x.rid); closedT.add(tk); } });
   const mine = c => (em && c.email.toLowerCase() === em) || isMeName(c.name);
   inbox.by.forEach((th, sid) => th.forEach(d => {
     if (!d.comments.length) return;
@@ -1774,8 +1776,9 @@ function inboxThreads() {
     if (!(mention || authored || g)) return;
     const last = d.comments[d.comments.length - 1], at = Date.parse(last.at) || 0;
     if (!g && at < cutoff) return;
-    const isDone = !mine(last) && dmap()[d.id] === String(last.id);
-    out.push({ d, sid, g, mention, last, at, done: isDone, needs: !mine(last) && !isDone && !isSnoozed(d.id, last.id), title: g ? g.title : (d.title || 'Thread').replace(/@\S+/g, '').trim() || 'Thread', sheet: g ? g.sheet : (sheets.get(sid) || '') });
+    const auto = !g && d.parentType === 'ROW' && closedR.has(sid + ':' + d.parentId);
+    const isDone = auto || (!mine(last) && dmap()[d.id] === String(last.id));
+    out.push({ d, sid, g, mention, last, at, done: isDone, auto, needs: !mine(last) && !isDone && !isSnoozed(d.id, last.id), title: g ? g.title : (d.title || 'Thread').replace(/@\S+/g, '').trim() || 'Thread', sheet: g ? g.sheet : (sheets.get(sid) || '') });
   }));
   const groups = new Map();
   (inbox.proofs || []).forEach(pt => { const k = pt.sid + '|' + pt.name.toLowerCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(pt); });
@@ -1786,8 +1789,9 @@ function inboxThreads() {
     const last = comments[comments.length - 1], at = Date.parse(last.at) || 0; if (at < cutoff) return;
     const gid = 'pg:' + k, d = { id: gid, ro: false, comments, title: pts[0].name, parentType: 'PROOF' };
     const mention = !!em && comments.some(c => c.text.toLowerCase().includes('@' + em));
-    const isDone = !mine(last) && dmap()[gid] === String(last.id);
-    out.push({ d, sid: pts[0].sid, g: null, proof: Object.assign({}, pts[0], { pid: last.pt.pid, did: last.pt.did }), mention, last, at, done: isDone, needs: !mine(last) && !isDone && !isSnoozed(gid, last.id), title: pts[0].name, sheet: pts[0].sheet });
+    const tk = String(pts[0].sid) + '|' + pts[0].name.toLowerCase(), auto = closedT.has(tk) && !openT.has(tk);
+    const isDone = auto || (!mine(last) && dmap()[gid] === String(last.id));
+    out.push({ d, sid: pts[0].sid, g: null, proof: Object.assign({}, pts[0], { pid: last.pt.pid, did: last.pt.did }), mention, last, at, done: isDone, auto, needs: !mine(last) && !isDone && !isSnoozed(gid, last.id), title: pts[0].name, sheet: pts[0].sheet });
   });
   return out.sort((a, b) => b.at - a.at);
 }
@@ -1835,10 +1839,10 @@ function renderInbox() {
   const x = list.find(y => String(y.d.id) === sel); let right = '<div class="empty" style="padding-top:120px"><b>Pick a thread</b></div>';
   if (x) {
     const d = x.d, id = String(d.id);
-    const tags = (x.proof ? '<span class="tag">Proof</span>' : '') + (x.mention ? '<span class="tag">Mentions you</span>' : '') + (x.needs ? '<span class="tag n">Needs reply</span>' : x.done ? '<span class="tag">Done</span>' : '');
+    const tags = (x.proof ? '<span class="tag">Proof</span>' : '') + (x.mention ? '<span class="tag">Mentions you</span>' : '') + (x.needs ? '<span class="tag n">Needs reply</span>' : x.done ? '<span class="tag">' + (x.auto ? 'Asset closed' : 'Done') + '</span>' : '');
     const proofCardH = x.proof ? `<div class="pcm"><span class="th"></span><div style="flex:1;min-width:0"><div style="font-weight:500">${esc(x.proof.name)}</div><div class="small">${esc(shortName(x.sheet))}${x.last.ver ? ' · ' + esc(x.last.ver) : ''}</div></div><button class="btn" type="button" data-i="proof" data-did="${esc(id)}">Open</button></div>` : '';
     right = `<div class="rhead"><span class="small">${esc(shortName(x.sheet))}</span><span class="grow"></span>
-      ${x.needs ? `<button class="btn" type="button" data-i="done" data-did="${esc(id)}">${I16.check}Mark done <kbd>E</kbd></button>` : x.done ? `<button class="btn" type="button" data-i="undone" data-did="${esc(id)}">Reopen</button>` : ''}
+      ${x.needs ? `<button class="btn" type="button" data-i="done" data-did="${esc(id)}">${I16.check}Mark done <kbd>E</kbd></button>` : x.done && !x.auto ? `<button class="btn" type="button" data-i="undone" data-did="${esc(id)}">Reopen</button>` : ''}
       ${x.needs ? `<button class="btn" type="button" data-i="snooze" data-did="${esc(id)}">${I16.clock}Snooze <kbd>H</kbd></button>` : ''}
       ${x.proof ? `<button class="btn pri" type="button" data-i="proof" data-did="${esc(id)}">${I16.ext}Open proof</button>` : ''}${x.g ? `<button class="btn pri" type="button" data-i="task" data-g="${esc(x.g.id)}">${I16.ext}Open task</button>` : ''}</div>
       <div class="rbody"><div class="rin"><h2 class="rt">${esc(x.title)}</h2><div class="sub2">${tags}<span>${esc(shortName(x.sheet))}</span></div>${proofCardH}
