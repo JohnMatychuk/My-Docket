@@ -2883,7 +2883,7 @@ $('pvs').addEventListener('click', async e => {
     a.disabled = true; a.textContent = 'Posting…';
     try {
       if (did) await mcpNS.proofReply(my.sid, my.cur, did, text, my.original); else await mcpNS.proofNewDiscussion(my.sid, my.cur, text, my.original);
-      delete my.drafts['d' + did]; toast('Comment posted');
+      delete my.drafts['d' + did]; if (ta) ta.value = ''; toast('Comment posted');
       await loadPVVersion(my, my.cur, true); scheduleProofThreads(true);
     } catch (err) { toast('Couldn’t post the comment: ' + apiMsg(err) + ' Your text is still in the box.', null, null, 9000); }
     if (pv === my) renderPV();
