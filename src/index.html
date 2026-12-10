@@ -2320,7 +2320,7 @@ document.addEventListener('click', e => {
   const tm = e.target.closest('[data-team]'); if (tm) { const n = tm.dataset.team; teamOpen.has(n) ? teamOpen.delete(n) : teamOpen.add(n); renderMain(); return; }
   const tr = e.target.closest('[data-a="teamrefresh"]'); if (tr) { loadTeam(true); return; }
   const nv = e.target.closest('[data-view]'); if (nv) { view = nv.dataset.view; sel = null; render(); window.scrollTo(0, 0); return; }
-  const gt = e.target.closest('[data-gantt="today"]'); if (gt) { const h = $('list'); h.scrollTo({ left: Math.max(0, h.querySelector('.g-today').offsetLeft - 160), behavior: 'smooth' }); return; }
+  const gt = e.target.closest('[data-gantt="today"]'); if (gt) { const h = $('list'); h.scrollTo({ left: Math.max(0, h.querySelector('.g-today').offsetLeft - 440), behavior: 'smooth' }); return; }
   const row = e.target.closest('.task, .g-row[data-g]'); if (!row) return;
   const gid = row.dataset.g, g = groupTasks(openTasks()).find(x => x.id === gid) || null;
   if (gid) sel = gid;
