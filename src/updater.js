@@ -9,7 +9,7 @@ const { execFile } = require('child_process');
 const REPO = 'JohnMatychuk/My-Docket';
 const ALLOWED = new RegExp('^https://github\\.com/' + REPO.replace('/', '\\/') + '/releases/download/', 'i');
 const MAX = 25 * 1024 * 1024;
-const OK_FILES = new Set(['index.html', 'shim.js', 'main.js', 'preload.js', 'media.js', 'updater.js', 'version.json', 'tray.html', 'trayTemplate.png', 'trayTemplate@2x.png']);
+const OK_FILES = new Set(['index.html', 'shim.js', 'main.js', 'preload.js', 'media.js', 'updater.js', 'version.json', 'tray.html']);
 const cmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 
 function create({ net, userDataDir, current }) {
