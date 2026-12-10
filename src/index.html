@@ -1325,7 +1325,7 @@ function renderProjects() {
     h += `<div class="grp">${label} <span class="c">${part.length}</span></div>`;
     part.forEach(x => {
       const [ht, hc] = hl(x.worst), pg = (projProg.get(x.sid) || {}).v;
-      const prog = pg ? `<span class="bar"><i style="width:${Math.round(pg.avg * 100)}%"></i></span>${Math.round(pg.avg * 100)}%<span class="t3" title="${pg.done} of ${pg.total} tasks complete">${pg.done}/${pg.total}</span>` : '<span class="bar"><i style="width:0"></i></span><span class="t3">…</span>';
+      const prog = pg ? `<span class="bar"><i style="width:${Math.round(pg.avg * 100)}%"></i></span>${Math.round(pg.avg * 100)}%<span class="t3" title="${pg.done} of ${pg.total} tasks complete">${pg.done}/${pg.total}</span>` : '<span class="bar"><i style="width:0"></i></span><span class="t3">' + (((projProg.get(x.sid) || {}).state === 'ok') ? '–' : '…') + '</span>';
       h += `<button class="prow" type="button" data-view="p:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc(shortName(x.name)[0] || '?')}</span><span><b>${esc(shortName(x.name))}</b><span class="s">${x.ts.length} open task${x.ts.length > 1 ? 's' : ''} for you</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${avs(x.people, 3)}</span><span class="t3">${fmtShort(x.target)}</span><span class="pg">${prog}</span><span class="t3">${x.ts.length}</span></button>`;
     });
   });
