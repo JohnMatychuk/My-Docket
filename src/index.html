@@ -510,6 +510,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .tag.hot{color:#e5484d;border-color:#e5484d55}
 .as .tag.risk,.tag.risk{background:#e5484d22;color:#e5484d;border-color:#e5484d55}
 .msr{display:flex;gap:8px;align-items:center;padding:5px 2px;font-size:13px}.msr .mk{width:14px;text-align:center}.msr .d{margin-left:auto;color:var(--ink3);font-size:12px}.msr.met{color:var(--ink3)}.msr.late,.msr.late .d{color:#e5484d}
+.atask .tag.q{margin-left:8px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--hover);color:var(--ink2);font-size:11.5px;font-weight:600}
 .as .tag.q{background:var(--hover);color:var(--ink2)}
 .feed .fr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit}
 .feed .fr:first-of-type{border-top:0}.feed .fr b{font-weight:600}.feed .fr .w{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}.feed .fr .k{color:var(--ink2)}
@@ -1063,7 +1064,7 @@ function renderSide() {
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
-  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
@@ -1131,15 +1132,16 @@ function renderMain() {
   const q = query.trim().toLowerCase();
   tasksFilterBar(open.filter(t => inView(t)));
   let pool = open.filter(t => inView(t) && tPass(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
-  const nLate = pool.filter(t => dd(t.due) < 0).length, nAll = pool.length;
-  if (tTab === 'late') pool = pool.filter(t => dd(t.due) < 0);
+  let am = view === 'tasks' && tMode === 'list' ? assetMs().filter(x => !q || x.a.title.toLowerCase().includes(q) || x.a.sheet.toLowerCase().includes(q)) : [];
+  const nLate = pool.filter(t => dd(t.due) < 0).length + am.filter(x => dd(x.due) < 0).length, nAll = pool.length + am.length;
+  if (tTab === 'late') { pool = pool.filter(t => dd(t.due) < 0); am = am.filter(x => dd(x.due) < 0); }
   const groups = groupTasks(pool).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
   visibleIds = groups.map(g => g.id);
   if (!visibleIds.includes(sel)) sel = visibleIds[0] || null;
   setTop(view.startsWith('p:') ? shortName(view.slice(2)) : 'My tasks', '');
   setTabs([['open', 'Open', nAll], ['late', 'Overdue', nLate]], tTab);
   if (!loaded && !tasks.length) { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  if (!groups.length) {
+  if (!groups.length && !am.length) {
     $('list').innerHTML = q ? `<div class="empty"><b>No matches</b>Nothing here matches “${esc(query)}”.</div>`
       : `<div class="empty"><div class="big">${CHECK}</div><b>${tTab === 'late' ? 'Nothing overdue' : 'You are all caught up'}</b>${tTab === 'late' ? 'No overdue tasks.' : 'No open tasks in this view.'}</div>`;
     return;
@@ -1148,13 +1150,15 @@ function renderMain() {
   if (tMode === 'board') { renderTaskBoard(groups); return; }
   if (tMode === 'gantt') { renderTaskGantt(groups); return; }
   const bucket = due => { const d = dd(due); return d < 0 ? ['late', 'Overdue', 'late'] : d === 0 ? ['today', 'Today', ''] : d < 7 ? ['week', 'This week', ''] : ['later', 'Later', '']; };
-  const cnt = new Map(); groups.forEach(g => { const b = bucket(g.due)[0]; cnt.set(b, (cnt.get(b) || 0) + g.items.length); });
+  const merged = groups.map(g => ({ g, due: g.due })).concat(am.map(x => ({ x, due: x.due }))).sort((p, q2) => (p.due - q2.due) || ((p.g ? 0 : 1) - (q2.g ? 0 : 1)));
+  const cnt = new Map(); merged.forEach(it => { const b = bucket(it.due)[0]; cnt.set(b, (cnt.get(b) || 0) + (it.g ? it.g.items.length : 1)); });
   let html = '', last = null;
-  groups.forEach(g => {
-    const b = bucket(g.due);
+  merged.forEach(it => {
+    const b = bucket(it.due);
     if (b[0] !== last) { html += `<div class="grp ${b[2]}" role="presentation">${b[1]} <span class="c">${cnt.get(b[0])}</span></div>`; last = b[0]; }
-    html += taskRow(g);
-    if (expanded.has(g.id)) g.items.forEach(it => { html += childRow(g, it); });
+    if (it.x) { html += assetTaskRow(it.x); return; }
+    const g = it.g; html += taskRow(g);
+    if (expanded.has(g.id)) g.items.forEach(i2 => { html += childRow(g, i2); });
   });
   $('list').innerHTML = html;
   const el = $('list').querySelector('.task.sel'); if (el && document.activeElement === document.body) el.scrollIntoView({ block: 'nearest' });
@@ -1258,6 +1262,21 @@ function renderTaskBoard(groups) {
   const doneH = doneNow.map(t => `<article class="kc done"><div class="ttl">${esc(t.title)}</div><div class="ft"><i class="dot" style="background:${colorFor(t.sheet)}"></i><span>${esc(shortName(t.sheet))}</span></div></article>`).join('') || '<div class="hint pad2">Drag a card here to complete it. In progress sets 50%, Not started sets 0%.</div>';
   $('list').innerHTML = `<div class="board">${lane('todo', 'Not started', stIcon('Not started'), todo)}${lane('prog', 'In progress', stIcon('Creative In Progress'), prog)}<section class="lane" data-tstatus="done" aria-label="Done"><div class="lh">${stIcon('Ad live')}<span class="ln">Done</span><span class="c">${doneNow.length}</span></div>${doneH}</section></div>`;
 }
+function assetMs() {
+  if (!assets || assets.state !== 'ok') return [];
+  const out = []; assets.list.forEach(a => { if (!a.open) return; const m = mileOf(a).next; if (m) out.push({ a, m, due: m.d }); });
+  return out;
+}
+function assetTaskRow(x) {
+  const a = x.a, m = x.m, d = dd(m.d), cls = d < 0 ? 'late' : d === 0 ? 'today' : '';
+  const dl = d < 0 ? fmtShort(m.d) : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmtShort(m.d);
+  return `<div class="task atask" role="listitem" data-a="open" data-k="${esc(a.key)}" tabindex="0" title="Asset milestone. Opens the asset.">
+    <span></span>${stIcon(a.status)}<span class="rid">#${esc(a.n || '')}</span>
+    <div class="body"><div class="title"><span>${esc(a.title)}</span><span class="tag q">${esc(m.label)}</span></div></div>
+    <span class="proj" title="${esc(a.sheet)}"><i style="background:${colorFor(a.sheet)}"></i><span>${esc(shortName(a.sheet))}</span></span>
+    <span class="avs">${avs(a.who, 3)}</span>
+    <span class="due ${cls}">${esc(dl)}</span></div>`;
+}
 function taskRow(g) {
   const m = dueMeta(g), n = g.items.length, d = dd(g.due);
   const done = g.items.every(i => completing.has(i.key));
@@ -1338,7 +1357,8 @@ function renderDash() {
   const h = new Date().getHours();
   $('title').textContent = 'Dashboard';
   $('sub').textContent = '';
-  const late = open.filter(t => dd(t.due) < 0).length, tod = open.filter(t => dd(t.due) === 0).length, wk = open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length;
+  const AM = assetMs();
+  const late = open.filter(t => dd(t.due) < 0).length + AM.filter(x => dd(x.due) < 0).length, tod = open.filter(t => dd(t.due) === 0).length + AM.filter(x => dd(x.due) === 0).length, wk = open.filter(t => dd(t.due) > 0 && dd(t.due) <= 7).length + AM.filter(x => dd(x.due) > 0 && dd(x.due) <= 7).length;
   const tile = (k, v, cls, view_, jump) => `<button class="tile" type="button" ${view_ ? `data-view="${view_}"` : `data-jump="${jump}"`}><span class="k">${k}</span><span class="v ${v ? cls : 'zero'}">${v == null ? '–' : v}</span></button>`;
   const gear = (dashEdit ? `<button type="button" class="dbtn" data-dp="reset">Reset</button><button type="button" class="dbtn pri" data-dp="done">Done</button>` : '') + `<button type="button" class="dgear${dashEdit ? ' on' : ''}" data-dp="${dashEdit ? 'done' : 'edit'}" aria-label="${dashEdit ? 'Done customizing' : 'Customize dashboard'}" title="${dashEdit ? 'Done' : 'Customize dashboard'}"><svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
   const hello = `<div class="hello hrow"><div><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${ME.first ? ', ' + esc(ME.first) : ''}</h1><div class="subtitle">${esc(fmtLong(today))}${late ? ' · ' + late + ' overdue' : ''}</div>${dashEdit ? '<div class="subtitle dhint">Use the arrows to reorder and the menu to resize. Saved on this computer.</div>' : ''}</div><div class="hctl">${gear}</div></div>`;
@@ -1347,19 +1367,20 @@ function renderDash() {
 
   // next up
   const groups = groupTasks(open).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title)).slice(0, 6);
-  const nextUp = `<section class="card s7"><h3>Next up <span class="c">oldest due first</span><button class="more" type="button" data-view="tasks">All tasks</button></h3>${groups.length ? '<div role="list">' + groups.map(taskRow).join('') + '</div>' : '<div class="muted">No open tasks. Nice.</div>'}</section>`;
+  const nextItems = groups.map(g => ({ g, due: g.due })).concat(AM.map(x => ({ x, due: x.due }))).sort((p, q2) => (p.due - q2.due) || ((p.g ? 0 : 1) - (q2.g ? 0 : 1))).slice(0, 6);
+  const nextUp = `<section class="card s7"><h3>Next up <span class="c">tasks and asset milestones, oldest due first</span><button class="more" type="button" data-view="tasks">All tasks</button></h3>${nextItems.length ? '<div role="list">' + nextItems.map(it => it.x ? assetTaskRow(it.x) : taskRow(it.g)).join('') + '</div>' : '<div class="muted">No open tasks. Nice.</div>'}</section>`;
 
   // workload by due date
-  const counts = []; for (let i = 0; i < 14; i++) counts.push(open.filter(t => dd(t.due) === i).length);
+  const counts = []; for (let i = 0; i < 14; i++) counts.push(open.filter(t => dd(t.due) === i).length + AM.filter(x => dd(x.due) === i).length);
   const max = Math.max(1, late, ...counts);
   const bar = (n, cls, top, bottom, tip) => `<div class="bar ${cls}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="n">${n || ''}</span><div class="st"><i style="height:${n ? Math.max(4, n / max * 100) : 0}%"></i></div><span class="dn">${top}</span><span class="dl">${bottom}</span></div>`;
   let bars = bar(late, 'late', 'Late', '', late + ' overdue');
   bars += '<div class="sep"></div>';
   for (let i = 0; i < 14; i++) {
     const d = new Date(today.getTime() + i * DAY), wd = d.getDay();
-    bars += bar(counts[i], (wd === 0 || wd === 6 ? 'we ' : '') + (i === 0 ? 'now' : ''), d.getDate(), d.toLocaleDateString('en-US', { weekday: 'narrow' }), counts[i] + ' due ' + fmtShort(d));
+    bars += bar(counts[i], (wd === 0 || wd === 6 ? 'we ' : '') + (i === 0 ? 'now' : ''), d.getDate(), d.toLocaleDateString('en-US', { weekday: 'narrow' }), counts[i] + ' due ' + fmtShort(d) + (AM.some(x => dd(x.due) === i) ? ' (' + AM.filter(x => dd(x.due) === i).length + ' asset milestone' + (AM.filter(x => dd(x.due) === i).length === 1 ? '' : 's') + ')' : ''));
   }
-  const chart = `<section class="card s5 pad chart"><h3>Workload <span class="c">tasks by due date, next 14 days</span></h3><div class="bars" style="grid-template-columns:minmax(0,1fr) auto repeat(14,minmax(0,1fr))">${bars}</div></section>`;
+  const chart = `<section class="card s5 pad chart"><h3>Workload <span class="c">tasks and asset milestones by due date, next 14 days</span></h3><div class="bars" style="grid-template-columns:minmax(0,1fr) auto repeat(14,minmax(0,1fr))">${bars}</div></section>`;
 
   // proofs
   const pw = proofCard('proofsWait', 'Proofs waiting on others', proofsWait, 'wait');
