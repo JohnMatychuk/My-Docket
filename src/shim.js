@@ -49,9 +49,10 @@
     const v = vals.length ? { total: vals.length, done: vals.filter(x => x >= 1).length, avg: vals.reduce((p, q) => p + q, 0) / vals.length } : null;
     progCache.set(k, { at: Date.now(), v }); return v;
   }
-  async function assetProofs(sid, title) {
-    const nm = String(title || '').trim().toLowerCase(); if (!nm) return null;
-    const hits = (await proofsOfSheet(sid)).filter(p => String(p.name || '').trim().toLowerCase() === nm); if (!hits.length) return null;
+  async function assetProofs(sid, title, alt) {
+    const nms = [title, alt].map(x => String(x || '').trim().toLowerCase()).filter(Boolean); if (!nms.length) return null;
+    const all = await proofsOfSheet(sid);
+    let hits = []; for (const nm of nms) { hits = all.filter(p => String(p.name || '').trim().toLowerCase() === nm); if (hits.length) break; } if (!hits.length) return null;
     hits.sort((x, y) => (Number(y.version) || 0) - (Number(x.version) || 0));
     const best = hits[0]; let tokn = ''; try { tokn = ((await permalinkOf(sid)) || '').split('/').pop(); } catch (e) {}
     const p = mapProof(best, tokn ? 'https://app.smartsheet.com/sheets/' + tokn + '?view=grid&proofId=' + best.id : null);

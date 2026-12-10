@@ -975,8 +975,8 @@ async function loadProofIdx() {
   if (isAssetView()) renderMain();
 }
 function proofPill(a) {
-  const p = proofIdx.get(a.sid + '|' + a.title.trim().toLowerCase()); if (!p) return '';
-  const nm = a.title.trim().toLowerCase(), pend = (proofsWait || []).filter(x => String(x.name).trim().toLowerCase() === nm && String(x.sid) === String(a.sid)).reduce((m, x) => Math.max(m, (x.pending || []).length), 0);
+  const nm = anm(a).find(n => proofIdx.has(a.sid + '|' + n)) || ''; const p = proofIdx.get(a.sid + '|' + nm); if (!p) return '';
+  const pend = (proofsWait || []).filter(x => String(x.name).trim().toLowerCase() === nm && String(x.sid) === String(a.sid)).reduce((m, x) => Math.max(m, (x.pending || []).length), 0);
   const mine = (proofsReview || []).some(x => String(x.name).trim().toLowerCase() === nm && String(x.sid) === String(a.sid));
   let txt = 'v' + p.version, cls = '';
   if (a.stage === 'changes') { txt += ', changes'; cls = 'bad'; } else if (p.done) { txt += ', approved'; cls = 'ok'; } else if (mine) { txt += ', your review'; cls = 'warn'; } else if (pend) { txt += ', ' + pend + ' pending'; cls = 'warn'; }
@@ -986,7 +986,7 @@ const rowProofs = new Map();
 async function loadRowProof(a) {
   rowProofs.set(a.key, { state: 'loading' });
   try {
-    const info = await mcpNS.assetProofs(a.sid, a.title);
+    const info = await mcpNS.assetProofs(a.sid, a.title, a.file);
     const rec = info ? { state: 'ok', proof: info.proof, versions: info.versions, url: info.url, sid: a.sid, name: a.title, sheet: a.sheet, actions: null, threads: null } : { state: 'ok', proof: null };
     rowProofs.set(a.key, rec); if (ctxAsset() && ctxAsset().key === a.key) renderMain();
     if (info) {
@@ -1778,7 +1778,7 @@ function inboxThreads() {
   const mineRows = new Map(); groupTasks(openTasks()).forEach(g => g.items.forEach(it => mineRows.set(String(it.rid), g)));
   const em = (ME.email || '').toLowerCase(), sheets = mySheets(), cutoff = Date.now() - 60 * DAY, out = [];
   const closedR = new Set(), closedT = new Set(), openT = new Set();
-  if (assets.state === 'ok') assets.list.forEach(x => { const tk = x.sid + '|' + x.title.toLowerCase(); if (isOpenA(x)) openT.add(tk); else { closedR.add(x.sid + ':' + x.rid); closedT.add(tk); } });
+  if (assets.state === 'ok') assets.list.forEach(x => { anm(x).forEach(n => { const tk = x.sid + '|' + n; if (isOpenA(x)) openT.add(tk); else closedT.add(tk); }); if (!isOpenA(x)) closedR.add(x.sid + ':' + x.rid); });
   const mine = c => (em && c.email.toLowerCase() === em) || isMeName(c.name);
   inbox.by.forEach((th, sid) => th.forEach(d => {
     if (!d.comments.length) return;
@@ -1904,7 +1904,7 @@ $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey
 // ---- media plan assets assigned to me ----
 let dragged = null;
 const MEDIA_FOLDER = 7797056812148612;
-const A_COLS = ['Asset', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
+const A_COLS = ['Asset', 'Asset File Name', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
 const STATUSES = ['Awaiting Media Confirmation', 'Media Confirmed', 'Creative In Progress', 'Creative in Review', 'Revisions in Progress', 'Approved - Ready for trafficking', 'Approved - Creative in Folder', 'Ready to Build', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
 const colCache = new Map();
@@ -2055,7 +2055,7 @@ async function loadAssets(silent) {
         out.push({
           key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
           title: !first || /^\d{1,2}\/\d{1,2}/.test(first) ? [channel, type].filter(Boolean).join(' ') || 'Asset' : first,
-          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Live/Send Date')) || parseISO(g('Start Date')),
+          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), file: g('Asset File Name').trim(), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Live/Send Date')) || parseISO(g('Start Date')),
           hot: /^(true|1|yes)$/i.test(g('Hot change')), who: people.filter(p => !((em && p.email === em) || isMeName(p.name))).map(p => p.name),
           det: [['Asset', raw.length > 90 || raw.includes('\n') ? raw : ''], ['Copy / design', g('Copy/Design')], ['Offer / promos', gd('Offer/Promos')], ['Audience', gd('Audience')], ['Asset sizes', gd('Asset Size(s)')], ['Modules', gd('Modules Needed')], ['Creative notes', gd('Creative/ Messaging Notes')], ['Changes needed', gd('Changes Needed')]].filter(x => x[1])
         });
@@ -2072,9 +2072,9 @@ async function loadAssets(silent) {
 const assetList = () => assets.list.slice().sort((a, b) => (a.live ? +a.live : Infinity) === (b.live ? +b.live : Infinity) ? a.title.localeCompare(b.title) : ((a.live ? +a.live : Infinity) < (b.live ? +b.live : Infinity) ? -1 : 1));
 const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
 const isOpenA = a => !DONEISH.includes(a.status) && !PARKED.includes(a.status) && (!a.status || STATUSES.includes(a.status));
-const aKey = a => a.sid + '|' + a.title.toLowerCase();
+const anm = a => [...new Set([a.title, a.file].map(x => String(x || '').trim().toLowerCase()).filter(Boolean))];
 function proofOf(a) {
-  const k = aKey(a), f = l => (l || []).find(p => p.sid && String(p.sid) + '|' + String(p.name || '').toLowerCase() === k);
+  const ns = anm(a), f = l => (l || []).find(p => p.sid && String(p.sid) === String(a.sid) && ns.includes(String(p.name || '').trim().toLowerCase()));
   const w = f(proofsWait); if (w) return { kind: 'wait', pending: (w.pending || []).slice() };
   return f(proofsReview) ? { kind: 'review', pending: [] } : null;
 }
@@ -2863,7 +2863,7 @@ async function verifyUpload(sid, res, file) {
 async function openCreateProof(a) {
   if (!a) return;
   try {
-    const ex = await mcpNS.assetProofs(a.sid, a.title);
+    const ex = await mcpNS.assetProofs(a.sid, a.title, a.file);
     if (ex && ex.proof) { toast('This asset already has a proof (v' + (ex.proof.version || 1) + '). Use New version on the asset page so the old one isn’t left open.', 'Open asset', () => { $('toast').hidden = true; view = 'asset:' + a.key; render(); }, 12000); return; }
   } catch (e) {} const my = cp = { a, file: null, busy: false, step: '', to: '', msg: '', row: undefined, sel: null };
   renderCP(); $('cps').hidden = false;
