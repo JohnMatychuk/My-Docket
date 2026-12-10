@@ -509,6 +509,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .kc .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink2)}
 .tag.hot{color:#e5484d;border-color:#e5484d55}
 .as .tag.risk,.tag.risk{background:#e5484d22;color:#e5484d;border-color:#e5484d55}
+.msr{display:flex;gap:8px;align-items:center;padding:5px 2px;font-size:13px}.msr .mk{width:14px;text-align:center}.msr .d{margin-left:auto;color:var(--ink3);font-size:12px}.msr.met{color:var(--ink3)}.msr.late,.msr.late .d{color:#e5484d}
 .as .tag.q{background:var(--hover);color:var(--ink2)}
 .feed .fr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit}
 .feed .fr:first-of-type{border-top:0}.feed .fr b{font-weight:600}.feed .fr .w{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}.feed .fr .k{color:var(--ink2)}
@@ -1904,7 +1905,7 @@ $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey
 // ---- media plan assets assigned to me ----
 let dragged = null;
 const MEDIA_FOLDER = 7797056812148612;
-const A_COLS = ['Asset', 'Asset File Name', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
+const A_COLS = ['Asset', 'Asset File Name', 'Copy Due Date', 'Creative Review Date', 'OMNI Review Date', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
 const STATUSES = ['Awaiting Media Confirmation', 'Media Confirmed', 'Creative In Progress', 'Creative in Review', 'Revisions in Progress', 'Approved - Ready for trafficking', 'Approved - Creative in Folder', 'Ready to Build', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
 const colCache = new Map();
@@ -2035,7 +2036,7 @@ async function loadAssets(silent) {
       const combos = new Set();
       S1.rows.forEach(r => {
         const raw = r.cells[S1.idx['Assigned To']], ps = parsePeople(raw); if (ps.length && isMe(ps)) combos.add(comboKey(raw, ps));
-        if (ps.length) { const st = normStatus(r.cells[S1.idx['Production Status']]); teamAssets.push({ people: ps.map(p => p.name.toLowerCase()), emails: ps.map(p => p.email).filter(Boolean), open: ['todo', 'prod', 'review', 'changes'].includes(stageOf(st)), live: parseISO(r.cells[S1.idx['Live/Send Date']]) || parseISO(r.cells[S1.idx['Start Date']]) }); }
+        if (ps.length) { const st = normStatus(r.cells[S1.idx['Production Status']]); teamAssets.push({ people: ps.map(p => p.name.toLowerCase()), emails: ps.map(p => p.email).filter(Boolean), open: ['todo', 'prod', 'review', 'changes'].includes(stageOf(st)), live: parseISO(r.cells[S1.idx['Start Date']]) || parseISO(r.cells[S1.idx['Live/Send Date']]) }); }
       });
       diag.sheets.push({ name: sh.name, rows: S1.rows.length, combos: combos.size, sample: S1.rows.slice(0, 2).map(r => String(r.cells[S1.idx['Assigned To']] || '').slice(0, 70)) });
       if (!combos.size) return;
@@ -2055,7 +2056,7 @@ async function loadAssets(silent) {
         out.push({
           key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
           title: !first || /^\d{1,2}\/\d{1,2}/.test(first) ? [channel, type].filter(Boolean).join(' ') || 'Asset' : first,
-          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), file: g('Asset File Name').trim(), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Live/Send Date')) || parseISO(g('Start Date')),
+          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), file: g('Asset File Name').trim(), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')), dCopy: parseISO(g('Copy Due Date')), dCre: parseISO(g('Creative Review Date')), dOmni: parseISO(g('OMNI Review Date')),
           hot: /^(true|1|yes)$/i.test(g('Hot change')), who: people.filter(p => !((em && p.email === em) || isMeName(p.name))).map(p => p.name),
           det: [['Asset', raw.length > 90 || raw.includes('\n') ? raw : ''], ['Copy / design', g('Copy/Design')], ['Offer / promos', gd('Offer/Promos')], ['Audience', gd('Audience')], ['Asset sizes', gd('Asset Size(s)')], ['Modules', gd('Modules Needed')], ['Creative notes', gd('Creative/ Messaging Notes')], ['Changes needed', gd('Changes Needed')]].filter(x => x[1])
         });
@@ -2069,9 +2070,19 @@ async function loadAssets(silent) {
   if (!fails && !sampled) hotCheck(out);
   renderSide(); if (isAssetView()) renderMain(); cacheSave(); loadProofIdx();
 }
-const assetList = () => assets.list.slice().sort((a, b) => (a.live ? +a.live : Infinity) === (b.live ? +b.live : Infinity) ? a.title.localeCompare(b.title) : ((a.live ? +a.live : Infinity) < (b.live ? +b.live : Infinity) ? -1 : 1));
+const sortD = a => { const n = mileOf(a).next; return n ? +n.d : a.live ? +a.live : Infinity; };
+const assetList = () => assets.list.slice().sort((a, b) => sortD(a) === sortD(b) ? a.title.localeCompare(b.title) : (sortD(a) < sortD(b) ? -1 : 1));
 const DONEISH = ['Trafficking complete', 'Ad scheduled', 'Ad live'];
 const isOpenA = a => !DONEISH.includes(a.status) && !PARKED.includes(a.status) && (!a.status || STATUSES.includes(a.status));
+function mileOf(a) {
+  const st = a.stage, rv = ['review', 'changes', 'done'].includes(st), dn = st === 'done';
+  const def = [['Copy due', a.dCopy, st !== 'todo'], ['Creative review', a.dCre, rv], ['OMNI review', a.dOmni, dn], ['Start (deadline)', a.live, dn]];
+  const list = def.filter(x => x[1]).map(x => { const days = dd(x[1]); return { label: x[0], d: x[1], met: x[2], days, late: !x[2] && days < 0 }; }).sort((p, q) => +p.d - +q.d);
+  const next = a.open ? list.find(m => !m.met) || null : null;
+  return { list, next };
+}
+const lateA = a => a.open && (((mileOf(a).next) || {}).late || (a.live && dd(a.live) < 0));
+const rel = d => { const n = dd(d); return n === 0 ? 'today' : n > 0 ? 'in ' + n + 'd' : -n + 'd late'; };
 const anm = a => [...new Set([a.title, a.file].map(x => String(x || '').trim().toLowerCase()).filter(Boolean))];
 function proofOf(a) {
   const ns = anm(a), f = l => (l || []).find(p => p.sid && String(p.sid) === String(a.sid) && ns.includes(String(p.name || '').trim().toLowerCase()));
@@ -2079,6 +2090,7 @@ function proofOf(a) {
   return f(proofsReview) ? { kind: 'review', pending: [] } : null;
 }
 function riskOf(a) {
+  { const m = a.open && mileOf(a).next; if (m && m.late) return m.label + ' was ' + (-m.days) + 'd ago and it is still ' + (a.status || 'not started'); }
   if (!a.open || !a.live || !['todo', 'prod'].includes(a.stage)) return '';
   const d = dd(a.live); if (d < 0 || d > 3) return '';
   return 'Live ' + (d === 0 ? 'today' : 'in ' + d + 'd') + ' and still ' + (a.status || 'not started');
@@ -2093,9 +2105,9 @@ function teamAssetStats(name) {
   return { open, soon, ok: !!(assets && assets.team && assets.team.length) };
 }
 const LANE_LABEL = { 'Approved - Ready for trafficking': 'Approved', 'Approved - Creative in Folder': 'In folder', 'Ready to Build': 'Ready to build' };
-const aDate = a => a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
+const aDate = a => (a.open && mileOf(a).next && mileOf(a).next.label !== 'Start (deadline)') ? mileOf(a).next.label + ' ' + mileOf(a).next.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : a.live ? a.live.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date';
 function assetRow(a) {
-  const open = assetOpen.has(a.key), late = a.open && a.live && dd(a.live) < 0;
+  const open = assetOpen.has(a.key), late = lateA(a);
   const meta = [a.channel, a.type, a.campaign].filter(Boolean).join(' · ') + (a.who.length ? ' · with ' + a.who.join(', ') : '');
   let h = `<div class="as" role="listitem" data-ak="${esc(a.key)}"><button class="ash" type="button" data-a="open" data-k="${esc(a.key)}"><span class="st ${a.stage}">${esc(a.status || 'No status')}</span><span class="at"><b>${esc(a.title)}${a.hot ? '<span class="tag">Hot change</span>' : ''}${aTags(a)}</b><span class="am">${esc(meta)}</span></span><span class="ad${late ? ' late' : ''}">${esc(aDate(a))}</span></button>`;
   if (open) h += `<div class="asx"><dl><dt>Hot change</dt><dd><button class="chip" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'On. Click to clear' : 'Off. Click to flag'}</button></dd><dt>Production status</dt><dd><select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]).map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></dd>${a.det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Sheet</dt><dd>${esc(a.sheet)} · row ${esc(a.n || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}</dd></dl><button class="btn" type="button" data-a="mkproof" data-k="${esc(a.key)}">Create proof…</button></div>`;
@@ -2118,8 +2130,8 @@ function assetPool(q, noFilt) {
   return assetList().filter(a => (noFilt || aPass(a)) && (!sid || a.sid === sid) && (!q || (a.title + ' ' + a.channel + ' ' + a.type + ' ' + a.campaign + ' ' + a.status + ' ' + a.who.join(' ')).toLowerCase().includes(q)));
 }
 function assetCard(a) {
-  const late = a.open && a.live && dd(a.live) < 0, pr = '';
-  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}${aTags(a)}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
+  const late = lateA(a), pr = '';
+  return `<article class="kc" draggable="true" data-ak="${esc(a.key)}" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="t1"><span>${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="grow"></span>${meAv()}${avs(a.who, 2)}</div><div class="ttl">${esc(a.title)}</div><div class="meta">${a.channel ? `<span class="tag">${esc(a.channel)}</span>` : ''}${a.type ? `<span class="tag">${esc(a.type)}</span>` : ''}${a.hot ? '<span class="tag hot">Hot change</span>' : ''}${aTags(a)}</div><div class="ft">${I16.cal}<span class="${late ? 'late' : ''}">${esc(a.open && mileOf(a).next ? aDate(a) : a.live ? (a.stage === 'done' ? 'Live ' : '') + a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')}</span><span class="grow"></span>${proofPill(a)}</div></article>`;
 }
 function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
@@ -2218,7 +2230,7 @@ function renderAssetDetail() {
     <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:2px">Properties</div>
       <label class="pvr sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></label>
       <div class="lab">Assigned to</div><div class="pvr">${meAv()}${avs(a.who, 3)}<span class="pvn">${esc([ME.name || 'You'].concat(a.who).join(', '))}</span><span class="soon">Soon</span></div>
-      <div class="pvr">${I16.cal}<span class="pvn">${a.live ? (a.stage === 'done' ? 'Live ' : '') + esc(a.live.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : 'No date'}</span><span class="soon">Soon</span></div>
+      ${(() => { const L = mileOf(a).list; return L.length ? '<div class="lab">Milestones</div>' + L.map(m => `<div class="msr${m.met ? ' met' : m.late ? ' late' : ''}"><span class="mk">${m.met ? '✓' : m.late ? '!' : '○'}</span><span>${esc(m.label)}</span><span class="d">${esc(m.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}${m.met ? '' : ' · ' + esc(rel(m.d))}</span></div>`).join('') : `<div class="pvr">${I16.cal}<span class="pvn">No date</span><span class="soon">Soon</span></div>`; })()}
       <div class="lab">Hot change</div><div class="pvr"><button class="tag${a.hot ? ' hot' : ''}" type="button" data-a="hot" data-k="${esc(a.key)}">${a.hot ? 'Yes' : 'No'}</button><span class="grow"></span><kbd>H</kbd></div>
       <div class="lab">From the media plan</div>${pvr('Channel', a.channel)}${pvr('Asset type', a.type)}${pvr('Campaign', a.campaign)}${extra}
       <div class="keys2"><div><kbd>S</kbd>Status <kbd>P</kbd>Create proof</div><div><kbd>N</kbd>Nudge reviewers <kbd>O</kbd>Open</div></div></aside></div>`;
