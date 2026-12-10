@@ -240,8 +240,27 @@
     }
     return { threads, ids: info.versions.map(v => v.id), errors };
   }
-  const proofReply = (sid, pid, did, text) => rest('POST', '/sheets/' + sid + '/proofs/' + pid + '/discussions/' + did + '/comments', { text });
-  const proofNewDiscussion = (sid, pid, text) => rest('POST', '/sheets/' + sid + '/proofs/' + pid + '/discussions', { comment: { text } });
+  // Smartsheet is picky about which proof id (version vs original) and which route accepts a reply, so try each in turn on a 404.
+  async function proofReply(sid, pid, did, text, alt) {
+    const routes = ['/sheets/' + sid + '/proofs/' + pid + '/discussions/' + did + '/comments'];
+    (Array.isArray(alt) ? alt : alt ? [alt] : []).forEach(a => { if (a && String(a) !== String(pid)) routes.push('/sheets/' + sid + '/proofs/' + a + '/discussions/' + did + '/comments'); });
+    routes.push('/sheets/' + sid + '/discussions/' + did + '/comments');
+    let last;
+    for (const r of routes) {
+      try { return await rest('POST', r, { text }); }
+      catch (e) { last = e; if (!(e && (e.status === 404 || /not found/i.test(e.message || '')))) throw e; }
+    }
+    throw last;
+  }
+  async function proofNewDiscussion(sid, pid, text, alt) {
+    const ids = [pid].concat(Array.isArray(alt) ? alt : alt ? [alt] : []).filter((v, k, a) => v && a.indexOf(v) === k);
+    let last;
+    for (const id of ids) {
+      try { return await rest('POST', '/sheets/' + sid + '/proofs/' + id + '/discussions', { comment: { text } }); }
+      catch (e) { last = e; if (!(e && e.status === 404)) throw e; }
+    }
+    throw last;
+  }
   // Smartsheet's attachment LISTS never include download links. A single GET does (temporary, ~30 min).
   const urlCache = new Map();
   async function attachmentUrl(sid, attId, force) {

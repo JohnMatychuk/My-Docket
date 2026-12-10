@@ -1904,7 +1904,7 @@ async function sendInboxReply(did, btn) {
   if (!text) { if (ta) ta.focus(); return; }
   ibBusy = true; if (btn) { btn.disabled = true; btn.textContent = 'Posting…'; }
   try {
-    if (x.proof) { await mcpNS.proofReply(x.sid, x.proof.pid, x.proof.did, text); delete ibDrafts[did]; toast('Comment posted'); await loadProofThreads(); }
+    if (x.proof) { await mcpNS.proofReply(x.sid, x.proof.pid, x.proof.did, text, x.proof.orig); delete ibDrafts[did]; toast('Comment posted'); await loadProofThreads(); }
     else {
       await mcpNS.callTool(SERVER, DISC_W, { tool_name: 'add_comment', arguments: { sheet_id: Number(x.sid), discussion_id: Number(did), comment: { text } } }, { cache: false });
       delete ibDrafts[did]; toast('Comment posted');
@@ -2882,7 +2882,7 @@ $('pvs').addEventListener('click', async e => {
     if (!text) { if (ta) ta.focus(); return; }
     a.disabled = true; a.textContent = 'Posting…';
     try {
-      if (did) await mcpNS.proofReply(my.sid, my.cur, did, text); else await mcpNS.proofNewDiscussion(my.sid, my.cur, text);
+      if (did) await mcpNS.proofReply(my.sid, my.cur, did, text, my.original); else await mcpNS.proofNewDiscussion(my.sid, my.cur, text, my.original);
       delete my.drafts['d' + did]; toast('Comment posted');
       await loadPVVersion(my, my.cur, true); scheduleProofThreads(true);
     } catch (err) { toast('Couldn’t post the comment: ' + apiMsg(err) + ' Your text is still in the box.', null, null, 9000); }
