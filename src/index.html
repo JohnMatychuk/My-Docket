@@ -697,6 +697,9 @@ body{font-size:13px;letter-spacing:-.003em}
 
 .g-ms{position:absolute;top:0;height:100%;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .g-ms b{width:12px;height:12px;margin-left:7px;transform:rotate(45deg);border-radius:2px;background:var(--c);flex:none}
+.g-bar{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:color-mix(in srgb,var(--c) 38%,transparent)}.g-bar.late{background:color-mix(in srgb,var(--late) 35%,transparent)}
+.g-promo{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;border:1px dashed var(--ink3);opacity:.55;box-sizing:border-box}
+.g-tick{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;transform:rotate(45deg);background:var(--bg);border:1.5px solid var(--ink3);box-sizing:border-box}.g-tick.met{background:var(--ink3)}.g-tick.late{border-color:var(--late);background:var(--late)}
 .g-ms span{font-size:11.5px;color:var(--ink3)}.g-ms.late b{box-shadow:0 0 0 2px color-mix(in srgb,var(--late) 45%,transparent)}
 .g-nodate{position:sticky;left:var(--lw);width:max-content;padding-left:12px;color:var(--ink3);font-size:12px;font-style:italic}
 .g-row.ga:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -1217,8 +1220,9 @@ function renderTaskGantt(groups) {
 function renderAssetGantt(pool) {
   const host = $('list'), prev = host.classList.contains('gantt-host') ? { x: host.scrollLeft, y: host.scrollTop } : null;
   host.className = 'gantt-host';
-  const DW = 26, LW = 300, dated = pool.filter(a => a.live);
-  let lo = dated.length ? Math.min(...dated.map(a => +a.live)) : +today, hi = dated.length ? Math.max(...dated.map(a => +a.live)) : +today;
+  const DW = 26, LW = 300, allD = [];
+  pool.forEach(a => { mileOf(a).list.forEach(m => allD.push(+m.d)); if (a.live) allD.push(+a.live); if (a.dEnd) allD.push(+a.dEnd); });
+  let lo = allD.length ? Math.min(...allD) : +today, hi = allD.length ? Math.max(...allD) : +today;
   lo = Math.max(lo, +today - 30 * DAY); hi = Math.min(hi, +today + 90 * DAY);
   lo = Math.min(lo, +today - 7 * DAY) - 2 * DAY; hi = Math.max(hi, +today + 24 * DAY) + 8 * DAY;
   const d0 = startOfDay(new Date(lo)), N = Math.round((hi - +d0) / DAY) + 1, ix = d => Math.round((+d - +d0) / DAY), ti = ix(today);
@@ -1231,7 +1235,12 @@ function renderAssetGantt(pool) {
     if (a.sheet !== last) { rows += `<div class="g-grp"><div class="g-lab">${esc(a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))} <span class="c">${sorted.filter(x => x.sheet === a.sheet).length}</span></div></div>`; last = a.sheet; }
     const late = a.open && a.live && dd(a.live) < 0, x = a.live ? ix(a.live) : -1;
     const meta = [a.channel, a.type].filter(Boolean).join(' · ');
-    const mark = a.live && x >= 0 && x < N ? `<div class="g-ms${late ? ' late' : ''}" style="left:${x * DW}px;--c:${col(a)}" title="${esc(a.title + ' · ' + a.status + ' · ' + aDate(a))}"><b></b><span>${esc(meta || a.status || '')}</span></div>` : `<div class="g-nodate">${a.live ? '' : 'No date'}</div>`;
+    const ML = mileOf(a).list, pre = ML.filter(m => +m.d < +(a.live || Infinity)), f0 = pre.length ? pre[0].d : null;
+    let blocks = '';
+    if (a.live && f0) { const x0 = Math.max(0, ix(f0)); blocks += `<div class="g-bar${late ? ' late' : ''}" style="left:${x0 * DW + DW / 2}px;width:${Math.max(0, x - x0) * DW}px;--c:${col(a)}" title="${esc('Work window · ' + aDate(a))}"></div>`; }
+    pre.forEach(m => { const mx = ix(m.d); if (mx >= 0 && mx < N) blocks += `<div class="g-tick${m.met ? ' met' : m.late ? ' late' : ''}" style="left:${mx * DW + DW / 2}px" title="${esc(m.label + ' · ' + m.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}"></div>`; });
+    if (a.live && a.dEnd && +a.dEnd > +a.live) { const ex = Math.min(N, ix(a.dEnd)); blocks += `<div class="g-promo" style="left:${x * DW + DW / 2}px;width:${Math.max(0, ex - x) * DW}px" title="${esc('Promo runs to ' + a.dEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}"></div>`; }
+    const mark = blocks + (a.live && x >= 0 && x < N ? `<div class="g-ms${late ? ' late' : ''}" style="left:${x * DW}px;--c:${col(a)}" title="${esc(a.title + ' · ' + a.status + ' · ' + aDate(a))}"><b></b><span${a.dEnd && +a.dEnd > +a.live ? ` style="padding-left:${Math.max(0, Math.min(N, ix(a.dEnd)) - x) * DW}px"` : ''}>${esc(meta || a.status || '')}</span></div>` : `<div class="g-nodate">${a.live ? '' : ML.length ? 'No deadline' : 'No date'}</div>`);
     rows += `<div class="g-row ga${a.key === sel ? ' sel' : ''}" role="listitem" data-a="open" data-k="${esc(a.key)}" tabindex="0"><div class="g-lab">${stIcon(a.status)}<span class="gt">${esc(a.title)}</span></div><div class="g-track">${mark}</div></div>`;
   });
   if (!sorted.length) rows = '<div class="empty" style="padding:40px 0"><b>No assets in this view</b></div>';
@@ -1905,7 +1914,7 @@ $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey
 // ---- media plan assets assigned to me ----
 let dragged = null;
 const MEDIA_FOLDER = 7797056812148612;
-const A_COLS = ['Asset', 'Asset File Name', 'Copy Due Date', 'Creative Review Date', 'OMNI Review Date', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
+const A_COLS = ['Asset', 'End Date', 'Asset File Name', 'Copy Due Date', 'Creative Review Date', 'OMNI Review Date', 'Assigned To', 'Production Status', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date', 'Start Date', 'Hot change', 'Copy/Design'];
 const A_DET = ['Offer/Promos', 'Audience', 'Asset Size(s)', 'Modules Needed', 'Creative/ Messaging Notes', 'Changes Needed'];
 const STATUSES = ['Awaiting Media Confirmation', 'Media Confirmed', 'Creative In Progress', 'Creative in Review', 'Revisions in Progress', 'Approved - Ready for trafficking', 'Approved - Creative in Folder', 'Ready to Build', 'On hold', 'Trafficking complete', 'Ad scheduled', 'Ad live', 'Ad paused', 'Carryover - No new asset needed'];
 const colCache = new Map();
@@ -2056,7 +2065,7 @@ async function loadAssets(silent) {
         out.push({
           key: sh.id + ':' + r.id, sid: String(sh.id), rid: r.id, n: r.n, month: sh.month, sheet: sh.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '').replace(/\s+/g, ' '), url: A.permalink || sh.url,
           title: !first || /^\d{1,2}\/\d{1,2}/.test(first) ? [channel, type].filter(Boolean).join(' ') || 'Asset' : first,
-          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), file: g('Asset File Name').trim(), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')), dCopy: parseISO(g('Copy Due Date')), dCre: parseISO(g('Creative Review Date')), dOmni: parseISO(g('OMNI Review Date')),
+          status, stage, open: ['todo', 'prod', 'review', 'changes'].includes(stage), file: g('Asset File Name').trim(), channel, type, campaign: g('Campaign').split('(')[0].trim(), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')), dEnd: parseISO(g('End Date')), dCopy: parseISO(g('Copy Due Date')), dCre: parseISO(g('Creative Review Date')), dOmni: parseISO(g('OMNI Review Date')),
           hot: /^(true|1|yes)$/i.test(g('Hot change')), who: people.filter(p => !((em && p.email === em) || isMeName(p.name))).map(p => p.name),
           det: [['Asset', raw.length > 90 || raw.includes('\n') ? raw : ''], ['Copy / design', g('Copy/Design')], ['Offer / promos', gd('Offer/Promos')], ['Audience', gd('Audience')], ['Asset sizes', gd('Asset Size(s)')], ['Modules', gd('Modules Needed')], ['Creative notes', gd('Creative/ Messaging Notes')], ['Changes needed', gd('Changes Needed')]].filter(x => x[1])
         });
