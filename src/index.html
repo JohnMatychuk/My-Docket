@@ -14,10 +14,10 @@
 .cvt .cap b{display:block;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cvt .cap span{color:var(--ink3);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cvt .cap i{width:7px;height:7px;border-radius:50%;flex:none}
-.cvbar{display:flex;gap:10px;align-items:center}.cvbar input[type=range]{width:110px}.cvbar label.k{font-size:12px;color:var(--ink3);display:flex;gap:5px;align-items:center}
+.cvbar{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--line)}.cvbar>*{white-space:nowrap;flex:none}.cvbar .fsel{max-width:100%}.cvbar input[type=range]{width:110px}.cvbar label.k{font-size:12px;color:var(--ink3);display:flex;gap:5px;align-items:center}
 
 .cv .sub{margin:0 0 6px}.cv h5{margin:14px 0 8px;font-size:11.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}.cv h5 .c{font-weight:500}
-.cvf{height:calc(100vh - 52px);overflow:auto;position:relative;cursor:grab;background:var(--bg)}.cvf:active{cursor:grabbing}
+.cvf{height:calc(100vh - 100px);overflow:auto;position:relative;cursor:grab;background:var(--bg)}.cvf:active{cursor:grabbing}
 .cvw{position:absolute;left:0;top:0;transform-origin:0 0;background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:20px 20px}
 .cvw .cvt{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none}.cvw .cvt.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
 .cvw.pend::after{content:'Laying out your proofs…';position:absolute;left:40px;top:40px;color:var(--ink3);font-size:13px}
@@ -389,7 +389,7 @@ body{font-size:13px;letter-spacing:-.003em}
 .col:not(.wide){max-width:none;margin:0}
 .col>.top{height:44px;margin:0;padding:0 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap}
 .col>.top h1{font-size:14px;font-weight:500;letter-spacing:0}
-.col>.top .subtitle{margin:0;font-size:12px}
+.col>.top .subtitle{margin:0;font-size:12px;white-space:nowrap}
 .col>.top>div:first-child{display:flex;align-items:baseline;gap:10px}
 .col:not(.wide)>.notice,.col:not(.wide) .ibtabs,.col:not(.wide)>#list>.notice{margin-left:16px;margin-right:16px}
 .col:not(.wide) .ibtabs{margin-top:12px}
@@ -1142,7 +1142,7 @@ function renderTeam() {
   $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload counts only open tasks that are not yet overdue, from today forward. Each task’s effort (Allocated Hours when filled in, otherwise Duration) is spread evenly across its working days. A full week is ${CAP_DAYS} days. Overdue work is in the Overdue column, not the weekly load. Updated ${clock(TEAM.at)}.</p>`;
 }
 function renderMain() {
-  { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') || view === 'team' ? 'hidden' : ''; }
+  { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') || view === 'team' || view === 'canvas' ? 'hidden' : ''; }
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
   if (view === 'dash') { $('col').classList.add('wide'); $('top').hidden = true; renderDash(); return; }
   if (view === 'comments') { renderInbox(); return; }
@@ -1416,23 +1416,23 @@ const cvLast = s => /^(No |Unassigned)/.test(s);
 function renderCanvas() {
   $('col').classList.add('wide'); $('list').className = '';
   const sh = CV.sheets || [], label = x => x.month ? x.month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : x.name, free = CV.mode === 'free';
-  setTop('Canvas', CV.state === 'ok' ? CV.tiles.length + (CV.tiles.length === 1 ? ' proof' : ' proofs') + ' · latest version of each' : '');
+  setTop('Canvas', CV.state === 'ok' ? CV.tiles.length + (CV.tiles.length === 1 ? ' proof' : ' proofs') + ' · latest versions' : '');
   const opt = (v, n, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(n) + '</option>';
-  $('topx').innerHTML = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
+  $('topx').innerHTML = ''; const bar = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
     '<div class="seg" role="group" aria-label="Layout"><button type="button" class="tx" data-cv="mode" data-m="auto" aria-pressed="' + !free + '">Auto</button><button type="button" class="tx" data-cv="mode" data-m="free" aria-pressed="' + free + '">Freeform</button></div>' +
     (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="25" max="150" step="5" value="' + Math.round(CV.z * 100) + '" data-cv="zoom" aria-label="Zoom"></label><button class="btn" type="button" data-cv="reset">Reset layout</button>'
       : '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign, then channel'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label><label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>') +
     '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="reload">Reload</button></div>';
-  if (CV.state === 'loading' || CV.state === 'idle') { $('list').innerHTML = '<div class="cv" style="--cvh:' + CV.h + 'px"><div class="row" style="margin-top:20px">' + '<div class="cvt"><div class="m ld"></div></div>'.repeat(8) + '</div></div>'; return; }
-  if (CV.state === 'none') { $('list').innerHTML = '<div class="empty"><b>No asset sheets found</b>Couldn’t find a monthly Asset Tracker to read proofs from.</div>'; return; }
-  if (CV.state === 'err') { $('list').innerHTML = '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
+  if (CV.state === 'loading' || CV.state === 'idle') { $('list').innerHTML = bar + '<div class="cv" style="--cvh:' + CV.h + 'px"><div class="row" style="margin-top:20px">' + '<div class="cvt"><div class="m ld"></div></div>'.repeat(8) + '</div></div>'; return; }
+  if (CV.state === 'none') { $('list').innerHTML = bar + '<div class="empty"><b>No asset sheets found</b>Couldn’t find a monthly Asset Tracker to read proofs from.</div>'; return; }
+  if (CV.state === 'err') { $('list').innerHTML = bar + '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
   const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done));
-  if (!list.length) { $('list').innerHTML = '<div class="empty"><b>No proofs yet</b>Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.</div>'; return; }
+  if (!list.length) { $('list').innerHTML = bar + '<div class="empty"><b>No proofs yet</b>Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.</div>'; return; }
   const cName = cvNames(), note = CV.note ? '<div class="notice" style="margin:8px 0"><span>' + esc(CV.note) + '</span></div>' : '';
   const cmp = (a, b) => cName(a.t).localeCompare(cName(b.t)) || (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
   if (free) {
-    $('list').innerHTML = (note ? '<div style="padding:0 20px">' + note + '</div>' : '') + '<div class="cvf" id="cvf"><div class="cvs" id="cvs"><div class="cvw pend" id="cvw" style="--cvh:' + CV_FH + 'px">' + list.slice().sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></div></div>';
-    cvPlace(); return;
+    $('list').innerHTML = bar + (note ? '<div style="padding:0 20px">' + note + '</div>' : '') + '<div class="cvf" id="cvf"><div class="cvs" id="cvs"><div class="cvw pend" id="cvw" style="--cvh:' + CV_FH + 'px">' + list.slice().sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></div></div>';
+    cvFit(); cvPlace(); return;
   }
   const group = (arr, f) => { const g = new Map(); arr.forEach(x => { const k = f(x.t); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g.keys()].sort((a, b) => cvLast(a) - cvLast(b) || a.localeCompare(b)).map(k => [k, g.get(k)]); };
   const tiles = arr => '<div class="row">' + arr.sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div>';
@@ -1441,7 +1441,7 @@ function renderCanvas() {
   if (CV.group === 'campaign') body = group(list, cName).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + group(arr, chanName).map(([c, a2]) => '<div class="sub"><h5>' + esc(c) + ' <span class="c">' + a2.length + '</span></h5>' + tiles(a2) + '</div>').join('') + '</section>').join('');
   else if (CV.group === 'none') body = '<section>' + tiles(list.slice()) + '</section>';
   else { const f = CV.group === 'channel' ? chanName : CV.group === 'person' ? (t => t.who.length ? t.who.join(', ') : 'Unassigned') : (t => t.status || 'No status'); body = group(list, f).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + tiles(arr) + '</section>').join(''); }
-  $('list').innerHTML = '<div class="cv" id="cv" style="--cvh:' + CV.h + 'px">' + note + body + '</div>';
+  $('list').innerHTML = bar + '<div class="cv" id="cv" style="--cvh:' + CV.h + 'px">' + note + body + '</div>';
 }
 // freeform: place tiles that have no saved spot (grouped campaign > channel), once their previews have loaded so widths are real
 function cvPlace() {
@@ -1466,6 +1466,8 @@ function cvPlace() {
   }
   cvSize();
 }
+function cvFit() { const f = $('cvf'); if (f) f.style.height = Math.max(240, innerHeight - f.getBoundingClientRect().top) + 'px'; }
+window.addEventListener('resize', () => { if (view === 'canvas') cvFit(); });
 function cvSize() {
   const w = $('cvw'), s = $('cvs'); if (!w || !s) return;
   let mx = 800, my = 500; w.querySelectorAll('.cvt[data-cvt]').forEach(e => { mx = Math.max(mx, e.offsetLeft + e.offsetWidth); my = Math.max(my, e.offsetTop + e.offsetHeight); });
