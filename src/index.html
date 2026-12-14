@@ -1409,7 +1409,10 @@ function renderCanvas() {
   if (CV.state === 'err') { $('list').innerHTML = '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
   const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done));
   if (!list.length) { $('list').innerHTML = '<div class="empty"><b>No proofs yet</b>Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.</div>'; return; }
-  const key = t => CV.group === 'campaign' ? t.campaign || 'No campaign' : CV.group === 'channel' ? t.channel || 'No channel' : CV.group === 'person' ? (t.who.length ? t.who.join(', ') : 'Unassigned') : CV.group === 'status' ? t.status || 'No status' : '';
+  const cn = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const cLab = new Map(); CV.tiles.forEach(t => { const k = cn(t.campaign); if (!k) return; const m = cLab.get(k) || new Map(); m.set(t.campaign, (m.get(t.campaign) || 0) + 1); cLab.set(k, m); });
+  const cName = t => { const k = cn(t.campaign); if (!k) return 'No campaign'; return [...cLab.get(k).entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]; };
+  const key = t => CV.group === 'campaign' ? cName(t) : CV.group === 'channel' ? t.channel || 'No channel' : CV.group === 'person' ? (t.who.length ? t.who.join(', ') : 'Unassigned') : CV.group === 'status' ? t.status || 'No status' : '';
   const g = new Map(); list.forEach(x => { const k = key(x.t); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
   const names = [...g.keys()].sort((a, b) => /^(No |Unassigned)/.test(a) - /^(No |Unassigned)/.test(b) || a.localeCompare(b));
   const cmp = (a, b) => (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
