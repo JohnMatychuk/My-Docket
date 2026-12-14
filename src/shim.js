@@ -49,6 +49,15 @@
     const v = vals.length ? { total: vals.length, done: vals.filter(x => x >= 1).length, avg: vals.reduce((p, q) => p + q, 0) / vals.length } : null;
     progCache.set(k, { at: Date.now(), v }); return v;
   }
+  // every proof on a sheet (anyone's), newest version per proof name, for the Canvas view
+  async function sheetProofs(sid, force) {
+    if (force) proofCache.delete(String(sid));
+    const all = await proofsOfSheet(sid);
+    const by = new Map();
+    all.forEach(p => { const k = String(p.name || '').trim().toLowerCase(); if (!k) return; const e = by.get(k) || { best: null, n: 0 }; e.n++; if (!e.best || (Number(p.version) || 0) > (Number(e.best.version) || 0)) e.best = p; by.set(k, e); });
+    let tokn = ''; try { tokn = ((await permalinkOf(sid)) || '').split('/').pop(); } catch (e) {}
+    return [...by.values()].map(e => { const p = mapProof(e.best, tokn ? 'https://app.smartsheet.com/sheets/' + tokn + '?view=grid&proofId=' + e.best.id : null); p.versions = Math.max(e.n, Number(e.best.version) || 1); return p; });
+  }
   async function assetProofs(sid, title, alt) {
     const nms = [title, alt].map(x => String(x || '').trim().toLowerCase()).filter(Boolean); if (!nms.length) return null;
     const all = await proofsOfSheet(sid);
@@ -378,7 +387,7 @@
     const name = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ');
     return { email: u.email || '', name: name || nameFromEmail(u.email) };
   }
-  window.mcpShim = { sheetPeople, proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofLatestActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
+  window.mcpShim = { sheetProofs, sheetPeople, proofIndex, projectProgress, assetProofs, callTool, watchTool, invalidate, me, proofThreads, proofVersions, proofDiscussions, proofReply, proofNewDiscussion, proofAttachments, rowAttachments, fetchForUpload, attachmentUrl, proofGet, proofComplete, proofActions, proofLatestActions, proofDeleteRequests, proofDeleteVersion, proofDelete, attachToProof, proofRequest, createProof, addVersion, ApiError,
     saveFile: (url, name) => window.ss.saveFile(url, name),
     media: (url, name, key) => window.ss.media(url, name, key), mediaConvert: (id, key) => window.ss.mediaConvert(id, key), mediaOpen: id => window.ss.mediaOpen(id), onMediaProgress: cb => window.ss.onMediaProgress(cb) };
 })();

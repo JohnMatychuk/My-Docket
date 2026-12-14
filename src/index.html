@@ -1,4 +1,20 @@
 <!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob: docketmedia:; frame-src docketmedia:; connect-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* canvas */
+.cv{--cvh:260px;padding:6px 20px 40px}
+.cv h4{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--ink)}.cv h4 .c{color:var(--ink3);font-weight:500}
+.cv .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.cvt{display:flex;flex-direction:column;gap:6px;cursor:pointer;max-width:100%}
+.cvt .m{height:var(--cvh);min-width:calc(var(--cvh)*.5);border-radius:8px;overflow:hidden;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:12px}
+.cvt:hover .m{border-color:var(--accent)}
+.cvt .m img,.cvt .m video{height:100%;width:auto;display:block;max-width:none}
+.cvt .m.ld{width:calc(var(--cvh)*.56);background:linear-gradient(100deg,var(--raise) 30%,var(--hover) 50%,var(--raise) 70%);background-size:200% 100%;animation:cvs 1.4s linear infinite}
+@keyframes cvs{to{background-position:-200% 0}}
+.cvt .cap{font-size:12px;line-height:1.35;max-width:calc(var(--cvh)*.9);min-width:0}
+.cvt .cap b{display:block;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvt .cap span{color:var(--ink3);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvt .cap i{width:7px;height:7px;border-radius:50%;flex:none}
+.cvbar{display:flex;gap:10px;align-items:center}.cvbar input[type=range]{width:110px}.cvbar label.k{font-size:12px;color:var(--ink3);display:flex;gap:5px;align-items:center}
 </style></head><body>
 <title>My Docket</title>
 <style>
@@ -1064,7 +1080,7 @@ function renderSide() {
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
-  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('canvas', 'Canvas', '', I16.board) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
@@ -1126,6 +1142,7 @@ function renderMain() {
   if (isAssetView()) { view.startsWith('asset:') ? renderAssetDetail() : renderAssets(); return; }
   if (view === 'team') { renderTeam(); return; }
   if (view === 'proofs') { renderProofs(); return; }
+  if (view === 'canvas') { renderCanvas(); if (CV.state === 'idle') loadCanvas(); return; }
   if (view === 'projects') { renderProjects(); return; }
   if (view !== 'tasks' && !view.startsWith('p:')) view = 'tasks';
   const open = openTasks();
@@ -1319,6 +1336,103 @@ function renderProofs() {
   setTop('Proofs', ''); setTabs([['all', 'Open', (proofsReview || []).length + (proofsWait || []).length]], 'all');
   $('list').innerHTML = '<div class="pgrid">' + proofCard('proofsReview', 'Awaiting your review', proofsReview, 'review') + proofCard('proofsWait', 'Waiting on others', proofsWait, 'wait') + '</div>';
 }
+
+// ---- canvas: every current proof version for a month on one board (read-only, straight from Smartsheet) ----
+const CV = { sid: null, sheets: null, state: 'idle', tiles: [], note: '', tok: 0, group: localStorage.getItem('cvGroup') || 'campaign', h: +localStorage.getItem('cvH') || 260, hideDone: localStorage.getItem('cvDone') === '1' };
+const CV_STAGE = { todo: '#9a9aa5', prod: '#e0a030', review: '#2383e2', changes: '#d9534f', done: '#2fa66a' };
+async function cvSheets() {
+  if (CV.sheets) return CV.sheets;
+  let l = assets.sheets && assets.sheets.length ? assets.sheets : null;
+  if (!l) { try { l = await findMediaSheets(); } catch (e) { l = []; } }
+  return (CV.sheets = l || []);
+}
+async function loadCanvas(force) {
+  if (!mcpNS) return;
+  const tok = ++CV.tok; CV.state = 'loading'; CV.note = ''; if (view === 'canvas') renderCanvas();
+  try {
+    const sh = await cvSheets();
+    if (!sh.length) { CV.state = 'none'; if (view === 'canvas') renderCanvas(); return; }
+    if (!CV.sid || !sh.some(x => String(x.id) === String(CV.sid))) { const cur = sh.find(x => x.month && x.month.getFullYear() === today.getFullYear() && x.month.getMonth() === today.getMonth()); CV.sid = String((cur || sh[0]).id); }
+    const sid = CV.sid, name = (sh.find(x => String(x.id) === sid) || {}).name || '';
+    const [proofs, rowsRes] = await Promise.all([
+      mcpNS.sheetProofs(sid, force),
+      mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sid), columns: ['Asset File Name', 'Assigned To', 'Channel', 'Asset Type', 'Campaign', 'Production Status', 'Start Date', 'Live/Send Date'] }, { cache: false }).then(sheetRows, () => null)
+    ]);
+    if (tok !== CV.tok) return;
+    const rows = new Map(); let sampled = false;
+    if (rowsRes) { sampled = rowsRes.sampled; rowsRes.rows.forEach(r => { const g = t => { const v = r.cells[rowsRes.idx[t]]; return v == null ? '' : String(v).trim(); }; const k = g('Asset File Name').toLowerCase(); if (k && !rows.has(k)) rows.set(k, { who: g('Assigned To').replace(/\s*<[^>]*>/g, '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), campaign: g('Campaign').split('(')[0].trim(), channel: g('Channel'), type: g('Asset Type'), status: g('Production Status'), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')) }); }); }
+    CV.tiles = proofs.map(p => { const r = rows.get(String(p.name || '').trim().toLowerCase()) || null; return { p, name: p.name, ver: Number(p.version) || p.versions || 1, done: p.is_completed === true, upd: p.last_updated_at ? new Date(p.last_updated_at) : null, who: r ? r.who : [], campaign: r ? r.campaign : '', channel: r ? r.channel : '', status: r ? r.status : '', live: r ? r.live : null, matched: !!r, media: null, mstate: 'q' }; });
+    CV.sheetName = name; CV.state = 'ok';
+    CV.note = !rowsRes ? 'Couldn’t read the sheet rows, so tiles are not grouped by campaign or person.' : sampled ? 'This sheet is large, so some people and campaigns may be missing.' : '';
+    if (view === 'canvas') renderCanvas();
+    cvThumbs(tok);
+  } catch (e) { if (tok !== CV.tok) return; CV.state = 'err'; CV.note = apiMsg(e); if (view === 'canvas') renderCanvas(); }
+}
+async function cvThumbs(tok) {
+  const q = CV.tiles.filter(t => t.mstate === 'q'); let i = 0;
+  const work = async () => {
+    while (i < q.length && tok === CV.tok) {
+      const t = q[i++]; t.mstate = 'l';
+      try {
+        const l = await mcpNS.proofAttachments(CV.sid, t.p.id);
+        const a = (l || []).find(isVid) || (l || []).find(isImg) || (l || [])[0];
+        t.media = a && a.url ? { kind: isVid(a) ? 'vid' : isImg(a) ? 'img' : 'file', url: a.url, fn: a.name || '' } : { kind: 'none' };
+      } catch (e) { t.media = { kind: 'none' }; }
+      t.mstate = 'd';
+      if (tok !== CV.tok || view !== 'canvas') continue;
+      const el = document.querySelector('.cvt[data-cvt="' + CV.tiles.indexOf(t) + '"] .m'); if (el) { el.className = 'm'; el.innerHTML = cvMedia(t); }
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+}
+function cvMedia(t) {
+  const m = t.media; if (!m || m.kind === 'none' || m.kind === 'file') return '<span>' + (m && m.fn ? esc(m.fn.split('.').pop().toUpperCase()) : 'No preview') + '</span>';
+  return m.kind === 'img' ? '<img src="' + esc(m.url) + '" alt="" draggable="false">' : '<video src="' + esc(m.url) + '#t=0.1" muted loop playsinline preload="metadata"></video>';
+}
+function cvTile(t, i) {
+  const st = t.status ? stageOf(normStatus(t.status)) : '', col = CV_STAGE[st] || 'var(--line)';
+  const who = t.who.length ? t.who.join(', ') : '';
+  const inner = t.mstate === 'd' ? cvMedia(t) : '';
+  return '<div class="cvt" data-cvt="' + i + '" title="' + esc(t.name) + '"><div class="m' + (t.mstate === 'd' ? '' : ' ld') + '">' + inner + '</div><div class="cap"><b>' + esc(t.name) + '</b><span><i style="background:' + col + '"></i>v' + t.ver + (t.done ? ' ✓' : '') + (who ? ' · ' + esc(who) : '') + (t.status ? ' · ' + esc(t.status) : '') + '</span></div></div>';
+}
+function renderCanvas() {
+  $('col').classList.add('wide'); $('list').className = '';
+  const sh = CV.sheets || [], label = x => x.month ? x.month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : x.name;
+  setTop('Canvas', CV.state === 'ok' ? CV.tiles.length + (CV.tiles.length === 1 ? ' proof' : ' proofs') + ' · latest version of each' : '');
+  const opt = (v, n, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(n) + '</option>';
+  $('topx').innerHTML = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
+    '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label>' +
+    '<label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>' +
+    '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="reload">Reload</button></div>';
+  if (CV.state === 'loading' || CV.state === 'idle') { $('list').innerHTML = '<div class="cv" style="--cvh:' + CV.h + 'px"><div class="row" style="margin-top:20px">' + '<div class="cvt"><div class="m ld"></div></div>'.repeat(8) + '</div></div>'; return; }
+  if (CV.state === 'none') { $('list').innerHTML = '<div class="empty"><b>No asset sheets found</b>Couldn’t find a monthly Asset Tracker to read proofs from.</div>'; return; }
+  if (CV.state === 'err') { $('list').innerHTML = '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
+  const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done));
+  if (!list.length) { $('list').innerHTML = '<div class="empty"><b>No proofs yet</b>Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.</div>'; return; }
+  const key = t => CV.group === 'campaign' ? t.campaign || 'No campaign' : CV.group === 'channel' ? t.channel || 'No channel' : CV.group === 'person' ? (t.who.length ? t.who.join(', ') : 'Unassigned') : CV.group === 'status' ? t.status || 'No status' : '';
+  const g = new Map(); list.forEach(x => { const k = key(x.t); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  const names = [...g.keys()].sort((a, b) => /^(No |Unassigned)/.test(a) - /^(No |Unassigned)/.test(b) || a.localeCompare(b));
+  const cmp = (a, b) => (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
+  $('list').innerHTML = '<div class="cv" id="cv" style="--cvh:' + CV.h + 'px">' + (CV.note ? '<div class="notice" style="margin:8px 0"><span>' + esc(CV.note) + '</span></div>' : '') +
+    names.map(n => '<section>' + (CV.group === 'none' ? '' : '<h4>' + esc(n) + ' <span class="c">' + g.get(n).length + '</span></h4>') + '<div class="row">' + g.get(n).sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></section>').join('') + '</div>';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.cvt[data-cvt]');
+  if (t && view === 'canvas') { const x = CV.tiles[+t.dataset.cvt]; if (x) openProofViewer({ sid: CV.sid, proof: x.p, name: x.name, sheet: CV.sheetName || '', url: x.p.proof_request_url }); return; }
+  if (e.target.closest('[data-cv="reload"]')) loadCanvas(true);
+});
+document.addEventListener('change', e => {
+  const c = e.target && e.target.dataset && e.target.dataset.cv; if (!c || view !== 'canvas') return;
+  if (c === 'month') { CV.sid = e.target.value; loadCanvas(); }
+  else if (c === 'group') { CV.group = e.target.value; localStorage.setItem('cvGroup', CV.group); renderCanvas(); }
+  else if (c === 'done') { CV.hideDone = e.target.checked; localStorage.setItem('cvDone', CV.hideDone ? '1' : '0'); renderCanvas(); }
+});
+document.addEventListener('input', e => {
+  if (!(e.target && e.target.dataset && e.target.dataset.cv === 'size')) return;
+  CV.h = +e.target.value; localStorage.setItem('cvH', CV.h); const c = $('cv'); if (c) c.style.setProperty('--cvh', CV.h + 'px');
+});
+document.addEventListener('mouseover', e => { const v = e.target.closest && e.target.closest('.cvt video'); if (v) { v.play().catch(() => {}); } });
+document.addEventListener('mouseout', e => { const v = e.target.closest && e.target.closest('.cvt video'); if (v && !(e.relatedTarget && v.parentNode.contains(e.relatedTarget))) { v.pause(); } });
 const projProg = new Map();
 function loadProjProg(sid) {
   if (!sid || projProg.has(sid) || !mcpNS || !mcpNS.projectProgress) return; projProg.set(sid, { state: 'loading' });
@@ -2441,7 +2555,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea');
   if (typing) { if (e.key === 'Escape') { e.target.blur(); if (query) { query = ''; e.target.value = ''; renderMain(); } } return; }
   const i = visibleIds.indexOf(sel), A = ctxAsset(), kk = e.key.toLowerCase();
-  if (gPend) { gPend = false; const m = { d: 'dash', i: 'comments', t: 'tasks', a: 'assets', p: 'proofs' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
+  if (gPend) { gPend = false; const m = { d: 'dash', i: 'comments', t: 'tasks', a: 'assets', p: 'proofs', c: 'canvas' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
   if (kk === 'g' && !e.shiftKey) { gPend = true; clearTimeout(gT); gT = setTimeout(() => { gPend = false; }, 1200); return; }
   if (A) {
     if (kk === 's') { e.preventDefault(); openK('status'); return; }
@@ -3021,7 +3135,7 @@ function kItems() {
   }
   out.push({ t: 'Action', n: 'Recent changes', sub: 'Undo history', hay: 'recent changes history undo log', keys: '', run: () => setTimeout(openHistory, 20) });
   out.push({ t: 'Action', n: 'Settings', sub: 'Version, Smartsheet, accent', hay: 'settings preferences version update smartsheet disconnect accent shortcuts', keys: '', run: () => setTimeout(openSettings, 20) });
-  [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
+  [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['canvas', 'Canvas', 'G C'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
   groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { view = 'tasks'; render(); openDetail(g.id); } }));
   if (assets.state === 'ok') assetList().forEach(a => out.push({ t: 'Asset', n: a.title, sub: [a.channel, a.status].filter(Boolean).join(' · '), hay: [a.title, a.channel, a.type, a.campaign, a.status].join(' '),
     run: () => { view = 'asset:' + a.key; sel = null; render(); } }));
