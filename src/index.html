@@ -1537,7 +1537,7 @@ async function cvThumbs(tok) {
       } catch (e) { t.media = { kind: 'none' }; }
       t.mstate = 'd';
       if (tok !== CV.tok || view !== 'canvas') continue;
-      const el = document.querySelector('.cvt[data-cvt="' + CV.tiles.indexOf(t) + '"] .m'); if (el) { el.className = 'm'; el.innerHTML = cvMedia(t); }
+      const el = document.querySelector('.cvt[data-cvt="' + CV.tiles.indexOf(t) + '"] .m'); if (el) { el.className = 'm'; el.innerHTML = cvMedia(t); if (CV.play) cvPlayAll(); }
     }
   };
   await Promise.all([work(), work(), work(), work()]);
@@ -1553,15 +1553,20 @@ function cvTile(t, i) {
   const inner = t.mstate === 'd' ? cvMedia(t) : '';
   return '<div class="cvt" data-cvt="' + i + '" title="' + esc(t.name) + '"><div class="m' + (t.mstate === 'd' ? '' : ' ld') + '">' + inner + '</div><div class="cap"><b>' + esc(t.name) + '</b><span><i style="background:' + col + '"></i>v' + t.ver + (t.done ? ' ✓' : '') + (who ? ' · ' + esc(who) : '') + (t.status ? ' · ' + esc(t.status) : '') + '</span></div></div>';
 }
-const cvCN = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const cvCN = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
 const CV_G = 20, CV_FH = 240, tkey = t => String(t.name).trim().toLowerCase();
 const cvPosAll = () => { try { return JSON.parse(localStorage.getItem('cvPos') || '{}') || {}; } catch (e) { return {}; } };
 const cvPos = () => cvPosAll()[CV.sid] || {};
 const cvSavePos = p => { const a = cvPosAll(); a[CV.sid] = p; try { localStorage.setItem('cvPos', JSON.stringify(a)); } catch (e) {} };
-function cvNames() {
-  const lab = new Map(); CV.tiles.forEach(t => { const k = cvCN(t.campaign); if (!k) return; const m = lab.get(k) || new Map(); m.set(t.campaign, (m.get(t.campaign) || 0) + 1); lab.set(k, m); });
-  return t => { const k = cvCN(t.campaign); if (!k) return 'No campaign'; return [...lab.get(k).entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]; };
+function cvPlayAll() {
+  document.querySelectorAll('.cvt video').forEach(v => { v.muted = true; v.loop = true; if (CV.play) { if (v.preload !== 'auto') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); });
+  const b = document.querySelector('[data-cv="play"]'); if (b) b.textContent = CV.play ? 'Pause all' : 'Play all';
 }
+function cvCanon(f) {
+  const lab = new Map(); CV.tiles.forEach(t => { const v = f(t), k = cvCN(v); if (!k) return; const m = lab.get(k) || new Map(); m.set(v, (m.get(v) || 0) + 1); lab.set(k, m); });
+  return (t, none) => { const v = f(t), k = cvCN(v); if (!k) return none; return [...lab.get(k).entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length || a[0].localeCompare(b[0]))[0][0]; };
+}
+function cvNames() { const c = cvCanon(t => t.campaign); return t => c(t, 'No campaign'); }
 const cvLast = s => /^(No |Unassigned)/.test(s);
 function renderCanvas() {
   $('col').classList.remove('wide'); $('list').className = '';
@@ -1577,26 +1582,27 @@ function renderCanvas() {
     (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="10" max="200" step="5" value="' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '" data-cv="zoom" aria-label="Zoom"><span class="cvzl">' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '%</span></label><button class="btn" type="button" data-cv="fit" title="Fit everything (0)">Fit</button><button class="btn" type="button" data-cv="reset">Reset layout</button>'
       : '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign, then channel'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label><label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>') +
     statusBtn +
-    '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="reload">Reload</button></div>';
+    '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="play">' + (CV.play ? 'Pause all' : 'Play all') + '</button><button class="btn" type="button" data-cv="reload">Reload</button></div>';
   if (CV.state === 'loading' || CV.state === 'idle') { $('list').innerHTML = bar + '<div class="cv" style="--cvh:' + CV.h + 'px"><div class="row" style="margin-top:20px">' + '<div class="cvt"><div class="m ld"></div></div>'.repeat(8) + '</div></div>'; return; }
   if (CV.state === 'none') { $('list').innerHTML = bar + '<div class="empty"><b>No asset sheets found</b>Couldn’t find a monthly Asset Tracker to read proofs from.</div>'; return; }
   if (CV.state === 'err') { $('list').innerHTML = bar + '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
   const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done) && !(CV.fs.size && !CV.fs.has(x.t.status || 'No status')));
   if (!list.length) { $('list').innerHTML = bar + '<div class="empty"><b>' + (CV.fs.size || CV.hideDone ? 'No proofs match' : 'No proofs yet') + '</b>' + (CV.fs.size || CV.hideDone ? 'Try a different status filter.' : 'Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.') + '</div>'; return; }
   const cName = cvNames(), note = CV.note ? '<div class="notice" style="margin:8px 0"><span>' + esc(CV.note) + '</span></div>' : '';
-  const cmp = (a, b) => cName(a.t).localeCompare(cName(b.t)) || (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
+  const chS = cvCanon(t => t.channel), cmp = (a, b) => cName(a.t).localeCompare(cName(b.t)) || chS(a.t, '').localeCompare(chS(b.t, '')) || a.t.name.localeCompare(b.t.name);
   if (free) {
     $('list').innerHTML = bar + (note ? '<div style="padding:0 20px">' + note + '</div>' : '') + '<div class="cvf" id="cvf"><div class="cvw pend" id="cvw" style="--cvh:' + CV_FH + 'px">' + list.slice().sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></div>';
-    cvFit(); cvPlace(); return;
+    cvFit(); cvPlace(); if (CV.play) cvPlayAll(); return;
   }
   const group = (arr, f) => { const g = new Map(); arr.forEach(x => { const k = f(x.t); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g.keys()].sort((a, b) => cvLast(a) - cvLast(b) || a.localeCompare(b)).map(k => [k, g.get(k)]); };
   const tiles = arr => '<div class="row">' + arr.sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div>';
-  const chanName = t => t.channel || 'No channel';
+  const chN = cvCanon(t => t.channel), chanName = t => chN(t, 'No channel');
   let body;
   if (CV.group === 'campaign') body = group(list, cName).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + group(arr, chanName).map(([c, a2]) => '<div class="sub"><h5>' + esc(c) + ' <span class="c">' + a2.length + '</span></h5>' + tiles(a2) + '</div>').join('') + '</section>').join('');
   else if (CV.group === 'none') body = '<section>' + tiles(list.slice()) + '</section>';
-  else { const f = CV.group === 'channel' ? chanName : CV.group === 'person' ? (t => t.who.length ? t.who.join(', ') : 'Unassigned') : (t => t.status || 'No status'); body = group(list, f).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + tiles(arr) + '</section>').join(''); }
+  else { const f = CV.group === 'channel' ? chanName : CV.group === 'person' ? (t => t.who.length ? t.who.join(', ') : 'Unassigned') : ((s => t => s(t, 'No status'))(cvCanon(t => t.status))); body = group(list, f).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + tiles(arr) + '</section>').join(''); }
   $('list').innerHTML = bar + '<div class="cv" id="cv" style="--cvh:' + CV.h + 'px">' + note + body + '</div>';
+  if (CV.play) cvPlayAll();
 }
 // freeform: place tiles that have no saved spot (grouped campaign > channel), once their previews have loaded so widths are real
 function cvPlace() {
@@ -1689,6 +1695,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('.cvt[data-cvt]');
   if (t && view === 'canvas' && CV.dragged) return;
   if (t && view === 'canvas') { const x = CV.tiles[+t.dataset.cvt]; if (x) openProofViewer({ sid: CV.sid, proof: x.p, name: x.name, sheet: CV.sheetName || '', url: x.p.proof_request_url }); return; }
+  if (view === 'canvas' && e.target.closest('[data-cv="play"]')) { CV.play = !CV.play; cvPlayAll(); return; }
   if (view === 'canvas' && e.target.closest('[data-cv="fit"]')) { cvView(); return; }
   if (e.target.closest('[data-cv="reload"]')) loadCanvas(true);
 });
