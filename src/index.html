@@ -2885,22 +2885,10 @@ function renderPV() {
   const info = my.info || {}, multi = my.versions.length > 1;
   const tabs = multi ? '<div class="ibtabs" style="margin:0">' + my.versions.map(x => `<button type="button" data-pv2="ver" data-id="${esc(x.id)}" aria-pressed="${String(x.id) === String(cur)}">${x.version ? 'v' + esc(x.version) : 'Version'}</button>`).join('') + '</div>' : '';
   let h = `<div class="pvh"><h2>${esc(my.name)}${v && v.version ? '<span class="ver">v' + esc(v.version) + '</span>' : ''}${info.isCompleted ? '<span class="pill done">Completed</span>' : ''}</h2>${tabs}
-    <button class="btn" type="button" data-pv2="invite">Invite reviewers</button><button class="btn" type="button" data-pv2="newver"${my.busy ? ' disabled' : ''}>${my.busy ? 'Working…' : 'New version…'}</button>
+    <button class="btn" type="button" data-pv2="invite">Invite reviewers</button>${multi ? `<button class="btn" type="button" data-pv2="cmp" aria-pressed="${my.cmp}">Compare versions</button>` : ''}
     ${my.url ? `<a class="btn" href="${esc(my.url)}" target="_blank" rel="noopener">Open in Smartsheet</a>` : ''}
     <button class="icon" type="button" data-pv2="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sub">${esc(my.sheet || '')}</div></div>`;
-  if (my.state === 'ok') h += `<div class="pvt">
-      <button class="chip" type="button" data-pv2="complete">${info.isCompleted ? 'Reopen proof' : 'Mark complete'}</button>
-      <button class="chip" type="button" data-pv2="addfile">Add file…</button>
-      <button class="chip" type="button" data-pv2="dl">Download</button>
-      ${info.proofRequestUrl ? '<button class="chip" type="button" data-pv2="copylink">Copy review link</button>' : ''}
-      ${multi ? `<button class="chip" type="button" data-pv2="cmp" aria-pressed="${my.cmp}">Compare versions</button>` : ''}
-      <span class="sp"></span>
-      <details><summary>More</summary><div class="menu">
-        <button type="button" data-pv2="clearreq">Clear all review requests</button>
-        <button type="button" data-pv2="diag">Copy technical details</button>
-        ${multi ? '<button type="button" class="danger" data-pv2="delver">Delete latest version</button>' : ''}
-        <button type="button" class="danger" data-pv2="delproof">Delete this proof</button></div></details></div>`;
   const vk = [];
   if (my.state === 'loading') h += '<div class="pvb"><div class="media"><div class="skel" style="width:80%;height:300px"></div></div><div class="side2"><div class="skel"></div><div class="skel"></div></div></div>';
   else if (my.state === 'err') h += `<div class="pvb" style="display:block;padding:24px"><p class="muted">Couldn’t load this proof: ${esc(my.err)}</p></div>`;
