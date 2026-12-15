@@ -2,6 +2,7 @@
 
 .pv .rvs .rv{flex:none;min-width:0;max-width:100%;height:auto;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:20px;padding:0 10px}
 /* canvas */
+.pv .cm .rlink{margin:0 0 6px 31px;padding:2px 0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}.pv .cm .rlink:hover{color:var(--ink);text-decoration:underline}
 .cv{--cvh:260px;padding:6px 20px 40px}
 .cv h4{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--ink)}.cv h4 .c{color:var(--ink3);font-weight:500}
 .cv .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
@@ -1537,6 +1538,7 @@ document.addEventListener('input', e => {
   if (!(e.target && e.target.dataset && e.target.dataset.cv === 'size')) return;
   CV.h = +e.target.value; localStorage.setItem('cvH', CV.h); const c = $('cv'); if (c) c.style.setProperty('--cvh', CV.h + 'px');
 });
+document.addEventListener('focusout', e => { const t = e.target; if (!pv || !t || t.tagName !== 'TEXTAREA' || !t.closest || !t.closest('.pv .thr') || t.value.trim() || !pv.ro || !pv.ro[t.dataset.did]) return; if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.box')) return; delete pv.ro[t.dataset.did]; renderPV(); });
 document.addEventListener('mouseover', e => { const v = e.target.closest && e.target.closest('.cvt video'); if (v) { v.play().catch(() => {}); } });
 document.addEventListener('mouseout', e => { const v = e.target.closest && e.target.closest('.cvt video'); if (v && !(e.relatedTarget && v.parentNode.contains(e.relatedTarget))) { v.pause(); } });
 const projProg = new Map();
@@ -2928,7 +2930,7 @@ function renderPV() {
     if (th.error) c += `<p class="msg">${esc(th.error)}</p>`;
     th.list.forEach(d => {
       c += '<div class="thr">' + d.comments.map(x => `<div class="c"><div class="av" style="background:${colorFor(x.name)}">${esc(x.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div class="cb"><div class="who">${esc(x.name)}<span>${esc(relTime(x.at))}</span></div><div class="tx">${fmtText(x.text)}</div>${(x.atts || []).length ? '<div class="catts">' + x.atts.map(a => a.url ? (/^image\//i.test(a.mime) || /\.(png|jpe?g|gif|webp)$/i.test(a.name) ? `<a href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.name)}"><img class="catt" alt="${esc(a.name)}" src="${esc(a.url)}"></a>` : `<a class="chip" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)} ↗</a>`) : `<span class="chip">${esc(a.name)}</span>`).join('') + '</div>' : ''}</div></div>`).join('');
-      c += `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${esc(d.id)}" placeholder="Reply…" aria-label="Reply">${esc(my.drafts['d' + d.id] || '')}</textarea><button class="btn" type="button" data-pv2="reply" data-did="${esc(d.id)}">Reply</button></div></div>`;
+      c += (my.ro && my.ro[d.id]) || my.drafts['d' + d.id] ? `<div class="box" style="margin-top:6px"><textarea rows="1" data-did="${esc(d.id)}" placeholder="Reply…" aria-label="Reply">${esc(my.drafts['d' + d.id] || '')}</textarea><button class="btn" type="button" data-pv2="reply" data-did="${esc(d.id)}">Reply</button></div></div>` : `<button class="rlink" type="button" data-pv2="ropen" data-did="${esc(d.id)}">Reply</button></div>`;
     });
     if (!th.list.length && !th.error) c += '<p class="empty">No comments on this version yet.</p>';
     c += `<div class="newbox"><div class="box"><textarea rows="2" data-did="" placeholder="Add a comment…" aria-label="New comment">${esc(my.drafts['d'] || '')}</textarea><button class="btn pri" type="button" data-pv2="reply" data-did="">Comment</button></div></div></section>`;
@@ -3102,13 +3104,14 @@ $('pvs').addEventListener('click', async e => {
       openProofViewer(my.ref);
     } catch (err) { my.busy = false; toast('Couldn’t upload the new version: ' + apiMsg(err), null, null, 12000); if (pv === my) renderPV(); }
   }
+  else if (k === 'ropen') { my.ro = my.ro || {}; my.ro[a.dataset.did] = 1; renderPV(); const t = $('pv').querySelector('textarea[data-did="' + a.dataset.did + '"]'); if (t) t.focus(); }
   else if (k === 'reply') {
     const did = a.dataset.did, ta = $('pv').querySelector('textarea[data-did="' + did + '"]'), text = ta ? ta.value.trim() : '';
     if (!text) { if (ta) ta.focus(); return; }
     a.disabled = true; a.textContent = 'Posting…';
     try {
       if (did) await mcpNS.proofReply(my.sid, my.cur, did, text, my.original); else await mcpNS.proofNewDiscussion(my.sid, my.cur, text, my.original);
-      delete my.drafts['d' + did]; if (ta) ta.value = ''; toast('Comment posted');
+      delete my.drafts['d' + did]; if (my.ro) delete my.ro[did]; if (ta) ta.value = ''; toast('Comment posted');
       await loadPVVersion(my, my.cur, true); scheduleProofThreads(true);
     } catch (err) { toast('Couldn’t post the comment: ' + apiMsg(err) + ' Your text is still in the box.', null, null, 9000); }
     if (pv === my) renderPV();
