@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob: docketmedia:; frame-src docketmedia:; connect-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 
+.pv .rvs .rv{flex:none;min-width:0;max-width:100%;height:auto;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:20px;padding:0 10px}
 /* canvas */
 .cv{--cvh:260px;padding:6px 20px 40px}
 .cv h4{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--ink)}.cv h4 .c{color:var(--ink3);font-weight:500}
@@ -140,7 +141,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .pv .media img,.pv .media video{max-width:100%;max-height:64vh;border-radius:8px;background:#000;object-fit:contain}
 .pv .media .nofile{margin:auto;text-align:center;color:var(--ink3);font-size:13.5px;max-width:320px}
 .pv .files{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.pv .side2{border-left:1px solid var(--line);padding:16px 18px;overflow-y:auto;min-height:0}
+.pv .side2{border-left:1px solid var(--line);padding:0;overflow:hidden;min-height:0;display:flex;flex-direction:column}.pv .s2s{flex:1;min-height:0;overflow-y:auto;padding:16px 18px}.pv .s2f{flex:none;display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg)}.pv .s2f .btn{flex:1;height:42px;font-size:14px;font-weight:600;justify-content:center}.pv .s2f .btn:not(.pri){border-color:#d9534f;color:#d9534f}
 .pv .inv{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:var(--bg)}
 .pv .inv label{display:block;font-size:12.5px;color:var(--ink3);margin:8px 0 3px}
 .pv .inv input[type=text],.pv .inv textarea{width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
@@ -179,7 +180,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 
 .pv .chip[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--ink3)}
 .cpf{display:flex;gap:10px;align-items:center;margin:8px 0 12px;font-size:13.5px;color:var(--ink2)}
-@media (max-width:900px){.pv .pvb{grid-template-columns:1fr;overflow:auto}.pv .side2{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:900px){.pv .pvb{grid-template-columns:1fr;overflow:auto}.pv .side2{border-left:0;border-top:1px solid var(--line);overflow:visible}.pv .s2s{overflow:visible}.pv .s2f{position:sticky;bottom:0}}
 .dlg ol{margin:8px 0 12px;padding-left:20px;color:var(--ink2);font-size:13.5px;line-height:1.7}
 .col.wide{max-width:1080px}
 .hello{margin:0 0 20px}
@@ -728,6 +729,19 @@ body{font-size:13px;letter-spacing:-.003em}
 .g-nodate{position:sticky;left:var(--lw);width:max-content;padding-left:12px;color:var(--ink3);font-size:12px;font-style:italic}
 .g-row.ga:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .g-lab .i,.g-lab .st{flex:none}
+/* slimmer proof comments */
+.pv .side2 .cm{border:0;background:none;padding:0;margin:0;box-shadow:none;min-height:0}.pv .cm .empty{margin:6px 0 12px;text-align:left}
+.pv .cm .thr{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 2px;margin:0 0 6px;background:none}
+.pv .cm .thr:last-of-type{border-bottom:0}
+.pv .cm .c{padding:7px 0 3px;gap:9px}
+.pv .cm .c+.c{border-top:0}
+.pv .cm .c .tx,.pv .cm .c .cb>div:not(.who){background:none;border:0;border-radius:0;padding:0;margin-top:1px;font-size:13px;line-height:1.45}
+.pv .cm .av{width:22px;height:22px;font-size:9.5px}
+.pv .cm .box{gap:6px;align-items:center}
+.pv .cm .thr .box{margin:2px 0 8px 31px}
+.pv .cm .box textarea{min-height:30px;height:30px;padding:5px 9px;font-size:13px;line-height:18px;resize:none}
+.pv .cm .box .btn{height:30px;padding:0 12px;font-size:12.5px;background:transparent;border-color:var(--line2);color:var(--ink2)}
+.pv .cm .newbox{margin-top:10px}.pv .cm .newbox .box{align-items:flex-end}.pv .cm .newbox textarea{height:auto;min-height:56px}.pv .cm .newbox .btn{height:30px}
 </style>
 
 <div class="app">
@@ -2875,7 +2889,6 @@ function renderPV() {
     <div class="sub">${esc(my.sheet || '')}</div></div>`;
   if (my.state === 'ok') h += `<div class="pvt">
       <button class="chip" type="button" data-pv2="complete">${info.isCompleted ? 'Reopen proof' : 'Mark complete'}</button>
-      ${info.isCompleted ? '' : '<button class="chip" type="button" data-pv2="decide" data-dec="approve" title="Smartsheet only accepts decisions on its own review page">Approve…</button><button class="chip" type="button" data-pv2="decide" data-dec="changes" title="Smartsheet only accepts decisions on its own review page">Request changes…</button>'}
       <button class="chip" type="button" data-pv2="addfile">Add file…</button>
       <button class="chip" type="button" data-pv2="dl">Download</button>
       ${info.proofRequestUrl ? '<button class="chip" type="button" data-pv2="copylink">Copy review link</button>' : ''}
@@ -2919,7 +2932,7 @@ function renderPV() {
     });
     if (!th.list.length && !th.error) c += '<p class="empty">No comments on this version yet.</p>';
     c += `<div class="newbox"><div class="box"><textarea rows="2" data-did="" placeholder="Add a comment…" aria-label="New comment">${esc(my.drafts['d'] || '')}</textarea><button class="btn pri" type="button" data-pv2="reply" data-did="">Comment</button></div></div></section>`;
-    h += `<div class="pvb"><div class="media">${media}</div><div class="side2">${c}</div></div>`;
+    h += `<div class="pvb"><div class="media">${media}</div><div class="side2"><div class="s2s">${c}</div>${info.isCompleted ? '' : '<div class="s2f"><button class="btn" type="button" data-pv2="decide" data-dec="changes">Request changes</button><button class="btn pri" type="button" data-pv2="decide" data-dec="approve">Approve</button></div>'}</div></div>`;
   }
   const olds = {};
   $('pv').querySelectorAll('video[data-mk],iframe[data-mk]').forEach(el => { olds[el.dataset.mk + '|' + el.getAttribute('src')] = { el, playing: el.tagName === 'VIDEO' && !el.paused }; });
