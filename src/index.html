@@ -21,8 +21,8 @@
 .cvbar{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--line)}.cvbar>*{white-space:nowrap;flex:none}.cvbar .fsel{max-width:100%}.cvbar input[type=range]{width:110px}.cvbar label.k{font-size:12px;color:var(--ink3);display:flex;gap:5px;align-items:center}
 
 .cv .sub{margin:0 0 6px}.cv h5{margin:14px 0 8px;font-size:11.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}.cv h5 .c{font-weight:500}
-.cvf{height:calc(100vh - 100px);overflow:auto;position:relative;cursor:grab;background:var(--bg)}.cvf:active{cursor:grabbing}
-.cvw{position:absolute;left:0;top:0;transform-origin:0 0;background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:20px 20px}
+.cvf{height:calc(100vh - 100px);overflow:hidden;position:relative;cursor:grab;background:var(--bg);overscroll-behavior:none;touch-action:none;background-image:none}.cvf.dots{background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px)}.cvf.panning,.cvf.panning .cvt{cursor:grabbing}
+.cvw{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
 .cvw .cvt{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none}.cvw .cvt.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
 .cvw.pend::after{content:'Laying out your proofs…';position:absolute;left:40px;top:40px;color:var(--ink3);font-size:13px}
 .cvbar .seg .tx{padding:4px 10px;font:inherit;font-size:12.5px}.cvbar .seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
@@ -1444,7 +1444,7 @@ function renderCanvas() {
   const statusBtn = CV.state === 'ok' && sk.length ? '<span class="cvfw"><button class="btn" type="button" data-cv="fmenu" aria-expanded="' + CV.fopen + '">Status' + (CV.fs.size ? ': ' + CV.fs.size + ' selected' : '') + ' ▾</button>' + (CV.fopen ? '<div class="cvm">' + sk.map(k => '<label><input type="checkbox" data-cv="fs" value="' + esc(k) + '"' + (CV.fs.has(k) ? ' checked' : '') + '><i style="background:' + (CV_STAGE[stageOf(normStatus(k))] || 'var(--line)') + '"></i><span>' + esc(k) + '</span><em>' + sc.get(k) + '</em></label>').join('') + (CV.fs.size ? '<button type="button" class="cvclr" data-cv="fclear">Show all</button>' : '') + '</div>' : '') + '</span>' : '';
   $('topx').innerHTML = ''; const bar = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
     '<div class="seg" role="group" aria-label="Layout"><button type="button" class="tx" data-cv="mode" data-m="auto" aria-pressed="' + !free + '">Auto</button><button type="button" class="tx" data-cv="mode" data-m="free" aria-pressed="' + free + '">Freeform</button></div>' +
-    (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="25" max="150" step="5" value="' + Math.round(CV.z * 100) + '" data-cv="zoom" aria-label="Zoom"></label><button class="btn" type="button" data-cv="reset">Reset layout</button>'
+    (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="10" max="200" step="5" value="' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '" data-cv="zoom" aria-label="Zoom"><span class="cvzl">' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '%</span></label><button class="btn" type="button" data-cv="fit" title="Fit everything (0)">Fit</button><button class="btn" type="button" data-cv="reset">Reset layout</button>'
       : '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign, then channel'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label><label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>') +
     statusBtn +
     '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="reload">Reload</button></div>';
@@ -1456,7 +1456,7 @@ function renderCanvas() {
   const cName = cvNames(), note = CV.note ? '<div class="notice" style="margin:8px 0"><span>' + esc(CV.note) + '</span></div>' : '';
   const cmp = (a, b) => cName(a.t).localeCompare(cName(b.t)) || (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
   if (free) {
-    $('list').innerHTML = bar + (note ? '<div style="padding:0 20px">' + note + '</div>' : '') + '<div class="cvf" id="cvf"><div class="cvs" id="cvs"><div class="cvw pend" id="cvw" style="--cvh:' + CV_FH + 'px">' + list.slice().sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></div></div>';
+    $('list').innerHTML = bar + (note ? '<div style="padding:0 20px">' + note + '</div>' : '') + '<div class="cvf" id="cvf"><div class="cvw pend" id="cvw" style="--cvh:' + CV_FH + 'px">' + list.slice().sort(cmp).map(x => cvTile(x.t, x.i)).join('') + '</div></div>';
     cvFit(); cvPlace(); return;
   }
   const group = (arr, f) => { const g = new Map(); arr.forEach(x => { const k = f(x.t); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g.keys()].sort((a, b) => cvLast(a) - cvLast(b) || a.localeCompare(b)).map(k => [k, g.get(k)]); };
@@ -1474,7 +1474,7 @@ function cvPlace() {
   const els = [...w.querySelectorAll('.cvt[data-cvt]')], pos = cvPos(), tl = e => CV.tiles[+e.dataset.cvt];
   els.forEach(e => { const p = pos[tkey(tl(e))]; if (p) { e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; } });
   const fresh = els.filter(e => !pos[tkey(tl(e))]);
-  if (fresh.length && !CV.tiles.every(t => t.mstate === 'd')) { fresh.forEach(e => { e.style.visibility = 'hidden'; }); w.classList.add('pend'); cvSize(); return; }
+  if (fresh.length && !CV.tiles.every(t => t.mstate === 'd')) { fresh.forEach(e => { e.style.visibility = 'hidden'; }); w.classList.add('pend'); return; }
   w.classList.remove('pend');
   if (fresh.length) {
     const cName = cvNames(); let y = CV_G * 2;
@@ -1493,49 +1493,73 @@ function cvPlace() {
 }
 function cvFit() { const f = $('cvf'); if (f) f.style.height = Math.max(240, innerHeight - f.getBoundingClientRect().top) + 'px'; }
 window.addEventListener('resize', () => { if (view === 'canvas') cvFit(); });
-function cvSize() {
-  const w = $('cvw'), s = $('cvs'); if (!w || !s) return;
-  let mx = 800, my = 500; w.querySelectorAll('.cvt[data-cvt]').forEach(e => { mx = Math.max(mx, e.offsetLeft + e.offsetWidth); my = Math.max(my, e.offsetTop + e.offsetHeight); });
-  mx += 500; my += 400; w.style.width = mx + 'px'; w.style.height = my + 'px'; w.style.transform = 'scale(' + CV.z + ')';
-  s.style.width = mx * CV.z + 'px'; s.style.height = my * CV.z + 'px';
+const cvCamAll = () => { try { return JSON.parse(localStorage.getItem('cvCam') || '{}') || {}; } catch (e) { return {}; } };
+let cvCamT = 0;
+function cvApply(save) {
+  const f = $('cvf'), w = $('cvw'); if (!f || !w || !CV.cam) return;
+  const c = CV.cam; w.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + c.z + ')';
+  const g = CV_G * c.z; f.style.backgroundSize = g + 'px ' + g + 'px'; f.style.backgroundPosition = c.x + 'px ' + c.y + 'px'; f.classList.toggle('dots', g >= 6);
+  const r = document.querySelector('[data-cv="zoom"]'); if (r) r.value = Math.round(c.z * 100); const l = document.querySelector('.cvzl'); if (l) l.textContent = Math.round(c.z * 100) + '%';
+  if (save) { clearTimeout(cvCamT); cvCamT = setTimeout(() => { const a = cvCamAll(); a[CV.sid] = c; try { localStorage.setItem('cvCam', JSON.stringify(a)); } catch (e) {} }, 250); }
 }
-let cvDrag = null;
+function cvView() {
+  const f = $('cvf'), w = $('cvw'); if (!f || !w) return;
+  const els = [...w.querySelectorAll('.cvt[data-cvt]')].filter(e => e.style.visibility !== 'hidden'); if (!els.length) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; els.forEach(e => { x0 = Math.min(x0, e.offsetLeft); y0 = Math.min(y0, e.offsetTop); x1 = Math.max(x1, e.offsetLeft + e.offsetWidth); y1 = Math.max(y1, e.offsetTop + e.offsetHeight); });
+  const pad = 48, W = f.clientWidth - pad * 2, H = f.clientHeight - pad * 2, z = Math.max(0.1, Math.min(1, W / (x1 - x0), H / (y1 - y0)));
+  CV.cam = { z, x: pad + (W - (x1 - x0) * z) / 2 - x0 * z, y: pad + (H - (y1 - y0) * z) / 2 - y0 * z }; cvApply(true);
+}
+function cvZoomAt(nz, px, py) {
+  const c = CV.cam; if (!c) return; nz = Math.min(2, Math.max(0.1, nz)); const k = nz / c.z;
+  c.x = px - (px - c.x) * k; c.y = py - (py - c.y) * k; c.z = nz; cvApply(true);
+}
+function cvSize() {
+  const w = $('cvw'); if (!w || w.classList.contains('pend')) return;
+  if (!CV.cam) { const s = cvCamAll()[CV.sid]; if (s && isFinite(s.z)) { CV.cam = s; cvApply(false); } else cvView(); } else cvApply(false);
+}
+let cvDrag = null, cvSpace = false;
+document.addEventListener('keydown', e => { if (e.code === 'Space' && view === 'canvas' && CV.mode === 'free' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target || {}).tagName || '')) { cvSpace = true; e.preventDefault(); } if (view === 'canvas' && CV.mode === 'free' && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') && !e.metaKey && !e.ctrlKey) { const f = $('cvf'); if (!f) return; const r = f.getBoundingClientRect(); if (e.key === '0') cvView(); else if (e.key === '=' || e.key === '+') cvZoomAt(CV.cam.z * 1.25, r.width / 2, r.height / 2); else if (e.key === '-') cvZoomAt(CV.cam.z / 1.25, r.width / 2, r.height / 2); } });
+document.addEventListener('keyup', e => { if (e.code === 'Space') cvSpace = false; });
 document.addEventListener('pointerdown', e => {
-  if (view !== 'canvas' || CV.mode !== 'free' || e.button !== 0) return;
+  if (view !== 'canvas' || CV.mode !== 'free' || (e.button !== 0 && e.button !== 1) || !CV.cam) return;
   const f = $('cvf'); if (!f || !f.contains(e.target)) return;
   const t = e.target.closest('.cvt[data-cvt]');
-  if (t) cvDrag = { el: t, sx: e.clientX, sy: e.clientY, ox: t.offsetLeft, oy: t.offsetTop, moved: false };
-  else cvDrag = { pan: true, sx: e.clientX, sy: e.clientY, l: f.scrollLeft, t: f.scrollTop, moved: false };
-  try { (t || f).setPointerCapture(e.pointerId); } catch (x) {}
+  if (t && e.button === 0 && !cvSpace) cvDrag = { el: t, sx: e.clientX, sy: e.clientY, ox: t.offsetLeft, oy: t.offsetTop, moved: false };
+  else cvDrag = { pan: true, sx: e.clientX, sy: e.clientY, cx: CV.cam.x, cy: CV.cam.y, moved: false };
+  if (cvDrag.pan) f.classList.add('panning');
+  try { (t && !cvDrag.pan ? t : f).setPointerCapture(e.pointerId); } catch (x) {}
   e.preventDefault();
 });
 document.addEventListener('pointermove', e => {
   const d = cvDrag; if (!d) return;
   const dx = e.clientX - d.sx, dy = e.clientY - d.sy; if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return; d.moved = true;
-  if (d.pan) { const f = $('cvf'); f.scrollLeft = d.l - dx; f.scrollTop = d.t - dy; return; }
+  if (d.pan) { CV.cam.x = d.cx + dx; CV.cam.y = d.cy + dy; cvApply(true); return; }
   d.el.classList.add('drag');
-  let x = Math.max(0, d.ox + dx / CV.z), y = Math.max(0, d.oy + dy / CV.z);
+  let x = d.ox + dx / CV.cam.z, y = d.oy + dy / CV.cam.z;
   if (CV.snap) { x = Math.round(x / CV_G) * CV_G; y = Math.round(y / CV_G) * CV_G; }
   d.el.style.left = x + 'px'; d.el.style.top = y + 'px';
 });
 document.addEventListener('pointerup', e => {
-  const d = cvDrag; if (!d) return; cvDrag = null;
+  const d = cvDrag; if (!d) return; cvDrag = null; const f = $('cvf'); if (f) f.classList.remove('panning');
   if (d.moved) { CV.dragged = true; setTimeout(() => { CV.dragged = false; }, 60); }
   if (d.pan || !d.moved) return;
-  d.el.classList.remove('drag'); const p = cvPos(), t = CV.tiles[+d.el.dataset.cvt]; if (t) { p[tkey(t)] = [d.el.offsetLeft, d.el.offsetTop]; cvSavePos(p); } cvSize();
+  d.el.classList.remove('drag'); const p = cvPos(), t = CV.tiles[+d.el.dataset.cvt]; if (t) { p[tkey(t)] = [d.el.offsetLeft, d.el.offsetTop]; cvSavePos(p); }
 });
+document.addEventListener('dblclick', e => { if (view === 'canvas' && CV.mode === 'free' && e.target.id === 'cvf' || (e.target.id === 'cvw')) cvView(); });
 document.addEventListener('wheel', e => {
-  if (view !== 'canvas' || CV.mode !== 'free' || !e.ctrlKey || !$('cvf')) return;
-  e.preventDefault(); CV.z = Math.min(1.5, Math.max(0.25, CV.z * (e.deltaY < 0 ? 1.08 : 0.92))); localStorage.setItem('cvZ', CV.z); cvSize();
-  const r = document.querySelector('[data-cv="zoom"]'); if (r) r.value = Math.round(CV.z * 100);
+  if (view !== 'canvas' || CV.mode !== 'free' || !CV.cam) return; const f = $('cvf'); if (!f || !f.contains(e.target)) return;
+  e.preventDefault(); const r = f.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) cvZoomAt(CV.cam.z * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+  else { CV.cam.x -= e.deltaX; CV.cam.y -= e.deltaY; cvApply(true); }
 }, { passive: false });
 document.addEventListener('click', e => {
   if (view === 'canvas' && CV.fopen && !e.target.closest('.cvfw')) { CV.fopen = false; renderCanvas(); }
   if (view === 'canvas') { if (e.target.closest('[data-cv="fmenu"]')) { CV.fopen = !CV.fopen; renderCanvas(); return; } if (e.target.closest('[data-cv="fclear"]')) { CV.fs.clear(); localStorage.setItem('cvFs', '[]'); renderCanvas(); return; } }
-  if (view === 'canvas') { const mb = e.target.closest('[data-cv="mode"]'); if (mb) { CV.mode = mb.dataset.m; localStorage.setItem('cvMode', CV.mode); renderCanvas(); return; } if (e.target.closest('[data-cv="reset"]')) { const a = cvPosAll(); delete a[CV.sid]; try { localStorage.setItem('cvPos', JSON.stringify(a)); } catch (x) {} renderCanvas(); return; } }
+  if (view === 'canvas') { const mb = e.target.closest('[data-cv="mode"]'); if (mb) { CV.mode = mb.dataset.m; localStorage.setItem('cvMode', CV.mode); renderCanvas(); return; } if (e.target.closest('[data-cv="reset"]')) { const a = cvPosAll(); delete a[CV.sid]; try { localStorage.setItem('cvPos', JSON.stringify(a)); } catch (x) {} const cm = cvCamAll(); delete cm[CV.sid]; try { localStorage.setItem('cvCam', JSON.stringify(cm)); } catch (x) {} CV.cam = null; renderCanvas(); return; } }
   const t = e.target.closest('.cvt[data-cvt]');
   if (t && view === 'canvas' && CV.dragged) return;
   if (t && view === 'canvas') { const x = CV.tiles[+t.dataset.cvt]; if (x) openProofViewer({ sid: CV.sid, proof: x.p, name: x.name, sheet: CV.sheetName || '', url: x.p.proof_request_url }); return; }
+  if (view === 'canvas' && e.target.closest('[data-cv="fit"]')) { cvView(); return; }
   if (e.target.closest('[data-cv="reload"]')) loadCanvas(true);
 });
 document.addEventListener('change', e => {
@@ -1547,7 +1571,7 @@ document.addEventListener('change', e => {
   else if (c === 'done') { CV.hideDone = e.target.checked; localStorage.setItem('cvDone', CV.hideDone ? '1' : '0'); renderCanvas(); }
 });
 document.addEventListener('input', e => {
-  if (e.target && e.target.dataset && e.target.dataset.cv === 'zoom') { CV.z = +e.target.value / 100; localStorage.setItem('cvZ', CV.z); cvSize(); return; }
+  if (e.target && e.target.dataset && e.target.dataset.cv === 'zoom') { const f = $('cvf'); if (f && CV.cam) { const r = f.getBoundingClientRect(); cvZoomAt(+e.target.value / 100, r.width / 2, r.height / 2); } return; }
   if (!(e.target && e.target.dataset && e.target.dataset.cv === 'size')) return;
   CV.h = +e.target.value; localStorage.setItem('cvH', CV.h); const c = $('cv'); if (c) c.style.setProperty('--cvh', CV.h + 'px');
 });
