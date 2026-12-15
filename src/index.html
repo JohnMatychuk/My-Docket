@@ -2,6 +2,8 @@
 
 .pv .rvs .rv{flex:none;min-width:0;max-width:100%;height:auto;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:20px;padding:0 10px}
 /* canvas */
+.cvfw{position:relative}.cvm{position:absolute;top:34px;left:0;z-index:30;min-width:230px;max-height:60vh;overflow:auto;background:var(--raise);border:1px solid var(--line2,var(--line));border-radius:8px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cvm label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap}.cvm label:hover{background:var(--hover)}.cvm label i{width:8px;height:8px;border-radius:50%;flex:none}.cvm label span{flex:1}.cvm label em{font-style:normal;color:var(--ink3);font-size:12px}.cvm .cvclr{width:100%;margin-top:4px;padding:6px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
 .pv .cm .rlink{margin:0 0 6px 31px;padding:2px 0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}.pv .cm .rlink:hover{color:var(--ink);text-decoration:underline}
 .cv{--cvh:260px;padding:6px 20px 40px}
 .cv h4{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--ink)}.cv h4 .c{color:var(--ink3);font-weight:500}
@@ -1360,7 +1362,7 @@ function renderProofs() {
 }
 
 // ---- canvas: every current proof version for a month on one board (read-only, straight from Smartsheet) ----
-const CV = { sid: null, sheets: null, state: 'idle', tiles: [], note: '', tok: 0, group: localStorage.getItem('cvGroup') || 'campaign', h: +localStorage.getItem('cvH') || 260, hideDone: localStorage.getItem('cvDone') === '1', mode: localStorage.getItem('cvMode') === 'free' ? 'free' : 'auto', z: +localStorage.getItem('cvZ') || 0.6, snap: localStorage.getItem('cvSnap') !== '0', dragged: false };
+const CV = { sid: null, sheets: null, state: 'idle', tiles: [], note: '', tok: 0, group: localStorage.getItem('cvGroup') || 'campaign', h: +localStorage.getItem('cvH') || 260, hideDone: localStorage.getItem('cvDone') === '1', mode: localStorage.getItem('cvMode') === 'free' ? 'free' : 'auto', z: +localStorage.getItem('cvZ') || 0.6, snap: localStorage.getItem('cvSnap') !== '0', dragged: false, fopen: false, fs: new Set((() => { try { return JSON.parse(localStorage.getItem('cvFs') || '[]'); } catch (e) { return []; } })()) };
 const CV_STAGE = { todo: '#9a9aa5', prod: '#e0a030', review: '#2383e2', changes: '#d9534f', done: '#2fa66a' };
 async function cvSheets() {
   if (CV.sheets) return CV.sheets;
@@ -1429,20 +1431,25 @@ function cvNames() {
 }
 const cvLast = s => /^(No |Unassigned)/.test(s);
 function renderCanvas() {
-  $('col').classList.add('wide'); $('list').className = '';
+  $('col').classList.remove('wide'); $('list').className = '';
   const sh = CV.sheets || [], label = x => x.month ? x.month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : x.name, free = CV.mode === 'free';
-  setTop('Canvas', CV.state === 'ok' ? CV.tiles.length + (CV.tiles.length === 1 ? ' proof' : ' proofs') + ' · latest versions' : '');
+  setTop('Canvas', CV.state === 'ok' ? CV.tiles.filter(t => !(CV.fs.size && !CV.fs.has(t.status || 'No status')) && !(CV.hideDone && t.done)).length + (CV.tiles.length === 1 ? ' proof' : ' proofs') + ' · latest versions' : '');
   const opt = (v, n, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(n) + '</option>';
+  const sc = new Map(); CV.tiles.forEach(t => { const k = t.status || 'No status'; sc.set(k, (sc.get(k) || 0) + 1); });
+  const stg = k => { const i = Object.keys(CV_STAGE).indexOf(stageOf(normStatus(k))); return i < 0 ? 9 : i; };
+  const sk = [...sc.keys()].sort((a, b) => stg(a) - stg(b) || a.localeCompare(b));
+  const statusBtn = CV.state === 'ok' && sk.length ? '<span class="cvfw"><button class="btn" type="button" data-cv="fmenu" aria-expanded="' + CV.fopen + '">Status' + (CV.fs.size ? ': ' + CV.fs.size + ' selected' : '') + ' ▾</button>' + (CV.fopen ? '<div class="cvm">' + sk.map(k => '<label><input type="checkbox" data-cv="fs" value="' + esc(k) + '"' + (CV.fs.has(k) ? ' checked' : '') + '><i style="background:' + (CV_STAGE[stageOf(normStatus(k))] || 'var(--line)') + '"></i><span>' + esc(k) + '</span><em>' + sc.get(k) + '</em></label>').join('') + (CV.fs.size ? '<button type="button" class="cvclr" data-cv="fclear">Show all</button>' : '') + '</div>' : '') + '</span>' : '';
   $('topx').innerHTML = ''; const bar = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
     '<div class="seg" role="group" aria-label="Layout"><button type="button" class="tx" data-cv="mode" data-m="auto" aria-pressed="' + !free + '">Auto</button><button type="button" class="tx" data-cv="mode" data-m="free" aria-pressed="' + free + '">Freeform</button></div>' +
     (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="25" max="150" step="5" value="' + Math.round(CV.z * 100) + '" data-cv="zoom" aria-label="Zoom"></label><button class="btn" type="button" data-cv="reset">Reset layout</button>'
       : '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign, then channel'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label><label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>') +
+    statusBtn +
     '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="reload">Reload</button></div>';
   if (CV.state === 'loading' || CV.state === 'idle') { $('list').innerHTML = bar + '<div class="cv" style="--cvh:' + CV.h + 'px"><div class="row" style="margin-top:20px">' + '<div class="cvt"><div class="m ld"></div></div>'.repeat(8) + '</div></div>'; return; }
   if (CV.state === 'none') { $('list').innerHTML = bar + '<div class="empty"><b>No asset sheets found</b>Couldn’t find a monthly Asset Tracker to read proofs from.</div>'; return; }
   if (CV.state === 'err') { $('list').innerHTML = bar + '<div class="empty"><b>Couldn’t load the canvas</b>' + esc(CV.note) + '</div>'; return; }
-  const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done));
-  if (!list.length) { $('list').innerHTML = bar + '<div class="empty"><b>No proofs yet</b>Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.</div>'; return; }
+  const list = CV.tiles.map((t, i) => ({ t, i })).filter(x => !(CV.hideDone && x.t.done) && !(CV.fs.size && !CV.fs.has(x.t.status || 'No status')));
+  if (!list.length) { $('list').innerHTML = bar + '<div class="empty"><b>' + (CV.fs.size || CV.hideDone ? 'No proofs match' : 'No proofs yet') + '</b>' + (CV.fs.size || CV.hideDone ? 'Try a different status filter.' : 'Nothing has been uploaded as a proof on ' + esc(CV.sheetName || 'this sheet') + '.') + '</div>'; return; }
   const cName = cvNames(), note = CV.note ? '<div class="notice" style="margin:8px 0"><span>' + esc(CV.note) + '</span></div>' : '';
   const cmp = (a, b) => cName(a.t).localeCompare(cName(b.t)) || (a.t.channel || '').localeCompare(b.t.channel || '') || a.t.name.localeCompare(b.t.name);
   if (free) {
@@ -1520,6 +1527,8 @@ document.addEventListener('wheel', e => {
   const r = document.querySelector('[data-cv="zoom"]'); if (r) r.value = Math.round(CV.z * 100);
 }, { passive: false });
 document.addEventListener('click', e => {
+  if (view === 'canvas' && CV.fopen && !e.target.closest('.cvfw')) { CV.fopen = false; renderCanvas(); }
+  if (view === 'canvas') { if (e.target.closest('[data-cv="fmenu"]')) { CV.fopen = !CV.fopen; renderCanvas(); return; } if (e.target.closest('[data-cv="fclear"]')) { CV.fs.clear(); localStorage.setItem('cvFs', '[]'); renderCanvas(); return; } }
   if (view === 'canvas') { const mb = e.target.closest('[data-cv="mode"]'); if (mb) { CV.mode = mb.dataset.m; localStorage.setItem('cvMode', CV.mode); renderCanvas(); return; } if (e.target.closest('[data-cv="reset"]')) { const a = cvPosAll(); delete a[CV.sid]; try { localStorage.setItem('cvPos', JSON.stringify(a)); } catch (x) {} renderCanvas(); return; } }
   const t = e.target.closest('.cvt[data-cvt]');
   if (t && view === 'canvas' && CV.dragged) return;
@@ -1530,6 +1539,7 @@ document.addEventListener('change', e => {
   const c = e.target && e.target.dataset && e.target.dataset.cv; if (!c || view !== 'canvas') return;
   if (c === 'month') { CV.sid = e.target.value; loadCanvas(); }
   else if (c === 'group') { CV.group = e.target.value; localStorage.setItem('cvGroup', CV.group); renderCanvas(); }
+  else if (c === 'fs') { e.target.checked ? CV.fs.add(e.target.value) : CV.fs.delete(e.target.value); localStorage.setItem('cvFs', JSON.stringify([...CV.fs])); renderCanvas(); }
   else if (c === 'snap') { CV.snap = e.target.checked; localStorage.setItem('cvSnap', CV.snap ? '1' : '0'); }
   else if (c === 'done') { CV.hideDone = e.target.checked; localStorage.setItem('cvDone', CV.hideDone ? '1' : '0'); renderCanvas(); }
 });
