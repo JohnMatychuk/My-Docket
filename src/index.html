@@ -993,6 +993,7 @@ const I16 = {
   folder: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 5a1 1 0 0 1 1-1h3l1.2 1.5h4.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>',
   list: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.1M2.5 8h.1M2.5 11.5h.1"/></svg>',
   gantt: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3.2" width="6" height="2.4" rx="1"/><rect x="5.5" y="6.8" width="8" height="2.4" rx="1"/><rect x="3.5" y="10.4" width="5" height="2.4" rx="1"/></svg>',
+  canvas: '<svg class="i" viewBox="0 0 16 16"><path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12"/></svg>',
   board: '<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3" width="3.2" height="10" rx="1"/><rect x="6.4" y="3" width="3.2" height="6.5" rx="1"/><rect x="10.3" y="3" width="3.2" height="8" rx="1"/></svg>',
   ext: '<svg class="i" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5"/></svg>',
   clock: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/></svg>',
@@ -1104,7 +1105,7 @@ function renderSide() {
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
-  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('canvas', 'Canvas', '', I16.board) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('canvas', 'Canvas', '', I16.canvas) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
@@ -1380,14 +1381,16 @@ async function loadCanvas(force) {
     const sid = CV.sid, name = (sh.find(x => String(x.id) === sid) || {}).name || '';
     const [proofs, rowsRes] = await Promise.all([
       mcpNS.sheetProofs(sid, force),
-      mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sid), columns: ['Asset File Name', 'Assigned To', 'Channel', 'Asset Type', 'Campaign', 'Production Status', 'Start Date', 'Live/Send Date'] }, { cache: false }).then(sheetRows, () => null)
+      mcpNS.callTool(SERVER, 'get_sheet_summary', { sheet_id: Number(sid), columns: ['Asset', 'Asset File Name', 'Assigned To', 'Channel', 'Asset Type', 'Campaign', 'Production Status', 'Start Date', 'Live/Send Date'] }, { cache: false }).then(sheetRows, () => null)
     ]);
     if (tok !== CV.tok) return;
     const rows = new Map(); let sampled = false;
-    if (rowsRes) { sampled = rowsRes.sampled; rowsRes.rows.forEach(r => { const g = t => { const v = r.cells[rowsRes.idx[t]]; return v == null ? '' : String(v).trim(); }; const k = g('Asset File Name').toLowerCase(); if (k && !rows.has(k)) rows.set(k, { who: g('Assigned To').replace(/\s*<[^>]*>/g, '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), campaign: g('Campaign').split('(')[0].trim(), channel: g('Channel'), type: g('Asset Type'), status: g('Production Status'), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')) }); }); }
-    CV.tiles = proofs.map(p => { const r = rows.get(String(p.name || '').trim().toLowerCase()) || null; return { p, name: p.name, ver: Number(p.version) || p.versions || 1, done: p.is_completed === true, upd: p.last_updated_at ? new Date(p.last_updated_at) : null, who: r ? r.who : [], campaign: r ? r.campaign : '', channel: r ? r.channel : '', status: r ? r.status : '', live: r ? r.live : null, matched: !!r, media: null, mstate: 'q' }; });
+    const nk = s => String(s || '').toLowerCase().replace(/\.(mp4|mov|avi|png|jpe?g|gif|pdf|html?|docx?|pptx?|xlsx?)$/, '').replace(/[\s_]+/g, ' ').trim();
+    if (rowsRes) { sampled = rowsRes.sampled; rowsRes.rows.forEach(r => { const g = t => { const v = rowsRes.idx[t] == null ? '' : r.cells[rowsRes.idx[t]]; return v == null ? '' : String(v).trim(); }; const rec = { who: g('Assigned To').replace(/\s*<[^>]*>/g, '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), campaign: g('Campaign').split('(')[0].trim(), channel: g('Channel'), type: g('Asset Type'), status: g('Production Status'), live: parseISO(g('Start Date')) || parseISO(g('Live/Send Date')) }; [g('Asset File Name'), g('Asset').split('\n')[0], [g('Channel'), g('Asset Type')].filter(Boolean).join(' ')].map(nk).filter(Boolean).forEach(k => { if (!rows.has(k)) rows.set(k, rec); }); }); }
+    CV.tiles = proofs.map(p => { const r = rows.get(nk(p.name)) || null; return { p, name: p.name, ver: Number(p.version) || p.versions || 1, done: p.is_completed === true, upd: p.last_updated_at ? new Date(p.last_updated_at) : null, who: r ? r.who : [], campaign: r ? r.campaign : '', channel: r ? r.channel : '', status: r ? r.status : '', live: r ? r.live : null, matched: !!r, media: null, mstate: 'q' }; });
     CV.sheetName = name; CV.state = 'ok';
-    CV.note = !rowsRes ? 'Couldn’t read the sheet rows, so tiles are not grouped by campaign or person.' : sampled ? 'This sheet is large, so some people and campaigns may be missing.' : '';
+    const um = CV.tiles.filter(t => !t.matched).length;
+    CV.note = !rowsRes ? 'Couldn’t read the sheet rows, so tiles are not grouped by campaign or person.' : sampled ? 'This sheet is large, so some people and campaigns may be missing.' : um ? um + ' of ' + CV.tiles.length + ' proofs couldn’t be matched to a sheet row by name, so they have no status or campaign.' : '';
     if (view === 'canvas') renderCanvas();
     cvThumbs(tok);
   } catch (e) { if (tok !== CV.tok) return; CV.state = 'err'; CV.note = apiMsg(e); if (view === 'canvas') renderCanvas(); }
