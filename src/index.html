@@ -2513,6 +2513,11 @@ $('list').addEventListener('click', async e => {
   if (k === 'toggle') { const id = a.dataset.k; assetOpen.has(id) ? assetOpen.delete(id) : assetOpen.add(id); renderMain(); }
   else if (k === 'open') { if (a.closest('.kc') && dragged) return; view = 'asset:' + a.dataset.k; sel = null; render(); $('list').scrollTop = 0; }
   else if (k === 'nudge') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) nudgeRow(A); }
+  else if (k === 'decide') {
+    const lk = proofLink(Object.assign({}, my.info || {}, { id: my.original })) || my.url, rv = (my.info && (my.info.proofRequestUrl || my.info.proof_request_url)) || '';
+    const go = safeUrl(rv) || lk; if (!go) { toast('No review link for this proof. Use Open in Smartsheet.'); return; }
+    toast((a.dataset.dec === 'approve' ? 'Opening Smartsheet to approve. ' : 'Opening Smartsheet to request changes. ') + 'It only takes decisions on its own page.'); window.open(go, '_blank'); return;
+  }
   else if (k === 'newver') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) {
     const orig = rp.proof.original_id || rp.proof.id;
     if (VIDEXT.test((rp.media && rp.media.name) || '') || rp.proof.type === 'VIDEO') {
@@ -2870,6 +2875,7 @@ function renderPV() {
     <div class="sub">${esc(my.sheet || '')}</div></div>`;
   if (my.state === 'ok') h += `<div class="pvt">
       <button class="chip" type="button" data-pv2="complete">${info.isCompleted ? 'Reopen proof' : 'Mark complete'}</button>
+      ${info.isCompleted ? '' : '<button class="chip" type="button" data-pv2="decide" data-dec="approve" title="Smartsheet only accepts decisions on its own review page">Approve…</button><button class="chip" type="button" data-pv2="decide" data-dec="changes" title="Smartsheet only accepts decisions on its own review page">Request changes…</button>'}
       <button class="chip" type="button" data-pv2="addfile">Add file…</button>
       <button class="chip" type="button" data-pv2="dl">Download</button>
       ${info.proofRequestUrl ? '<button class="chip" type="button" data-pv2="copylink">Copy review link</button>' : ''}
