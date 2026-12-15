@@ -1445,10 +1445,51 @@ function proofCard(id, title, list, mode) {
   return `<section class="card s6" id="${id}"><h3>${esc(title)} <span class="c">${list ? list.length : ''}</span></h3><div role="list">${body}</div></section>`;
 }
 
-function renderProofs() {
-  setTop('Proofs', ''); setTabs([['all', 'Open', (proofsReview || []).length + (proofsWait || []).length]], 'all');
+const PH = { sid: null, state: 'idle', list: [], tok: 0, f: localStorage.getItem('phF') || 'all', all: null };
+const phLabel = p => p.st === 'approved' ? 'Approved' : p.st === 'changes' ? 'Changes requested' : p.st === 'done' ? 'Completed' : p.st === 'pending' ? 'Pending' : 'Open';
+function phState(p, acts) {
+  const a = (acts || []).filter(x => x.user);
+  if (a.length && a.every(x => String(x.actionStatus || '').toUpperCase() === 'APPROVED')) return 'approved';
+  if (a.some(x => String(x.actionStatus || '').toUpperCase() === 'REJECTED')) return 'changes';
+  if (p.is_completed === true) return 'done';
+  return a.length ? 'pending' : 'open';
+}
+async function loadProofHistory(force) {
+  if (!mcpNS) return; const tok = ++PH.tok; PH.state = 'loading'; if (view === 'proofs') renderProofs();
+  try {
+    const sh = await cvSheets(); if (!sh.length) { PH.state = 'none'; if (view === 'proofs') renderProofs(); return; }
+    if (!PH.sid || !sh.some(x => String(x.id) === String(PH.sid))) { const cur = sh.find(x => x.month && x.month.getFullYear() === today.getFullYear() && x.month.getMonth() === today.getMonth()); PH.sid = String((cur || sh[0]).id); }
+    const sid = PH.sid, name = (sh.find(x => String(x.id) === sid) || {}).name || '';
+    const ps = await mcpNS.sheetProofs(sid, force); if (tok !== PH.tok) return;
+    PH.list = ps.map(p => ({ p, sid, sheet: name, name: p.name, ver: Number(p.version) || p.versions || 1, upd: p.last_updated_at ? new Date(p.last_updated_at) : null, st: p.is_completed === true ? 'done' : 'open', who: [] }))
+      .sort((a, b) => (+b.upd || 0) - (+a.upd || 0));
+    PH.state = 'ok'; if (view === 'proofs') renderProofs();
+    const q = PH.list.slice(); const run = async () => { while (q.length && tok === PH.tok) { const x = q.shift(); try { const acts = await mcpNS.proofLatestActions(sid, x.p.original_id || x.p.id); x.st = phState(x.p, acts); x.who = (acts || []).filter(a => a.user && String(a.actionStatus || '').toUpperCase() !== 'APPROVED').map(a => a.user.name || a.user.email); x.n = (acts || []).filter(a => a.user).length; } catch (e) {} x.ld = 1; } };
+    await Promise.all([run(), run(), run(), run()]); if (tok === PH.tok && view === 'proofs' && pTab === 'history') renderProofs(true);
+  } catch (e) { PH.state = 'err'; if (view === 'proofs') renderProofs(); }
+}
+function proofHistoryHtml() {
+  const sh = CV.sheets || [];
+  const bar = `<div class="cvbar" style="position:static;margin:0 0 12px">${sh.length > 1 ? `<label class="k">Month <select data-ph="sid">${sh.map(s => `<option value="${esc(String(s.id))}"${String(s.id) === String(PH.sid) ? ' selected' : ''}>${esc(shortName(s.name))}</option>`).join('')}</select></label>` : ''}<label class="k">Show <select data-ph="f">${[['all', 'Everything'], ['approved', 'Approved'], ['changes', 'Changes requested'], ['pending', 'Still pending'], ['done', 'Completed']].map(([v, l]) => `<option value="${v}"${PH.f === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn" type="button" data-ph="reload">Reload</button></div>`;
+  if (PH.state === 'loading' || PH.state === 'idle') return bar + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  if (PH.state === 'err') return bar + '<div class="muted">Could not load proofs right now.</div>';
+  if (PH.state === 'none') return '<div class="muted">No media plan sheets found.</div>';
+  const q = (typeof query === 'string' ? query : '').trim().toLowerCase();
+  const l = PH.list.filter(x => (PH.f === 'all' || x.st === PH.f) && (!q || x.name.toLowerCase().includes(q)));
+  const body = l.length ? l.map(x => `<div class="pr" role="listitem" tabindex="0" data-ph-open="${PH.list.indexOf(x)}" style="cursor:pointer" title="Open proof"><div><div class="t">${esc(x.name)}</div><div class="m">v${x.ver}${x.upd ? ' · updated ' + esc(fmtShort(x.upd)) : ''}${x.st === 'pending' && x.who.length ? ' · Waiting on ' + esc(x.who.join(', ')) : ''}</div></div><div class="r ${x.st === 'changes' ? 'late' : ''}">${x.ld || PH.f === 'all' && x.st === 'done' ? esc(phLabel(x)) : '<span style="opacity:.5">…</span>'}</div></div>`).join('') : '<div class="muted">Nothing matches.</div>';
+  const loading = PH.list.some(x => !x.ld) ? ' <span class="c">checking reviewers…</span>' : '';
+  return bar + `<section class="card" style="grid-column:1/-1"><h3>${esc(shortName((sh.find(s => String(s.id) === String(PH.sid)) || {}).name || 'Proofs'))} <span class="c">${l.length}</span>${loading}</h3><div role="list">${body}</div></section>`;
+}
+function renderProofs(keep) {
+  setTop('Proofs', ''); setTabs([['open', 'Open', (proofsReview || []).length + (proofsWait || []).length], ['history', 'History']], pTab === 'history' ? 'history' : 'open');
+  if (pTab === 'history') { if (PH.state === 'idle') { loadProofHistory(); return; } $('list').innerHTML = '<div class="pgrid">' + proofHistoryHtml() + '</div>'; return; }
   $('list').innerHTML = '<div class="pgrid">' + proofCard('proofsReview', 'Awaiting your review', proofsReview, 'review') + proofCard('proofsWait', 'Waiting on others', proofsWait, 'wait') + '</div>';
 }
+$('list').addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.ph) return; if (t.dataset.ph === 'f') { PH.f = t.value; try { localStorage.setItem('phF', PH.f); } catch (x) {} renderProofs(); } else if (t.dataset.ph === 'sid') { PH.sid = t.value; loadProofHistory(); } });
+$('list').addEventListener('click', e => {
+  const r = e.target.closest('[data-ph="reload"]'); if (r) { loadProofHistory(true); return; }
+  const o = e.target.closest('[data-ph-open]'); if (!o) return; const x = PH.list[+o.dataset.phOpen]; if (x) openProofViewer({ sid: x.sid, proof: x.p, name: x.name, sheet: x.sheet, url: x.p.proof_request_url });
+});
 
 // ---- canvas: every current proof version for a month on one board (read-only, straight from Smartsheet) ----
 const CV = { sid: null, sheets: null, state: 'idle', tiles: [], note: '', tok: 0, group: localStorage.getItem('cvGroup') || 'campaign', h: +localStorage.getItem('cvH') || 260, hideDone: localStorage.getItem('cvDone') === '1', mode: localStorage.getItem('cvMode') === 'free' ? 'free' : 'auto', z: +localStorage.getItem('cvZ') || 0.6, snap: localStorage.getItem('cvSnap') !== '0', dragged: false, fopen: false, fs: new Set((() => { try { return JSON.parse(localStorage.getItem('cvFs') || '[]'); } catch (e) { return []; } })()) };
@@ -2622,7 +2663,7 @@ function assetsDashCard() {
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t;
   if (t === 'back') { view = 'assets'; render(); return; }
-  if (view === 'comments') ibTab = t; else if (isAssetView()) aTab = t; else if (view === 'tasks' || view.startsWith('p:')) tTab = t;
+  if (view === 'proofs') { pTab = t; renderMain(); return; } if (view === 'comments') ibTab = t; else if (isAssetView()) aTab = t; else if (view === 'tasks' || view.startsWith('p:')) tTab = t;
   renderMain();
 });
 $('wsSearch').addEventListener('click', () => openK());
