@@ -1470,7 +1470,8 @@ async function loadProofHistory(force) {
 }
 function proofHistoryHtml() {
   const sh = CV.sheets || [];
-  const bar = `<div class="cvbar" style="position:static;margin:0 0 12px">${sh.length > 1 ? `<label class="k">Month <select data-ph="sid">${sh.map(s => `<option value="${esc(String(s.id))}"${String(s.id) === String(PH.sid) ? ' selected' : ''}>${esc(shortName(s.name))}</option>`).join('')}</select></label>` : ''}<label class="k">Show <select data-ph="f">${[['all', 'Everything'], ['approved', 'Approved'], ['changes', 'Changes requested'], ['pending', 'Still pending'], ['done', 'Completed']].map(([v, l]) => `<option value="${v}"${PH.f === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn" type="button" data-ph="reload">Reload</button></div>`;
+  const opts = (l, cur) => l.map(([v, n]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const bar = `<div class="cvbar" style="padding:0 0 12px;border:0;grid-column:1/-1">${sh.length > 1 ? `<label class="fsel on"><em>Month</em><select data-ph="sid" aria-label="Month">${opts(sh.map(s => [String(s.id), shortName(s.name)]), PH.sid)}</select></label>` : ''}<label class="fsel${PH.f !== 'all' ? ' on' : ''}"><em>Show</em><select data-ph="f" aria-label="Show">${opts([['all', 'Everything'], ['approved', 'Approved'], ['changes', 'Changes requested'], ['pending', 'Still pending'], ['done', 'Completed']], PH.f)}</select></label><button class="btn" type="button" data-ph="reload">Reload</button></div>`;
   if (PH.state === 'loading' || PH.state === 'idle') return bar + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   if (PH.state === 'err') return bar + '<div class="muted">Could not load proofs right now.</div>';
   if (PH.state === 'none') return '<div class="muted">No media plan sheets found.</div>';
