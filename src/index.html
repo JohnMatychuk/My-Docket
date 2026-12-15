@@ -184,6 +184,31 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .pv .chip[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--ink3)}
 .cpf{display:flex;gap:10px;align-items:center;margin:8px 0 12px;font-size:13.5px;color:var(--ink2)}
 @media (max-width:900px){.pv .pvb{grid-template-columns:1fr;overflow:auto}.pv .side2{border-left:0;border-top:1px solid var(--line);overflow:visible}.pv .s2s{overflow:visible}.pv .s2f{position:sticky;bottom:0}}
+.dlg.sit{width:min(980px,100%);padding:0;display:flex;flex-direction:row;overflow:hidden;height:min(760px,calc(100vh - 32px))}
+.sit .stage{overflow:auto;flex:none;width:44%;background:#0b0c0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;min-width:0}
+.sit .side{flex:1;min-width:0;padding:22px 24px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.sit .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2)}
+.sit .fld input,.sit .fld textarea,.sit .fld select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+.sit .fld textarea{min-height:76px;resize:vertical}
+.sit .plats{display:flex;gap:6px;flex-wrap:wrap}.sit .plats button{height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.sit .plats button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-color:var(--accent);color:var(--ink)}
+.sit .ph{position:relative;background:#000;border-radius:34px;padding:8px;box-sizing:border-box;flex:none;width:270px;height:560px}
+.sit .ph .scr{position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;background:#111;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.sit .ph .scr>img,.sit .ph .scr>video,.sit .fd .md>img,.sit .fd .md>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sit .ph .nomed,.sit .fd .nomed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:12px;color:#9a9ca2;background:linear-gradient(160deg,#1b2a2e,#0d1416)}
+.sit .shade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.sit .cap{position:absolute;left:12px;right:58px;bottom:16px;font-size:11.5px;line-height:1.35}.sit .cap b{display:block;font-size:12.5px;margin-bottom:3px}
+.sit .rail{position:absolute;right:8px;bottom:70px;display:flex;flex-direction:column;gap:14px;align-items:center;font-size:9px}.sit .rail i{display:block;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.88)}
+.sit .ctab{position:absolute;left:12px;right:12px;bottom:10px;height:30px;border-radius:6px;background:#0088ab;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sit .top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;font-size:11.5px;font-weight:700}.sit .av{width:26px;height:26px;border-radius:50%;background:#0088ab;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px}
+.sit .bar{position:absolute;top:6px;left:10px;right:10px;display:flex;gap:3px}.sit .bar i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.4)}.sit .bar i:first-child{background:#fff}
+.sit .fd{width:290px;background:#fff;color:#111;border-radius:10px;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px;flex:none;display:flex;flex-direction:column}
+.sit .fd.dk{background:#000;color:#fff}.sit .fd .hd2{display:flex;align-items:center;gap:8px;padding:9px 10px;font-weight:700;font-size:12.5px}.sit .fd .hd2 span{font-weight:400;color:#8e8e8e;font-size:11px;display:block}
+.sit .fd .md{position:relative;width:100%;aspect-ratio:4/5;background:#111;overflow:hidden}.sit .fd .md.sq{aspect-ratio:1/1}
+.sit .fd .tx{padding:8px 10px;line-height:1.4}.sit .fd .lk{color:#111;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f0f2f5;font-size:11.5px}.sit .fd .lk b{display:block;font-size:12.5px}.sit .fd .lk u{text-decoration:none;margin-left:auto;background:#e4e6eb;border-radius:5px;padding:5px 9px;font-weight:700;white-space:nowrap}
+.sit .fd .lk u{color:#111}.sit .fd.dk .lk{background:#1c1c1c}.sit .fd.dk .lk u{background:#0088ab}
+.sit .tag2{font-size:11.5px;color:#a0a2a8}
+@media(max-width:820px){.dlg.sit{flex-direction:column;height:auto}.sit .stage{width:auto}}
 .dlg ol{margin:8px 0 12px;padding-left:20px;color:var(--ink2);font-size:13.5px;line-height:1.7}
 .col.wide{max-width:1080px}
 .hello{margin:0 0 20px}
@@ -801,6 +826,7 @@ body{font-size:13px;letter-spacing:-.003em}
   <div class="act"><button class="btn pri" type="button" id="cgo">Connect</button></div>
 </div></div>
 <div class="scrim kscrim" id="kps" hidden><div class="dlg kp" id="kp" role="dialog" aria-modal="true" aria-label="Quick search"><input id="kq" type="text" placeholder="Search tasks, assets and proofs, or jump to a view" autocomplete="off" spellcheck="false" aria-label="Search"><div id="kl" role="listbox"></div></div></div>
+<div class="scrim" id="sit" hidden><div class="dlg sit" id="sitd" role="dialog" aria-modal="true" aria-label="Platform preview"></div></div>
 <div class="scrim" id="pvs" hidden><div class="dlg pv" id="pv" role="dialog" aria-modal="true" aria-label="Proof"></div></div>
 <div class="scrim" id="cps" hidden><div class="dlg" id="cp" style="max-width:520px" role="dialog" aria-modal="true" aria-label="Create proof"></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastBtn" type="button" hidden></button></div>
@@ -1028,6 +1054,68 @@ function proofPill(a) {
   if (a.stage === 'changes') { txt += ', changes'; cls = 'bad'; } else if (p.done) { txt += ', approved'; cls = 'ok'; } else if (mine) { txt += ', your review'; cls = 'warn'; } else if (pend) { txt += ', ' + pend + ' pending'; cls = 'warn'; }
   return `<span class="pf ${cls}">${I16.proof}${esc(txt)}</span>`;
 }
+
+// ---- Situ: platform preview of the proof, filled from the sheet row ----
+const SIT_P = [['tiktok', 'TikTok'], ['reels', 'Instagram Reels'], ['story', 'Instagram Story'], ['igfeed', 'Instagram Feed'], ['fbfeed', 'Facebook Feed']];
+const SIT_CTA = ['Book now', 'Learn more', 'Sign up', 'Get offer', 'Shop now'];
+let SIT = null;
+function sitGuess(a) { const s = ((a.channel || '') + ' ' + (a.type || '') + ' ' + (a.title || '')).toLowerCase(); return /tiktok/.test(s) ? 'tiktok' : /story|stories/.test(s) ? 'story' : /reel/.test(s) ? 'reels' : /facebook|fb\b/.test(s) ? 'fbfeed' : /insta|\big\b|meta/.test(s) ? 'igfeed' : 'tiktok'; }
+function sitCard(a, rp) {
+  if (!rp || !rp.proof) return '';
+  return `<div class="pcard"><div class="pbody"><div class="rv"><div class="small">See the proof inside ${esc(SIT_P.find(p => p[0] === sitGuess(a))[1])} and the other platforms, with this row's copy filled in. Nothing is saved back to Smartsheet.</div><div class="acts" style="margin-top:8px"><button class="btn pri" type="button" data-a="situ" data-k="${esc(a.key)}">Preview in platform</button></div></div></div></div>`;
+}
+function sitMedia() {
+  const m = SIT.src; if (!m) return SIT.loading ? '<div class="nomed">Loading proof…</div>' : '<div class="nomed">No image or video found on the proof.<br>Drop one on the right.</div>';
+  return m.kind === 'img' ? `<img src="${esc(m.url)}" alt="">` : `<video src="${esc(m.url)}#t=0.1" muted loop autoplay playsinline></video>`;
+}
+function sitScreen() {
+  const f = SIT.f, md = sitMedia(), tx = esc(f.text).replace(/\n/g, '<br>'), nm = 'Milan Laser Hair Removal', hd = esc(f.head), cta = esc(f.cta);
+  const feed = (cls, sq) => `<div class="fd ${cls}"><div class="hd2"><div class="av" style="width:30px;height:30px;border-radius:50%;background:#0088ab;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">M</div><div>${nm}<span>Sponsored</span></div></div><div class="tx">${tx}</div><div class="md${sq ? ' sq' : ''}">${md}</div><div class="lk"><div><span style="opacity:.6">milanlaser.com</span><b>${hd || '&nbsp;'}</b></div><u>${cta}</u></div></div>`;
+  const p = SIT.plat;
+  if (p === 'igfeed') return feed('', false).replace('class="tx"', 'class="tx" style="order:3"').replace('class="lk"', 'class="lk" style="order:2"');
+  if (p === 'fbfeed') return feed('', true);
+  const bar = p === 'story' ? '<div class="bar"><i></i><i></i><i></i></div>' : '';
+  const rail = p === 'story' ? '' : '<div class="rail"><i></i><i></i><i></i></div>';
+  return `<div class="ph"><div class="scr">${md}<div class="shade"></div>${bar}<div class="top" style="${p === 'story' ? 'top:18px' : ''}"><span class="av">M</span>${nm.split(' ').slice(0, 2).join(' ')}<span style="font-weight:400;opacity:.75">Sponsored</span></div>${rail}<div class="cap"><b>${p === 'tiktok' ? '@milanlaser' : hd}</b>${p === 'tiktok' ? tx + (hd ? '<br><b style="margin-top:4px">' + hd + '</b>' : '') : tx}</div><div class="ctab">${cta}</div></div></div>`;
+}
+function renderSit() {
+  if (!SIT) return; const a = ctxAsset();
+  const stage = sitScreen();
+  $('sitd').innerHTML = `<div class="stage" id="sitst">${stage}<div class="tag2">Preview only. Safe areas and UI are approximate.</div></div>
+  <div class="side"><div class="hd"><div style="flex:1;min-width:0"><h2>${esc(SIT.title)}</h2><div class="tag2" style="margin-top:3px">${esc(SIT.src && SIT.src.name ? SIT.src.name : 'Platform preview')}</div></div><button class="icon x" type="button" data-sit="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="plats" role="group" aria-label="Platform">${SIT_P.map(([k, l]) => `<button type="button" data-sit="plat" data-p="${k}" aria-pressed="${k === SIT.plat}">${l}</button>`).join('')}</div>
+  <label class="fld">Primary text<textarea data-sit="f" data-f="text" placeholder="Paste or type the ad copy">${esc(SIT.f.text)}</textarea></label>
+  <label class="fld">Headline<input data-sit="f" data-f="head" value="${esc(SIT.f.head)}" placeholder="Headline"></label>
+  <label class="fld">Call to action<select data-sit="f" data-f="cta">${SIT_CTA.map(c => `<option${c === SIT.f.cta ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+  <label class="fld">Use a different image or video<input type="file" accept="image/*,video/*" data-sit="file"></label>
+  <div class="small">Primary text starts from this row's Copy/Design column. Edits here are for trying wording and are not written back to Smartsheet.</div></div>`;
+}
+function sitRefresh() { const s = $('sitst'); if (s) { const t = s.querySelector('.tag2'); s.innerHTML = sitScreen(); s.appendChild(t || Object.assign(document.createElement('div'), { className: 'tag2', textContent: 'Preview only. Safe areas and UI are approximate.' })); } }
+function closeSit() { SIT = null; $('sit').hidden = true; $('sitd').innerHTML = ''; }
+async function openSit(a) {
+  const rp = rowProofs.get(a.key); if (!rp || !rp.proof) return;
+  const cd = (a.det.find(([k]) => k === 'Copy / design') || [])[1] || '';
+  SIT = { key: a.key, title: a.title, plat: sitGuess(a), src: null, loading: true, f: { text: String(cd).replace(/\s+\n/g, '\n').trim(), head: '', cta: 'Book now' } };
+  $('sit').hidden = false; renderSit();
+  try {
+    const l = await mcpNS.proofAttachments(rp.sid, rp.proof.id), att = (l || []).find(isVid) || (l || []).find(isImg) || (l || [])[0];
+    if (att && SIT && SIT.key === a.key) { const url = att.url || await mcpNS.attachmentUrl(rp.sid, att.id, true); if (url && SIT) SIT.src = { kind: isImg(att) ? 'img' : 'vid', url, name: att.name || '' }; }
+  } catch (e) {}
+  if (SIT) { SIT.loading = false; renderSit(); }
+}
+$('sit').addEventListener('click', e => {
+  if (e.target === $('sit')) { closeSit(); return; }
+  const b = e.target.closest('[data-sit]'); if (!b || !SIT) return;
+  if (b.dataset.sit === 'close') closeSit();
+  else if (b.dataset.sit === 'plat') { SIT.plat = b.dataset.p; renderSit(); }
+});
+$('sit').addEventListener('input', e => { const t = e.target; if (SIT && t.dataset && t.dataset.sit === 'f') { SIT.f[t.dataset.f] = t.value; sitRefresh(); } });
+$('sit').addEventListener('change', e => {
+  const t = e.target; if (!SIT || !t.dataset) return;
+  if (t.dataset.sit === 'f') { SIT.f[t.dataset.f] = t.value; sitRefresh(); }
+  else if (t.dataset.sit === 'file' && t.files && t.files[0]) { const f = t.files[0]; if (SIT.src && SIT.src.blob) URL.revokeObjectURL(SIT.src.url); SIT.src = { kind: /^video\//.test(f.type) ? 'vid' : 'img', url: URL.createObjectURL(f), name: f.name, blob: 1 }; renderSit(); }
+});
+
 const rowProofs = new Map();
 async function loadRowProof(a) {
   rowProofs.set(a.key, { state: 'loading' });
@@ -2515,7 +2603,7 @@ function renderAssetDetail() {
   const stOpts = STATUSES.concat(STATUSES.includes(a.status) || !a.status ? [] : [a.status]);
   const skip = new Set(['Asset', 'Channel', 'Asset Type', 'Campaign', 'Live/Send Date']);
   const extra = a.det.filter(([k, v]) => !skip.has(k) && flat(v).length <= 60).slice(0, 8).map(([k, v]) => pvr(k, flat(v))).join('');
-  $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h1 class="h1">${esc(a.title)}</h1><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}, ${esc(sn)}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h2 class="h2">Proof</h2>${proofH}<h2 class="h2">Activity</h2>${act || '<div class="small">No comments yet.</div>'}</div></div>
+  $('list').innerHTML = `<div class="split"><div class="doc"><div class="doc-in"><h1 class="h1">${esc(a.title)}</h1><div class="sub2">${a.hot ? '<span class="tag hot">Hot change</span>' : ''}<span>Row ${esc(a.n || '')}, ${esc(sn)}</span></div>${desc ? `<p class="desc">${desc}</p>` : ''}<h2 class="h2">Proof</h2>${proofH}${rp && rp.proof ? '<h2 class="h2">Platform preview</h2>' + sitCard(a, rp) : ''}<h2 class="h2">Activity</h2>${act || '<div class="small">No comments yet.</div>'}</div></div>
     <aside class="props" aria-label="Properties"><div class="small" style="margin-bottom:2px">Properties</div>
       <label class="pvr sel2">${stIcon(a.status)}<select data-a="status" data-k="${esc(a.key)}" aria-label="Production status">${stOpts.map(o => `<option${o === a.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><kbd>S</kbd></label>
       <div class="lab">Assigned to</div><div class="pvr">${meAv()}${avs(a.who, 3)}<span class="pvn">${esc([ME.name || 'You'].concat(a.who).join(', '))}</span><span class="soon">Soon</span></div>
@@ -2574,6 +2662,7 @@ $('list').addEventListener('click', async e => {
     }
     const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
     try { await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
+  else if (k === 'situ') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) openSit(A); }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
   else if (k === 'tab') { aTab = a.dataset.tab; renderAssets(); }
@@ -2695,6 +2784,7 @@ let gPend = false, gT = null;
 document.addEventListener('keydown', e => {
   if (!$('setp').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeSettings(); $('wsOpen').focus(); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (SIT) { if (e.key === 'Escape') closeSit(); return; }
   if (pv || cp) { if (e.key === 'Escape') { if (cp) closeCP(); else closePV(); } return; }
   if (detailId) { if (e.key === 'Escape') closeDetail(); return; }
   const typing = e.target.closest && e.target.closest('input,textarea');
