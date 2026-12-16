@@ -23,7 +23,7 @@
 .cv .sub{margin:0 0 6px}.cv h5{margin:14px 0 8px;font-size:11.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}.cv h5 .c{font-weight:500}
 .cvf{height:calc(100vh - 100px);overflow:hidden;position:relative;cursor:grab;background:var(--bg);overscroll-behavior:none;touch-action:none;background-image:none}.cvf.dots{background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px)}.cvf.panning,.cvf.panning .cvt{cursor:grabbing}
 .cvw{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-.cvw .cvt{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none}.cvw .cvt.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.cvw .cvt{position:absolute;max-width:none;width:max-content;cursor:grab;user-select:none;-webkit-user-select:none}.cvw .cvt.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
 .cvw.pend::after{content:'Laying out your proofs…';position:absolute;left:40px;top:40px;color:var(--ink3);font-size:13px}
 .cvbar .seg .tx{padding:4px 10px;font:inherit;font-size:12.5px}.cvbar .seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
 </style></head><body>
@@ -1662,14 +1662,16 @@ document.addEventListener('keyup', e => { if (e.code === 'Space') cvSpace = fals
 function cvCommit(els) { const p = cvPos(); els.forEach(e => { const t = CV.tiles[+e.dataset.cvt]; if (t) p[tkey(t)] = [e.offsetLeft, e.offsetTop]; }); cvSavePos(p); }
 function cvTidy() {
   const els = [...document.querySelectorAll('#cvw .cvt[data-cvt]')]; if (!els.length) return;
-  const tl = e => CV.tiles[+e.dataset.cvt], cName = cvNames(), chN = cvCanon(t => t.channel);
-  const x0 = CV_G * 2, y0 = CV_G * 2, LIM = 2400;
+  const tl = e => CV.tiles[+e.dataset.cvt], cName = cvNames(), chN = cvCanon(t => t.channel), G = CV_G;
   els.sort((a, b) => cName(tl(a)).localeCompare(cName(tl(b))) || chN(tl(a), '').localeCompare(chN(tl(b), '')) || tl(a).name.localeCompare(tl(b).name));
-  let x = x0, y = y0, rowH = 0, prev = null;
+  // one even grid, roughly screen shaped: wrap rows at a width that gives about 16:9
+  const rowH = Math.max(...els.map(e => e.offsetHeight)) + G * 2, totW = els.reduce((n, e) => n + e.offsetWidth + G, 0);
+  const LIM = Math.max(Math.max(...els.map(e => e.offsetWidth)) + G * 4, Math.ceil(Math.sqrt(totW * rowH * 16 / 9) / G) * G);
+  let x = G * 2, y = G * 2;
   els.forEach(e => {
-    const t = tl(e), gk = cName(t) + '|' + chN(t, ''), wd = e.offsetWidth, ht = e.offsetHeight;
-    if (prev !== null && (gk !== prev || x - x0 + wd > LIM)) { x = x0; y += rowH + CV_G * (gk !== prev ? 3 : 2); rowH = 0; }
-    prev = gk; e.style.left = x + 'px'; e.style.top = y + 'px'; x = Math.ceil((x + wd + CV_G) / CV_G) * CV_G; rowH = Math.max(rowH, ht);
+    const wd = e.offsetWidth;
+    if (x > G * 2 && x + wd > LIM) { x = G * 2; y += rowH; }
+    e.style.left = x + 'px'; e.style.top = y + 'px'; x = Math.ceil((x + wd + G) / G) * G;
   });
   cvCommit(els); cvView();
 }
