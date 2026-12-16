@@ -1257,26 +1257,26 @@ function renderMain() {
   if (view === 'proofs') { renderProofs(); return; }
   if (view === 'canvas') { renderCanvas(); if (CV.state === 'idle') loadCanvas(); return; }
   if (view === 'projects') { renderProjects(); return; }
-  if (view !== 'tasks' && !view.startsWith('p:')) view = 'tasks';
-  const open = openTasks();
+  if (view !== 'tasks' && !view.startsWith('c:')) view = 'tasks';
+  tMode = 'list'; const open = [];
   const q = query.trim().toLowerCase();
-  tasksFilterBar(open.filter(t => inView(t)));
   let pool = open.filter(t => inView(t) && tPass(t) && (!q || t.title.toLowerCase().includes(q) || t.sheet.toLowerCase().includes(q)));
-  let am = view === 'tasks' && tMode === 'list' ? assetMs().filter(x => !q || x.a.title.toLowerCase().includes(q) || x.a.sheet.toLowerCase().includes(q)) : [];
+  const cv0 = view.startsWith('c:') ? cvCN(view.slice(2)) : null;
+  let am = assetMs().filter(x => (!cv0 || cvCN(x.a.campaign) === cv0) && (!q || x.a.title.toLowerCase().includes(q) || x.a.sheet.toLowerCase().includes(q) || (x.a.campaign || '').toLowerCase().includes(q)));
   const nLate = pool.filter(t => dd(t.due) < 0).length + am.filter(x => dd(x.due) < 0).length, nAll = pool.length + am.length;
   if (tTab === 'late') { pool = pool.filter(t => dd(t.due) < 0); am = am.filter(x => dd(x.due) < 0); }
   const groups = groupTasks(pool).sort((a, b) => (a.due - b.due) || (a.start - b.start) || a.title.localeCompare(b.title));
   visibleIds = groups.map(g => g.id);
   if (!visibleIds.includes(sel)) sel = visibleIds[0] || null;
-  setTop(view.startsWith('p:') ? shortName(view.slice(2)) : 'My tasks', '');
+  setTop(view.startsWith('c:') ? view.slice(2) : 'My tasks', view.startsWith('c:') ? 'Your open assets in this campaign' : 'The next milestone on each of your open assets');
   setTabs([['open', 'Open', nAll], ['late', 'Overdue', nLate]], tTab);
-  if (!loaded && !tasks.length) { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  if (!loaded || assets.state === 'idle' || assets.state === 'loading') { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
   if (!groups.length && !am.length) {
     $('list').innerHTML = q ? `<div class="empty"><b>No matches</b>Nothing here matches “${esc(query)}”.</div>`
       : `<div class="empty"><div class="big">${CHECK}</div><b>${tTab === 'late' ? 'Nothing overdue' : 'You are all caught up'}</b>${tTab === 'late' ? 'No overdue tasks.' : 'No open tasks in this view.'}</div>`;
     return;
   }
-  $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${tMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${tMode === 'board'}">${I16.board}</button><button type="button" data-a="mode" data-mode="gantt" aria-label="Gantt view" aria-pressed="${tMode === 'gantt'}">${I16.gantt}</button></div>`;
+  $('topx').innerHTML = '';
   if (tMode === 'board') { renderTaskBoard(groups); return; }
   if (tMode === 'gantt') { renderTaskGantt(groups); return; }
   const bucket = due => { const d = dd(due); return d < 0 ? ['late', 'Overdue', 'late'] : d === 0 ? ['today', 'Today', ''] : d < 7 ? ['week', 'This week', ''] : ['later', 'Later', '']; };
@@ -1720,31 +1720,38 @@ function loadProjProg(sid) {
   if (!sid || projProg.has(sid) || !mcpNS || !mcpNS.projectProgress) return; projProg.set(sid, { state: 'loading' });
   mcpNS.projectProgress(sid).then(v => { projProg.set(sid, { state: 'ok', v }); if (view === 'projects') renderProjects(); }, () => { projProg.set(sid, { state: 'ok', v: null }); if (view === 'projects') renderProjects(); });
 }
+
+// ---- projects = campaigns, straight from the Asset Tracker (my assets) ----
+function campaignRows() {
+  if (!assets || assets.state !== 'ok') return [];
+  const by = new Map();
+  assets.list.forEach(a => { const k = cvCN(a.campaign) || '~none'; const e = by.get(k) || { names: new Map(), all: [], open: [] }; e.names.set(a.campaign || 'No campaign', (e.names.get(a.campaign || 'No campaign') || 0) + 1); e.all.push(a); if (a.open) e.open.push(a); by.set(k, e); });
+  return [...by.values()].map(e => {
+    const name = [...e.names.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0][0];
+    const worst = e.open.some(a => lateA(a)) ? 'Red' : e.open.some(a => { const m = mileOf(a).next; return m && m.days <= 3; }) ? 'Yellow' : e.open.length ? 'Green' : '';
+    const ppl = {}; e.open.forEach(a => (a.who || []).forEach(n => { ppl[n] = (ppl[n] || 0) + 1; }));
+    const dates = e.all.map(a => a.live).filter(Boolean).sort((x, y) => +x - +y);
+    const target = e.open.map(a => a.live).filter(Boolean).sort((x, y) => +x - +y)[0] || dates[dates.length - 1] || null;
+    return { name, open: e.open, all: e.all, worst, people: Object.keys(ppl).sort((x, y) => ppl[y] - ppl[x]), target, done: e.all.filter(a => !a.open).length, total: e.all.length };
+  }).filter(r => r.open.length).sort((x, y) => (+(x.target || 9e15)) - (+(y.target || 9e15)) || x.name.localeCompare(y.name));
+}
 function renderProjects() {
-  setTop('Projects', ''); setTabs([['open', 'Open', '']], 'open');
-  const by = new Map(); openTasks().forEach(t => { if (!by.has(t.sheet)) by.set(t.sheet, []); by.get(t.sheet).push(t); });
-  if (!by.size) { $('list').innerHTML = loaded ? '<div class="empty"><b>No projects</b>No open tasks.</div>' : '<div class="skel"></div><div class="skel"></div>'; return; }
-  const rows = [...by.entries()].map(([name, ts]) => {
-    const worst = ts.some(t => t.health === 'Red') ? 'Red' : ts.some(t => t.health === 'Yellow') ? 'Yellow' : ts.some(t => t.health === 'Green') ? 'Green' : '';
-    const ppl = {}; ts.forEach(t => (t.others || []).forEach(n => { ppl[n] = (ppl[n] || 0) + 1; }));
-    const people = Object.keys(ppl).sort((a, b) => ppl[b] - ppl[a]);
-    const target = ts.reduce((m, t) => t.due > m ? t.due : m, ts[0].due);
-    const sid = ts[0].sid; loadProjProg(sid);
-    return { name, ts, worst, people, target, sid };
-  }).sort((a, b) => a.target - b.target);
-  const hl = h => h === 'Red' ? ['Off track', 'var(--h-red)'] : h === 'Yellow' ? ['At risk', 'var(--h-yel)'] : h === 'Green' ? ['On track', 'var(--h-grn)'] : ['No health', 'var(--ink3)'];
-  const buckets = [['Past target', x => dd(x.target) < 0], ['This month', x => dd(x.target) >= 0 && x.target.getMonth() === today.getMonth() && x.target.getFullYear() === today.getFullYear()], ['Later', x => true]];
+  setTop('Projects', 'Campaigns from your Asset Tracker'); setTabs([['open', 'Open', '']], 'open');
+  if (assets.state === 'idle' || assets.state === 'loading') { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  const rows = campaignRows();
+  if (!rows.length) { $('list').innerHTML = '<div class="empty"><b>No campaigns</b>Nothing open is assigned to you in the Asset Tracker.</div>'; return; }
+  const hl = x => x === 'Red' ? ['Off track', 'var(--h-red)'] : x === 'Yellow' ? ['At risk', 'var(--h-yel)'] : x === 'Green' ? ['On track', 'var(--h-grn)'] : ['No health', 'var(--ink3)'];
+  const buckets = [['Past target', x => x.target && dd(x.target) < 0], ['This month', x => x.target && x.target.getMonth() === today.getMonth() && x.target.getFullYear() === today.getFullYear()], ['Later', x => true]];
   const used = new Set(); let h = '<div class="phd"><span>Name</span><span>Health</span><span>People</span><span>Target</span><span>Progress</span><span>Open</span></div>';
   buckets.forEach(([label, fn]) => {
     const part = rows.filter(x => !used.has(x.name) && fn(x)); if (!part.length) return; part.forEach(x => used.add(x.name));
     h += `<div class="grp">${label} <span class="c">${part.length}</span></div>`;
     part.forEach(x => {
-      const [ht, hc] = hl(x.worst), pg = (projProg.get(x.sid) || {}).v;
-      const prog = pg ? `<span class="bar"><i style="width:${Math.round(pg.avg * 100)}%"></i></span>${Math.round(pg.avg * 100)}%<span class="t3" title="${pg.done} of ${pg.total} tasks complete">${pg.done}/${pg.total}</span>` : '<span class="bar"><i style="width:0"></i></span><span class="t3">' + (((projProg.get(x.sid) || {}).state === 'ok') ? '–' : '…') + '</span>';
-      h += `<button class="prow" type="button" data-view="p:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc(shortName(x.name)[0] || '?')}</span><span><b>${esc(shortName(x.name))}</b><span class="s">${x.ts.length} open task${x.ts.length > 1 ? 's' : ''} for you</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${avs(x.people, 3)}</span><span class="t3">${fmtShort(x.target)}</span><span class="pg">${prog}</span><span class="t3">${x.ts.length}</span></button>`;
+      const [ht, hc] = hl(x.worst), pct = x.total ? Math.round(x.done / x.total * 100) : 0;
+      h += `<button class="prow" type="button" data-view="c:${esc(x.name)}"><span class="nm"><span class="sq" style="background:${colorFor(x.name)}">${esc((x.name[0] || '?').toUpperCase())}</span><span><b>${esc(x.name)}</b><span class="s">${x.open.length} open asset${x.open.length > 1 ? 's' : ''} for you</span></span></span><span class="hl"><i style="background:${hc}"></i>${ht}</span><span class="who">${avs(x.people, 3)}</span><span class="t3">${x.target ? esc(fmtShort(x.target)) : 'None'}</span><span class="pg"><span class="bar"><i style="width:${pct}%"></i></span>${pct}%<span class="t3" title="${x.done} of ${x.total} assets done">${x.done}/${x.total}</span></span><span class="t3">${x.open.length}</span></button>`;
     });
   });
-  h += '<div class="pfoot">Health is the worst of your open tasks. Progress is the share of every task in the project sheet that is complete.</div>';
+  h += '<div class="pfoot">A project is a campaign. Health is the worst of your open assets. Progress is the share of your assets in the campaign that are done.</div>';
   $('list').innerHTML = h;
 }
 
@@ -1783,15 +1790,15 @@ function renderDash() {
   const pr = proofCard('proofsReview', 'Proofs for me to review', proofsReview, 'review');
 
   // projects + health
-  const by = new Map(); open.forEach(t => by.set(t.sheet, (by.get(t.sheet) || 0) + 1));
-  const names = [...by.keys()].sort((a, b) => by.get(b) - by.get(a) || a.localeCompare(b));
+  const CR = campaignRows(), by = new Map(CR.map(r => [r.name, r.open.length]));
+  const names = CR.map(r => r.name).sort((a, b) => by.get(b) - by.get(a) || a.localeCompare(b));
   const top = names.length ? by.get(names[0]) : 1;
-  const hc = { Red: 0, Yellow: 0, Green: 0, None: 0 }; open.forEach(t => { hc[t.health in hc ? t.health : 'None']++; });
+  const hc = { Red: 0, Yellow: 0, Green: 0, None: 0 }; CR.forEach(r => { hc[r.worst || 'None'] += r.open.length; });
   const hcol = { Red: 'var(--h-red)', Yellow: 'var(--h-yel)', Green: 'var(--h-grn)', None: 'var(--h-none)' };
   const hbar = Object.keys(hc).filter(k => hc[k]).map(k => `<i style="flex:${hc[k]};background:${hcol[k]}" title="${k}: ${hc[k]}"></i>`).join('');
   const legend = Object.keys(hc).filter(k => hc[k]).map(k => `<span><i style="background:${hcol[k]}"></i>${k === 'None' ? 'No status' : k} ${hc[k]}</span>`).join('');
-  const projs = names.map(n => `<button class="prj" type="button" data-view="p:${esc(n)}"><i class="d" style="background:${colorFor(n)}"></i><span class="nm" title="${esc(n)}">${esc(shortName(n))}</span><span class="tr"><b style="width:${by.get(n) / top * 100}%"></b></span><span class="cn">${by.get(n)}</span></button>`).join('');
-  const projCard = `<section class="card s7"><h3>Open work by project <span class="c">${open.length} tasks</span></h3><div class="hbar" role="img" aria-label="Health mix">${hbar}</div><div class="legend">${legend}</div>${projs || '<div class="muted">Nothing open.</div>'}</section>`;
+  const projs = names.map(n => `<button class="prj" type="button" data-view="c:${esc(n)}"><i class="d" style="background:${colorFor(n)}"></i><span class="nm" title="${esc(n)}">${esc(n)}</span><span class="tr"><b style="width:${by.get(n) / top * 100}%"></b></span><span class="cn">${by.get(n)}</span></button>`).join('');
+  const projCard = `<section class="card s7"><h3>Open work by campaign <span class="c">${CR.reduce((s, r) => s + r.open.length, 0)} assets</span></h3><div class="hbar" role="img" aria-label="Health mix">${hbar}</div><div class="legend">${legend}</div>${projs || '<div class="muted">Nothing open.</div>'}</section>`;
 
   const links = `<section class="card s5 pad"><h3>Quick links</h3><div class="links">${(REPORT_URL ? [{ label: 'My tasks report', sub: 'Smartsheet report', url: REPORT_URL }] : []).concat(QUICK).map(l => `<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${LINK}<span>${esc(l.label)}</span><small>${esc(l.sub)}</small></a>`).join('')}</div></section>`;
 
@@ -1804,7 +1811,7 @@ function renderDash() {
     const rows = ev.slice(0, 8).map(e => `<button class="fr" type="button" data-view="${e.go}"><span><b>${esc(e.who)}</b> <span class="k">${esc(e.what)}</span> ${esc(e.on)}</span><span class="w">${esc(relTime(new Date(e.at).toISOString()))}</span></button>`).join('');
     return `<section class="card s6 feed"><h3>New in the last 3 days <span class="c">from Smartsheet</span></h3>${rows || '<div class="muted">Nothing new from other people.</div>'}</section>`;
   })();
-  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], feed: ['New in the last 3 days', feedCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by project', projCard], links: ['Quick links', links] };
+  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], feed: ['New in the last 3 days', feedCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by campaign', projCard], links: ['Quick links', links] };
   const cfg = dashCfg(); const ids = cfg.order.filter(id => P[id]);
   const wrap = (id, html, i, vis) => {
     let h = html.replace(/^<section class="card ([^"]*)"( style="[^"]*")?/, (m, cl) => `<section class="card pz ${cl.replace(/\bs\d+\b/g, '').trim()}${vis ? '' : ' off'}" data-pid="${id}" style="--sp:${cfg.size[id] || DASH_DEF[id]}"`);
@@ -2875,7 +2882,7 @@ function onEvent(ev) {
     const rows = parseReport(ev.result);
     if (!rows) { lastError = 'unreadable'; setStatus('warn', 'Unreadable response');
       setNotice('Smartsheet answered in a format this page could not read (' + shapeOf(ev.result) + ').'); loaded = true; render(); return; }
-    lastError = null; tasks = rows; loaded = gotLive = true;
+    lastError = null; tasks = []; loaded = gotLive = true;  // task sheets are retired: the Asset Tracker drives My tasks now
     completed.forEach(k => { if (!tasks.some(t => t.key === k)) completed.delete(k); });
     setNotice(''); setStatus('ok', 'Live · ' + clock(ev.result && ev.result.cache ? ev.result.cache.storedAt : Date.now()));
     $('refresh').hidden = false; render(); cacheSave();
@@ -3470,7 +3477,7 @@ function cacheLoad() {
     const raw = localStorage.getItem(CKEY); if (!raw) return false;
     const c = JSON.parse(raw, (k, v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v) ? new Date(v) : v);
     if (!c || !Array.isArray(c.tasks) || !c.at || Date.now() - c.at > 7 * DAY) return false;
-    Object.assign(ME, c.me || {}); tasks = c.tasks; proofsWait = c.pw || null; proofsReview = c.pr || null;
+    Object.assign(ME, c.me || {}); tasks = []; proofsWait = c.pw || null; proofsReview = c.pr || null;
     if (c.assets) Object.assign(assets, c.assets, { state: 'ok', at: 0 });
     loaded = true; setStatus('warn', 'Saved copy from ' + clock(c.at) + ' · updating'); $('refresh').hidden = true; render(); return true;
   } catch (e) { return false; }
