@@ -10,7 +10,7 @@
 .cv .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
 .cvt{display:flex;flex-direction:column;gap:6px;cursor:pointer;max-width:100%}
 .cvt .m{height:var(--cvh);min-width:calc(var(--cvh)*.5);border-radius:8px;overflow:hidden;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:12px}
-.cvt:hover .m{border-color:var(--accent)}.cvt.sel .m{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.cvmq{position:absolute;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);pointer-events:none;z-index:5}.cvaln{display:inline-flex;gap:2px;margin:0 4px}.cvaln .btn{padding:0 8px;min-width:28px}.cvsn{font-size:12px;color:var(--ink3)}
+.cvt:hover .m{border-color:var(--accent)}
 .cvt .m img,.cvt .m video{height:100%;width:auto;display:block;max-width:none}
 .cvt .m.ld{width:calc(var(--cvh)*.56);background:linear-gradient(100deg,var(--raise) 30%,var(--hover) 50%,var(--raise) 70%);background-size:200% 100%;animation:cvs 1.4s linear infinite}
 @keyframes cvs{to{background-position:-200% 0}}
@@ -1582,7 +1582,7 @@ function renderCanvas() {
   const statusBtn = CV.state === 'ok' && sk.length ? '<span class="cvfw"><button class="btn" type="button" data-cv="fmenu" aria-expanded="' + CV.fopen + '">Status' + (CV.fs.size ? ': ' + CV.fs.size + ' selected' : '') + ' ▾</button>' + (CV.fopen ? '<div class="cvm">' + sk.map(k => '<label><input type="checkbox" data-cv="fs" value="' + esc(k) + '"' + (CV.fs.has(k) ? ' checked' : '') + '><i style="background:' + (CV_STAGE[stageOf(normStatus(k))] || 'var(--line)') + '"></i><span>' + esc(k) + '</span><em>' + sc.get(k) + '</em></label>').join('') + (CV.fs.size ? '<button type="button" class="cvclr" data-cv="fclear">Show all</button>' : '') + '</div>' : '') + '</span>' : '';
   $('topx').innerHTML = ''; const bar = '<div class="cvbar">' + (sh.length > 1 ? '<label class="fsel on"><em>Month</em><select data-cv="month" aria-label="Month">' + sh.map(x => opt(x.id, label(x), CV.sid)).join('') + '</select></label>' : '') +
     '<div class="seg" role="group" aria-label="Layout"><button type="button" class="tx" data-cv="mode" data-m="auto" aria-pressed="' + !free + '">Auto</button><button type="button" class="tx" data-cv="mode" data-m="free" aria-pressed="' + free + '">Freeform</button></div>' +
-    (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="10" max="200" step="5" value="' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '" data-cv="zoom" aria-label="Zoom"><span class="cvzl">' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '%</span></label><button class="btn" type="button" data-cv="fit" title="Fit everything (0)">Fit</button><button class="btn pri" type="button" data-cv-al="tidy" title="Arrange tiles into a tidy grid (all, or just the selected ones)">Tidy up</button><span class="cvaln" role="group" aria-label="Align"><button class="btn" type="button" data-cv-al="l" title="Align left" disabled>⇤</button><button class="btn" type="button" data-cv-al="c" title="Align horizontal centers" disabled>↔</button><button class="btn" type="button" data-cv-al="r" title="Align right" disabled>⇥</button><button class="btn" type="button" data-cv-al="t" title="Align top" disabled>⤒</button><button class="btn" type="button" data-cv-al="m" title="Align vertical centers" disabled>↕</button><button class="btn" type="button" data-cv-al="b" title="Align bottom" disabled>⤓</button><button class="btn" type="button" data-cv-al="dh" title="Space evenly, horizontal (3+)" disabled>⇔</button><button class="btn" type="button" data-cv-al="dv" title="Space evenly, vertical (3+)" disabled>⇕</button></span><span class="cvsn"></span><button class="btn" type="button" data-cv="reset">Reset layout</button>'
+    (free ? '<label class="k"><input type="checkbox" data-cv="snap"' + (CV.snap ? ' checked' : '') + '> Snap to grid</label><label class="k">Zoom <input type="range" min="10" max="200" step="5" value="' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '" data-cv="zoom" aria-label="Zoom"><span class="cvzl">' + Math.round((CV.cam ? CV.cam.z : 0.6) * 100) + '%</span></label><button class="btn" type="button" data-cv="fit" title="Fit everything (0)">Fit</button><button class="btn pri" type="button" data-cv-al="tidy" title="Arrange tiles into a tidy grid (all, or just the selected ones)">Tidy up</button><button class="btn" type="button" data-cv="reset">Reset layout</button>'
       : '<label class="fsel on"><em>Group</em><select data-cv="group" aria-label="Group by">' + [['campaign', 'Campaign, then channel'], ['channel', 'Channel'], ['person', 'Person'], ['status', 'Status'], ['none', 'Nothing']].map(([v, n]) => opt(v, n, CV.group)).join('') + '</select></label><label class="k">Size <input type="range" min="140" max="520" step="10" value="' + CV.h + '" data-cv="size" aria-label="Tile size"></label>') +
     statusBtn +
     '<label class="k"><input type="checkbox" data-cv="done"' + (CV.hideDone ? ' checked' : '') + '> Hide completed</label><button class="btn" type="button" data-cv="play">' + (CV.play ? 'Pause all' : 'Play all') + '</button><button class="btn" type="button" data-cv="reload">Reload</button></div>';
@@ -1606,7 +1606,6 @@ function renderCanvas() {
   else { const f = CV.group === 'channel' ? chanName : CV.group === 'person' ? (t => t.who.length ? t.who.join(', ') : 'Unassigned') : ((s => t => s(t, 'No status'))(cvCanon(t => t.status))); body = group(list, f).map(([n, arr]) => '<section><h4>' + esc(n) + ' <span class="c">' + arr.length + '</span></h4>' + tiles(arr) + '</section>').join(''); }
   $('list').innerHTML = bar + '<div class="cv" id="cv" style="--cvh:' + CV.h + 'px">' + note + body + '</div>';
   if (CV.play) cvPlayAll();
-  CV.sel = new Set([...CV.sel].filter(i => CV.tiles[i])); cvSelUI();
 }
 // freeform: place tiles that have no saved spot (grouped campaign > channel), once their previews have loaded so widths are real
 function cvPlace() {
@@ -1660,31 +1659,11 @@ function cvSize() {
 let cvDrag = null, cvSpace = false;
 document.addEventListener('keydown', e => { if (e.code === 'Space' && view === 'canvas' && CV.mode === 'free' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target || {}).tagName || '')) { cvSpace = true; e.preventDefault(); } if (view === 'canvas' && CV.mode === 'free' && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') && !e.metaKey && !e.ctrlKey) { const f = $('cvf'); if (!f) return; const r = f.getBoundingClientRect(); if (e.key === '0') cvView(); else if (e.key === '=' || e.key === '+') cvZoomAt(CV.cam.z * 1.25, r.width / 2, r.height / 2); else if (e.key === '-') cvZoomAt(CV.cam.z / 1.25, r.width / 2, r.height / 2); } });
 document.addEventListener('keyup', e => { if (e.code === 'Space') cvSpace = false; });
-CV.sel = new Set();
-const cvEls = () => [...document.querySelectorAll('#cvw .cvt[data-cvt]')];
-function cvSelUI() {
-  cvEls().forEach(e => e.classList.toggle('sel', CV.sel.has(+e.dataset.cvt)));
-  const n = CV.sel.size; document.querySelectorAll('[data-cv-al]').forEach(b => { const k = b.dataset.cvAl; b.disabled = k === 'tidy' ? false : k === 'dh' || k === 'dv' ? n < 3 : n < 2; });
-  const l = document.querySelector('.cvsn'); if (l) l.textContent = n ? n + ' selected' : '';
-}
 function cvCommit(els) { const p = cvPos(); els.forEach(e => { const t = CV.tiles[+e.dataset.cvt]; if (t) p[tkey(t)] = [e.offsetLeft, e.offsetTop]; }); cvSavePos(p); }
-function cvAlign(kind) {
-  const els = cvEls().filter(e => CV.sel.has(+e.dataset.cvt)); if (els.length < 2) return;
-  const r = els.map(e => ({ e, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }));
-  const x0 = Math.min(...r.map(o => o.x)), x1 = Math.max(...r.map(o => o.x + o.w)), y0 = Math.min(...r.map(o => o.y)), y1 = Math.max(...r.map(o => o.y + o.h));
-  if (kind === 'l') r.forEach(o => { o.x = x0; }); else if (kind === 'r') r.forEach(o => { o.x = x1 - o.w; }); else if (kind === 'c') r.forEach(o => { o.x = Math.round((x0 + x1) / 2 - o.w / 2); });
-  else if (kind === 't') r.forEach(o => { o.y = y0; }); else if (kind === 'b') r.forEach(o => { o.y = y1 - o.h; }); else if (kind === 'm') r.forEach(o => { o.y = Math.round((y0 + y1) / 2 - o.h / 2); });
-  else if (kind === 'dh' || kind === 'dv') {
-    const H = kind === 'dh', s = r.slice().sort((p, q) => H ? p.x - q.x : p.y - q.y), tot = s.reduce((n, o) => n + (H ? o.w : o.h), 0), gap = ((H ? x1 - x0 : y1 - y0) - tot) / (s.length - 1);
-    let c = H ? x0 : y0; s.forEach(o => { if (H) o.x = Math.round(c); else o.y = Math.round(c); c += (H ? o.w : o.h) + gap; });
-  }
-  r.forEach(o => { o.e.style.left = o.x + 'px'; o.e.style.top = o.y + 'px'; }); cvCommit(els);
-}
 function cvTidy() {
-  const all = cvEls(), sel = all.filter(e => CV.sel.has(+e.dataset.cvt)), els = sel.length > 1 ? sel : all; if (!els.length) return;
+  const els = [...document.querySelectorAll('#cvw .cvt[data-cvt]')]; if (!els.length) return;
   const tl = e => CV.tiles[+e.dataset.cvt], cName = cvNames(), chN = cvCanon(t => t.channel);
-  const x0 = sel.length > 1 ? Math.min(...els.map(e => e.offsetLeft)) : CV_G * 2, y0 = sel.length > 1 ? Math.min(...els.map(e => e.offsetTop)) : CV_G * 2;
-  const LIM = sel.length > 1 ? Math.max(1200, Math.max(...els.map(e => e.offsetLeft + e.offsetWidth)) - x0) : 2400;
+  const x0 = CV_G * 2, y0 = CV_G * 2, LIM = 2400;
   els.sort((a, b) => cName(tl(a)).localeCompare(cName(tl(b))) || chN(tl(a), '').localeCompare(chN(tl(b), '')) || tl(a).name.localeCompare(tl(b).name));
   let x = x0, y = y0, rowH = 0, prev = null;
   els.forEach(e => {
@@ -1692,22 +1671,14 @@ function cvTidy() {
     if (prev !== null && (gk !== prev || x - x0 + wd > LIM)) { x = x0; y += rowH + CV_G * (gk !== prev ? 3 : 2); rowH = 0; }
     prev = gk; e.style.left = x + 'px'; e.style.top = y + 'px'; x = Math.ceil((x + wd + CV_G) / CV_G) * CV_G; rowH = Math.max(rowH, ht);
   });
-  cvCommit(els); if (sel.length <= 1) cvView();
+  cvCommit(els); cvView();
 }
 document.addEventListener('pointerdown', e => {
   if (view !== 'canvas' || CV.mode !== 'free' || (e.button !== 0 && e.button !== 1) || !CV.cam) return;
   const f = $('cvf'); if (!f || !f.contains(e.target)) return;
-  const t = e.target.closest('.cvt[data-cvt]'), id = t ? +t.dataset.cvt : -1;
-  if (e.shiftKey && e.button === 0 && !cvSpace) {
-    if (t) { if (CV.sel.has(id)) CV.sel.delete(id); else CV.sel.add(id); cvSelUI(); CV.dragged = true; setTimeout(() => { CV.dragged = false; }, 80); e.preventDefault(); return; }
-    const fr = f.getBoundingClientRect(), m = document.createElement('div'); m.className = 'cvmq'; f.appendChild(m);
-    cvDrag = { mq: true, m, fx: fr.left, fy: fr.top, sx: e.clientX, sy: e.clientY, base: new Set(CV.sel), moved: false }; try { f.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return;
-  }
-  if (t && e.button === 0 && !cvSpace) {
-    if (!CV.sel.has(id)) { CV.sel.clear(); cvSelUI(); }
-    const group = CV.sel.size > 1 && CV.sel.has(id) ? cvEls().filter(x => CV.sel.has(+x.dataset.cvt)) : [t];
-    cvDrag = { el: t, group: group.map(x => ({ el: x, ox: x.offsetLeft, oy: x.offsetTop })), sx: e.clientX, sy: e.clientY, moved: false };
-  } else cvDrag = { pan: true, sx: e.clientX, sy: e.clientY, cx: CV.cam.x, cy: CV.cam.y, moved: false };
+  const t = e.target.closest('.cvt[data-cvt]');
+  if (t && e.button === 0 && !cvSpace) cvDrag = { el: t, sx: e.clientX, sy: e.clientY, ox: t.offsetLeft, oy: t.offsetTop, moved: false };
+  else cvDrag = { pan: true, sx: e.clientX, sy: e.clientY, cx: CV.cam.x, cy: CV.cam.y, moved: false };
   if (cvDrag.pan) f.classList.add('panning');
   try { (t && !cvDrag.pan ? t : f).setPointerCapture(e.pointerId); } catch (x) {}
   e.preventDefault();
@@ -1715,23 +1686,17 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
   const d = cvDrag; if (!d) return;
   const dx = e.clientX - d.sx, dy = e.clientY - d.sy; if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return; d.moved = true;
-  if (d.mq) { const x = Math.min(d.sx, e.clientX) - d.fx, y = Math.min(d.sy, e.clientY) - d.fy; Object.assign(d.m.style, { left: x + 'px', top: y + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px' }); return; }
   if (d.pan) { CV.cam.x = d.cx + dx; CV.cam.y = d.cy + dy; cvApply(true); return; }
-  let mx = dx / CV.cam.z, my = dy / CV.cam.z;
-  if (CV.snap) { const L = d.group[d.group.map(g => g.el).indexOf(d.el)] || d.group[0]; mx = Math.round((L.ox + mx) / CV_G) * CV_G - L.ox; my = Math.round((L.oy + my) / CV_G) * CV_G - L.oy; }
-  d.group.forEach(g => { g.el.classList.add('drag'); g.el.style.left = g.ox + mx + 'px'; g.el.style.top = g.oy + my + 'px'; });
+  d.el.classList.add('drag');
+  let x = d.ox + dx / CV.cam.z, y = d.oy + dy / CV.cam.z;
+  if (CV.snap) { x = Math.round(x / CV_G) * CV_G; y = Math.round(y / CV_G) * CV_G; }
+  d.el.style.left = x + 'px'; d.el.style.top = y + 'px';
 });
 document.addEventListener('pointerup', e => {
   const d = cvDrag; if (!d) return; cvDrag = null; const f = $('cvf'); if (f) f.classList.remove('panning');
-  if (d.mq) {
-    d.m.remove(); if (!d.moved) return; const c = CV.cam, fr = f.getBoundingClientRect();
-    const rx0 = (Math.min(d.sx, e.clientX) - fr.left - c.x) / c.z, rx1 = (Math.max(d.sx, e.clientX) - fr.left - c.x) / c.z, ry0 = (Math.min(d.sy, e.clientY) - fr.top - c.y) / c.z, ry1 = (Math.max(d.sy, e.clientY) - fr.top - c.y) / c.z;
-    CV.sel = new Set(d.base); cvEls().forEach(el => { if (el.offsetLeft < rx1 && el.offsetLeft + el.offsetWidth > rx0 && el.offsetTop < ry1 && el.offsetTop + el.offsetHeight > ry0) CV.sel.add(+el.dataset.cvt); }); cvSelUI(); return;
-  }
   if (d.moved) { CV.dragged = true; setTimeout(() => { CV.dragged = false; }, 60); }
-  if (d.pan) { if (!d.moved && CV.sel.size) { CV.sel.clear(); cvSelUI(); } return; }
-  if (!d.moved) return;
-  d.group.forEach(g => g.el.classList.remove('drag')); cvCommit(d.group.map(g => g.el));
+  if (d.pan || !d.moved) return;
+  d.el.classList.remove('drag'); const p = cvPos(), t = CV.tiles[+d.el.dataset.cvt]; if (t) { p[tkey(t)] = [d.el.offsetLeft, d.el.offsetTop]; cvSavePos(p); }
 });
 document.addEventListener('dblclick', e => { if (view === 'canvas' && CV.mode === 'free' && e.target.id === 'cvf' || (e.target.id === 'cvw')) cvView(); });
 document.addEventListener('wheel', e => {
@@ -1743,7 +1708,7 @@ document.addEventListener('wheel', e => {
 document.addEventListener('click', e => {
   if (view === 'canvas' && CV.fopen && !e.target.closest('.cvfw')) { CV.fopen = false; renderCanvas(); }
   if (view === 'canvas') { if (e.target.closest('[data-cv="fmenu"]')) { CV.fopen = !CV.fopen; renderCanvas(); return; } if (e.target.closest('[data-cv="fclear"]')) { CV.fs.clear(); localStorage.setItem('cvFs', '[]'); renderCanvas(); return; } }
-  if (view === 'canvas') { const ab = e.target.closest('[data-cv-al]'); if (ab && !ab.disabled) { if (ab.dataset.cvAl === 'tidy') cvTidy(); else cvAlign(ab.dataset.cvAl); cvSelUI(); return; } }
+  if (view === 'canvas') { if (e.target.closest('[data-cv-al="tidy"]')) { cvTidy(); return; } }
   if (view === 'canvas') { const mb = e.target.closest('[data-cv="mode"]'); if (mb) { CV.mode = mb.dataset.m; localStorage.setItem('cvMode', CV.mode); renderCanvas(); return; } if (e.target.closest('[data-cv="reset"]')) { const a = cvPosAll(); delete a[CV.sid]; try { localStorage.setItem('cvPos', JSON.stringify(a)); } catch (x) {} const cm = cvCamAll(); delete cm[CV.sid]; try { localStorage.setItem('cvCam', JSON.stringify(cm)); } catch (x) {} CV.cam = null; renderCanvas(); return; } }
   const t = e.target.closest('.cvt[data-cvt]');
   if (t && view === 'canvas' && CV.dragged) return;
