@@ -1805,7 +1805,6 @@ function renderDash() {
 
   const links = `<section class="card s5 pad"><h3>Quick links</h3><div class="links">${(REPORT_URL ? [{ label: 'My tasks report', sub: 'Smartsheet report', url: REPORT_URL }] : []).concat(QUICK).map(l => `<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${LINK}<span>${esc(l.label)}</span><small>${esc(l.sub)}</small></a>`).join('')}</div></section>`;
 
-  const assetsCard = assetsDashCard();
   const feedCard = (() => {
     const since = Date.now() - 3 * DAY, ev = [];
     if (inbox.state === 'ok') inboxThreads().forEach(x => { if (x.last && x.at >= since && !((ME.email && x.last.email && x.last.email.toLowerCase() === ME.email.toLowerCase()) || isMeName(x.last.name))) ev.push({ at: x.at, who: x.last.name || 'Someone', what: 'commented on', on: x.title, go: 'comments' }); });
@@ -1814,7 +1813,7 @@ function renderDash() {
     const rows = ev.slice(0, 8).map(e => `<button class="fr" type="button" data-view="${e.go}"><span><b>${esc(e.who)}</b> <span class="k">${esc(e.what)}</span> ${esc(e.on)}</span><span class="w">${esc(relTime(new Date(e.at).toISOString()))}</span></button>`).join('');
     return `<section class="card s6 feed"><h3>New in the last 3 days <span class="c">from Smartsheet</span></h3>${rows || '<div class="muted">Nothing new from other people.</div>'}</section>`;
   })();
-  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], assets: ['Assets to deliver', assetsCard], feed: ['New in the last 3 days', feedCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by campaign', projCard], links: ['Quick links', links] };
+  const P = { next: ['Next up', nextUp], chart: ['Workload', chart], feed: ['New in the last 3 days', feedCard], proofsWait: ['Proofs waiting on others', pw], proofsReview: ['Proofs for me to review', pr], projects: ['Open work by campaign', projCard], links: ['Quick links', links] };
   const cfg = dashCfg(); const ids = cfg.order.filter(id => P[id]);
   const wrap = (id, html, i, vis) => {
     let h = html.replace(/^<section class="card ([^"]*)"( style="[^"]*")?/, (m, cl) => `<section class="card pz ${cl.replace(/\bs\d+\b/g, '').trim()}${vis ? '' : ' off'}" data-pid="${id}" style="--sp:${cfg.size[id] || DASH_DEF[id]}"`);
@@ -1830,7 +1829,7 @@ function renderDash() {
 }
 const DASH_SIZES = [[4, 'One third'], [6, 'Half'], [8, 'Two thirds'], [12, 'Full width']];
 const DASH_DEF = { feed: 6, next: 8, chart: 4, assets: 12, proofsWait: 6, proofsReview: 6, projects: 8, links: 4 };
-const DASH_ORDER = ['next', 'feed', 'chart', 'assets', 'proofsWait', 'proofsReview', 'projects', 'links'];
+const DASH_ORDER = ['next', 'feed', 'chart', 'proofsWait', 'proofsReview', 'projects', 'links'];
 let dashEdit = false;
 function dashCfg() {
   let c = {}; try { c = JSON.parse(localStorage.getItem('docket-dash') || '{}') || {}; } catch (e) {}
