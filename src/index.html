@@ -1189,12 +1189,13 @@ function setTabs(list, cur) { $('tabs').innerHTML = list.map(([id, label, n]) =>
 function setTop(title, sub) { $('title').textContent = title; $('sub').textContent = sub || ''; }
 
 function renderSide() {
+  if (view === 'tasks') view = 'assets';
   const open = openTasks();
   const needN = inbox.state === 'ok' ? inboxThreads().filter(x => x.needs).length : 0;
   const cur = v => view === v || (v === 'assets' && view.startsWith('asset:'));
   const nav = (id, label, n, icon, badge) => `<button class="nav" type="button" data-view="${id}" aria-current="${cur(id)}">${icon}<span class="lbl">${label}</span>${badge ? `<span class="badge">${n}</span>` : `<span class="n">${n || ''}</span>`}</button>`;
   const openA = assets.state === 'ok' ? assetList().filter(isOpenA).length : '';
-  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('tasks', 'My tasks', open.length + assetMs().length, I16.tasks) + '<div class="sec">Workspace</div>' + nav('assets', 'Assets', openA, I16.box) + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('canvas', 'Canvas', '', I16.canvas) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
+  $('views').innerHTML = nav('dash', 'Dashboard', '', I16.dash) + nav('comments', 'Inbox', needN, I16.inbox, needN > 0) + nav('assets', 'My tasks', openA, I16.tasks) + '<div class="sec">Workspace</div>' + nav('proofs', 'Proofs', (proofsReview || []).length || '', I16.proof) + nav('canvas', 'Canvas', '', I16.canvas) + nav('projects', 'Projects', '', I16.folder) + nav('team', 'Team', '', I16.team);
   const sh = assets.state === 'ok' ? assets.sheets || [] : [];
   $('projHead').hidden = $('projects').hidden = !sh.length;
   $('projects').innerHTML = sh.map(x => { const n = assets.list.filter(a => a.sid === String(x.id) && isOpenA(a)).length; return `<button class="nav" type="button" data-view="mp:${esc(String(x.id))}" aria-current="${view === 'mp:' + x.id}" title="${esc(x.name)}"><i class="dot" style="background:${colorFor(x.name)}"></i><span class="lbl">${esc(x.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, ''))}</span><span class="n">${n || ''}</span></button>`; }).join('');
@@ -1249,6 +1250,7 @@ function renderTeam() {
   $('list').innerHTML = h + `</tbody></table></div><p class="tnote">Workload counts only open tasks that are not yet overdue, from today forward. Each task’s effort (Allocated Hours when filled in, otherwise Duration) is spread evenly across its working days. A full week is ${CAP_DAYS} days. Overdue work is in the Overdue column, not the weekly load. Updated ${clock(TEAM.at)}.</p>`;
 }
 function renderMain() {
+  if (view === 'tasks') view = 'assets';
   { const f = document.querySelector('label.find'); if (f) f.style.visibility = view.startsWith('asset:') || view === 'team' || view === 'canvas' ? 'hidden' : ''; }
   $('col').classList.remove('wide'); $('top').hidden = false; $('tabs').innerHTML = ''; $('topx').innerHTML = ''; $('fbar').hidden = true; $('list').className = 'pad';
   if (view === 'dash') { $('col').classList.add('wide'); $('top').hidden = true; renderDash(); return; }
@@ -1849,7 +1851,7 @@ $('list').addEventListener('click', e => {
   dashSave(c);
 });
 $('list').addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.dpsize; if (!id) return; const c = dashCfg(); c.size[id] = +e.target.value; dashSave(c); });
-function render() { renderSide(); renderMain(); syncTray(); }
+function render() { if (view === 'tasks') view = 'assets'; renderSide(); renderMain(); syncTray(); }
 // ---- menu bar popover data ----
 let trayT = null;
 function syncTray() {
@@ -2570,7 +2572,7 @@ function assetCard(a) {
 function renderAssets() {
   $('list').className = aMode === 'board' ? 'board-host' : 'pad'; visibleIds = []; sel = null;
   const mp = view.startsWith('mp:') ? (assets.sheets || []).find(x => String(x.id) === view.slice(3)) : null;
-  setTop(mp ? mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '') : 'Assets', '');
+  setTop(mp ? mp.name.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '') : 'My tasks', '');
   $('topx').innerHTML = `<div class="seg"><button type="button" data-a="mode" data-mode="list" aria-label="List view" aria-pressed="${aMode === 'list'}">${I16.list}</button><button type="button" data-a="mode" data-mode="board" aria-label="Board view" aria-pressed="${aMode === 'board'}">${I16.board}</button><button type="button" data-a="mode" data-mode="gantt" aria-label="Timeline view" aria-pressed="${aMode === 'gantt'}">${I16.gantt}</button></div>`;
   if (assets.state === 'idle' || assets.state === 'loading') { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; if (assets.state === 'idle') loadAssets(); return; }
   if (assets.state === 'err') { $('list').className = 'pad'; $('list').innerHTML = '<div class="empty"><b>Couldn’t load the media plans</b>Smartsheet didn’t answer, or you don’t have access to them. <button class="chip" type="button" data-a="reload">Try again</button></div>'; return; }
@@ -2621,7 +2623,7 @@ function renderAssetDetail() {
   const a = ctxAsset(); $('list').className = 'split-host';
   if (!a) { if (assets.state === 'ok') { view = 'assets'; renderMain(); } else { $('list').className = 'pad'; $('list').innerHTML = '<div class="skel"></div><div class="skel"></div>'; } return; }
   const sn = a.sheet.replace(/\s+(?:Media Plan|Asset Tracker).*$/i, '');
-  $('title').innerHTML = `<a class="crl" data-crumb="assets">${I16.box}Assets</a>${I16.chevR}<span class="crt">${esc(sn)}</span>${I16.chevR}<b>${esc(a.title)}</b>`; $('sub').textContent = ''; $('tabs').innerHTML = '';
+  $('title').innerHTML = `<a class="crl" data-crumb="assets">${I16.tasks}My tasks</a>${I16.chevR}<span class="crt">${esc(sn)}</span>${I16.chevR}<b>${esc(a.title)}</b>`; $('sub').textContent = ''; $('tabs').innerHTML = '';
   const [pv_, nx_] = crumbNav(a);
   $('topx').innerHTML = `<button class="ib" type="button" data-nav="${pv_ ? esc(pv_.key) : ''}" ${pv_ ? '' : 'disabled'} aria-label="Previous asset">${I16.chevU}</button><button class="ib" type="button" data-nav="${nx_ ? esc(nx_.key) : ''}" ${nx_ ? '' : 'disabled'} aria-label="Next asset">${I16.chevD}</button>${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${I16.ext}Open in Smartsheet</a>` : ''}`;
   const rp = rowProofs.get(a.key);
@@ -2847,7 +2849,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea');
   if (typing) { if (e.key === 'Escape') { e.target.blur(); if (query) { query = ''; e.target.value = ''; renderMain(); } } return; }
   const i = visibleIds.indexOf(sel), A = ctxAsset(), kk = e.key.toLowerCase();
-  if (gPend) { gPend = false; const m = { d: 'dash', i: 'comments', t: 'tasks', a: 'assets', p: 'proofs', c: 'canvas' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
+  if (gPend) { gPend = false; const m = { d: 'dash', i: 'comments', t: 'assets', a: 'assets', p: 'proofs', c: 'canvas' }[kk]; if (m) { e.preventDefault(); view = m; sel = null; render(); return; } }
   if (kk === 'g' && !e.shiftKey) { gPend = true; clearTimeout(gT); gT = setTimeout(() => { gPend = false; }, 1200); return; }
   if (A) {
     if (kk === 's') { e.preventDefault(); openK('status'); return; }
@@ -3461,7 +3463,7 @@ function kItems() {
   }
   out.push({ t: 'Action', n: 'Recent changes', sub: 'Undo history', hay: 'recent changes history undo log', keys: '', run: () => setTimeout(openHistory, 20) });
   out.push({ t: 'Action', n: 'Settings', sub: 'Version, Smartsheet, accent', hay: 'settings preferences version update smartsheet disconnect accent shortcuts', keys: '', run: () => setTimeout(openSettings, 20) });
-  [['comments', 'Inbox', 'G I'], ['tasks', 'My tasks', 'G T'], ['assets', 'Assets', 'G A'], ['proofs', 'Proofs', 'G P'], ['canvas', 'Canvas', 'G C'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
+  [['comments', 'Inbox', 'G I'], ['assets', 'My tasks', 'G T'], ['proofs', 'Proofs', 'G P'], ['canvas', 'Canvas', 'G C'], ['projects', 'Projects', '']].forEach(([v, n, k]) => out.push({ t: 'Go to', n, sub: '', keys: k, hay: 'go ' + n, run: () => { view = v; sel = null; render(); } }));
   groupTasks(openTasks()).forEach(g => out.push({ t: 'Task', n: g.title, sub: g.sheet, hay: g.title + ' ' + g.sheet, run: () => { view = 'tasks'; render(); openDetail(g.id); } }));
   if (assets.state === 'ok') assetList().forEach(a => out.push({ t: 'Asset', n: a.title, sub: [a.channel, a.status].filter(Boolean).join(' · '), hay: [a.title, a.channel, a.type, a.campaign, a.status].join(' '),
     run: () => { view = 'asset:' + a.key; sel = null; render(); } }));
