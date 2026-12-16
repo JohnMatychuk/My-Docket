@@ -173,6 +173,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.
 .pv .rvs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .pv .rv{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink2)}
 .pv .rv.APPROVED{color:#2e9d55;border-color:#2e9d55}.pv .rv.REJECTED{color:#d9534f;border-color:#d9534f}.pv .rv.PENDING{color:#c98a1b;border-color:#c98a1b}
+.pv .lnk{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:10px}.pv .lnk input[type=range]{flex:1;min-width:80px}.pv .lnk .tm{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}.pv .lnk .lk{font-size:12px;color:var(--ink2);display:flex;gap:5px;align-items:center;white-space:nowrap}
 .pv .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .pv .cmp>div{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .pv .cmp .cap{font-size:12px;font-weight:600;color:var(--ink3)}
@@ -3056,6 +3057,45 @@ function pendingReviewers(my) {
   (my.actions || []).slice().reverse().forEach(a => { const u = a.user || {}, key = (u.email || u.name || '').toLowerCase(); if (!key || seenU.has(key)) return; seenU.add(key); if (a.actionStatus === 'PENDING' && u.email) out.push(u); });
   return out;
 }
+
+// ---- compare view: the two players move together ----
+const PVL = { on: true, busy: false };
+const pvVids = () => [...document.querySelectorAll('#pv .cmp video')];
+const fmtT = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + '.' + String(Math.floor((s % 1) * 10)); };
+function pvLinkUI() {
+  const vs = pvVids(), bar = $('pvl'); if (!bar || vs.length < 2) return;
+  const dur = Math.max(...vs.map(v => v.duration || 0)), t = Math.max(...vs.map(v => v.currentTime || 0));
+  const r = bar.querySelector('[data-lk="seek"]'); if (r && document.activeElement !== r) r.value = dur ? Math.round(t / dur * 1000) : 0;
+  const p = bar.querySelector('[data-lk="play"]'); if (p) p.textContent = vs.some(v => !v.paused) ? 'Pause both' : 'Play both';
+  const tm = $('pvlt'); if (tm) tm.textContent = fmtT(t) + ' / ' + fmtT(dur);
+}
+function pvLink() {
+  const vs = pvVids(); if (vs.length < 2) return;
+  const bar = $('pvl'); if (bar) { const c = bar.querySelector('[data-lk="on"]'); if (c) c.checked = PVL.on; }
+  vs.forEach(v => {
+    if (v.dataset.lk) return; v.dataset.lk = '1';
+    const others = () => pvVids().filter(o => o !== v);
+    const mirror = fn => { if (!PVL.on || PVL.busy) return; PVL.busy = true; try { others().forEach(fn); } finally { setTimeout(() => { PVL.busy = false; }, 60); } };
+    v.addEventListener('play', () => mirror(o => { if (Math.abs(o.currentTime - v.currentTime) > 0.05) o.currentTime = Math.min(v.currentTime, o.duration || v.currentTime); o.play().catch(() => {}); }));
+    v.addEventListener('pause', () => mirror(o => o.pause()));
+    v.addEventListener('seeked', () => mirror(o => { if (Math.abs(o.currentTime - v.currentTime) > 0.04) o.currentTime = Math.min(v.currentTime, o.duration || v.currentTime); }));
+    v.addEventListener('ratechange', () => mirror(o => { o.playbackRate = v.playbackRate; }));
+    ['timeupdate', 'loadedmetadata', 'play', 'pause'].forEach(ev => v.addEventListener(ev, pvLinkUI));
+  });
+  pvLinkUI();
+}
+function pvLinkDo(k, el) {
+  const vs = pvVids(); if (!vs.length) return;
+  const step = d => { vs.forEach(v => { v.pause(); v.currentTime = Math.max(0, v.currentTime + d / 30); }); };
+  if (k === 'play') { const playing = vs.some(v => !v.paused); if (playing) vs.forEach(v => v.pause()); else { const t = Math.max(...vs.map(v => v.currentTime || 0)); if (PVL.on) vs.forEach(v => { v.currentTime = Math.min(t, v.duration || t); }); vs.forEach(v => v.play().catch(() => {})); } }
+  else if (k === 'back') step(-1); else if (k === 'fwd') step(1);
+  else if (k === 'seek') { const dur = Math.max(...vs.map(v => v.duration || 0)), t = el.value / 1000 * dur; vs.forEach(v => { if (PVL.on || v === vs[0]) v.currentTime = Math.min(t, v.duration || t); }); }
+  else if (k === 'on') { PVL.on = el.checked; }
+  pvLinkUI();
+}
+document.addEventListener('click', e => { const b = e.target.closest('#pvl [data-lk]'); if (b && b.dataset.lk !== 'seek' && b.dataset.lk !== 'on') pvLinkDo(b.dataset.lk, b); });
+document.addEventListener('input', e => { const b = e.target.closest('#pvl [data-lk="seek"]'); if (b) pvLinkDo('seek', b); });
+document.addEventListener('change', e => { const b = e.target.closest('#pvl [data-lk="on"]'); if (b) pvLinkDo('on', b); });
 function renderPV() {
   const my = pv; if (!my) { $('pvs').hidden = true; return; }
   const keep = {}; $('pv').querySelectorAll('textarea,input[type=text]').forEach(a => { if (a.id || a.dataset.did != null) keep[a.id || 'd' + a.dataset.did] = a.value; }); Object.assign(my.drafts, keep);
@@ -3075,7 +3115,7 @@ function renderPV() {
     let media = '';
     if (my.cmp && multi) {
       const other = my.versions[vi > 0 ? vi - 1 : 1], L = mediaFor(my, other.id, 0), pair = vi > 0 ? [[other, L], [v, R]] : [[v, R], [other, L]];
-      media = '<div class="cmp">' + pair.map(([ver, M]) => `<div><div class="cap">${ver.version ? 'v' + esc(ver.version) : 'Version'}</div>${M.html}</div>`).join('') + '</div>';
+      media = '<div class="lnk" id="pvl"><button class="btn" type="button" data-lk="back" title="Back one frame">◀</button><button class="btn pri" type="button" data-lk="play">Play both</button><button class="btn" type="button" data-lk="fwd" title="Forward one frame">▶</button><input type="range" min="0" max="1000" value="0" step="1" data-lk="seek" aria-label="Scrub both videos"><span class="tm" id="pvlt">0:00</span><label class="lk"><input type="checkbox" data-lk="on" checked> Linked</label></div><div class="cmp">' + pair.map(([ver, M]) => `<div><div class="cap">${ver.version ? 'v' + esc(ver.version) : 'Version'}</div>${M.html}</div>`).join('') + '</div>';
       vk.push(L, R);
     } else { media = R.html; vk.push(R); }
     media += '<div class="files">' + R.files.map(f => (isImg(f) || isVid(f) || isPdf(f)) ? `<button class="chip" type="button" data-pv2="att" data-i="${R.prev.indexOf(f)}" aria-pressed="${f === R.pick}">${esc(f.name || 'File')}</button>` : `<button class="chip" type="button" data-pv2="openfile" data-aid="${esc(f.id)}">${esc(f.name || 'File')} ↗</button>`).join('')
@@ -3109,6 +3149,7 @@ function renderPV() {
   $('pv').querySelectorAll('video[data-mk],iframe[data-mk]').forEach(nv => { const o = olds[nv.dataset.mk + '|' + nv.getAttribute('src')]; if (o) { nv.replaceWith(o.el); if (o.playing) o.el.play().catch(() => {}); } });
   if (wasOpen) { const d = $('pv').querySelector('.pvt details'); if (d) d.open = true; }
   vk.forEach(x => { if (x.vkey && !my.media[x.vkey]) startMedia(my, x.vkey, x.pick); });
+  pvLink();
 }
 
 // ---- proof video: download once, play from a local source, convert when the picture can't be decoded ----
