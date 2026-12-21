@@ -1906,6 +1906,10 @@ function setNotice(msg, btnLabel, fn) {
   $('notice').innerHTML = `<div class="notice"><span>${esc(msg)}</span>${btnLabel ? `<button type="button" id="noticeBtn">${esc(btnLabel)}</button>` : ''}</div>`;
   if (btnLabel) $('noticeBtn').addEventListener('click', fn);
 }
+function upFail(msg, err) {
+  const d = Object.assign({ error: String(err && err.message || err), status: err && err.status, detail: err && err.detail }, window.__lastUpload ? { lastUpload: window.__lastUpload } : {});
+  toast(msg + apiMsg(err), 'Copy details', async () => { try { await navigator.clipboard.writeText(JSON.stringify(d, null, 1)); toast('Details copied. Paste them to Claude.'); } catch (e) { toast('Couldn’t copy.'); } }, 20000);
+}
 function toast(msg, btnLabel, fn, ms) {
   $('toastMsg').textContent = msg;
   const b = $('toastBtn'); b.hidden = !btnLabel; b.textContent = btnLabel || ''; b.onclick = fn || null;
@@ -2736,7 +2740,7 @@ $('list').addEventListener('click', async e => {
       const lk = proofLink(Object.assign({}, rp.proof, { id: orig })) || rp.url; if (lk) window.open(lk, '_blank'); return;
     }
     const fl = await window.ss.pickFile(); if (!fl) return; if (!window.confirm('Add ' + fl.name + ' as a new version?\n\nThis first clears the current review requests, the same step Smartsheet asks for. You can invite reviewers again afterward.')) return;
-    try { await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { toast('Couldn’t upload: ' + apiMsg(err), null, null, 8000); } } }
+    try { await clearProofRequests(rp.sid, orig); const up = await mcpNS.addVersion(rp.sid, orig, fl.path); await verifyUpload(rp.sid, up, fl); toast('Uploaded ' + fl.name + ' as a new version.', null, null, 7000); rowProofs.delete(a.dataset.k); proofIdxAt = 0; renderMain(); loadProofIdx(); } catch (err) { upFail('Couldn’t upload: ', err); } } }
   else if (k === 'situ') { const A = assets.list.find(x => x.key === a.dataset.k); if (A) openSit(A); }
   else if (k === 'openproof') { const rp = rowProofs.get(a.dataset.k); if (rp && rp.proof) openProofViewer({ sid: rp.sid, proof: rp.proof, name: rp.name, sheet: rp.sheet, url: rp.url }); }
   else if (k === 'mode') { aMode = a.dataset.mode; ganttFresh = true; try { localStorage.setItem('docket-amode', aMode); } catch (e) {} renderMain(); }
@@ -3240,7 +3244,7 @@ $('pvs').addEventListener('click', async e => {
     const f = await window.ss.pickFile(); if (!f) return;
     my.busy = true; renderPV();
     try { await mcpNS.attachToProof(my.sid, my.original, f.path); toast('Added ' + f.name); await loadPVVersion(my, my.cur, true); }
-    catch (err) { toast('Couldn’t add the file: ' + apiMsg(err), null, null, 12000); }
+    catch (err) { upFail('Couldn’t add the file: ', err); }
     my.busy = false; if (pv === my) renderPV();
   }
   else if (k === 'dl') {
@@ -3327,7 +3331,7 @@ $('pvs').addEventListener('click', async e => {
       toast('Uploaded ' + f.name + ' as a new version. Invite reviewers to ask them to look at it.', null, null, 9000);
       closePV(); mcpNS.invalidate(SERVER, TOOL, PROOFS[0].input).catch(() => {}); scheduleProofThreads(true);
       openProofViewer(my.ref);
-    } catch (err) { my.busy = false; toast('Couldn’t upload the new version: ' + apiMsg(err), null, null, 12000); if (pv === my) renderPV(); }
+    } catch (err) { my.busy = false; upFail('Couldn’t upload the new version: ', err); if (pv === my) renderPV(); }
   }
   else if (k === 'decide') {
     const lk = proofLink(Object.assign({}, my.info || {}, { id: my.original })) || my.url, rv = (my.info && (my.info.proofRequestUrl || my.info.proof_request_url)) || '';
@@ -3405,7 +3409,7 @@ $('cps').addEventListener('click', async e => {
       res = await mcpNS.createProof(my.a.sid, my.a.rid, file.path);
       await verifyUpload(my.a.sid, res, file);
     }
-    catch (err) { my.busy = false; renderCP(); toast('Couldn’t create the proof: ' + apiMsg(err), null, null, 14000); return; }
+    catch (err) { my.busy = false; renderCP(); upFail('Couldn’t create the proof: ', err); return; }
     const orig = (res && (res.originalId || res.id)) || null;
     let invited = '';
     if (to.length && orig) { try { await mcpNS.proofRequest(my.a.sid, orig, { emails: to, subject: 'Proof review: ' + ((res && res.name) || my.a.title), message: my.msg, ccMe: true }); invited = ' and invited ' + to.length; } catch (err) { invited = '. The invite did not send: ' + apiMsg(err); } }
